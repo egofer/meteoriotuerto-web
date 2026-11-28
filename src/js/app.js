@@ -545,30 +545,45 @@
 
   async function fetchWeatherUndergroundLive() {
     const currentUrl = `https://api.weather.com/v2/pws/observations/current?apiKey=${WU_PUBLIC_TOKEN}&stationId=${WU_STATION_ID}&numericPrecision=decimal&format=json&units=m`;
+    const all1DayUrl = `https://api.weather.com/v2/pws/observations/all/1day?apiKey=${WU_PUBLIC_TOKEN}&stationId=${WU_STATION_ID}&numericPrecision=decimal&format=json&units=m`;
     const summaryUrl = `https://api.weather.com/v2/pws/dailysummary/1day?apiKey=${WU_PUBLIC_TOKEN}&stationId=${WU_STATION_ID}&numericPrecision=decimal&format=json&units=m`;
 
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 6000);
+    const timeoutId = setTimeout(() => controller.abort(), 7000);
 
     try {
       const [respCurrent, respSummary] = await Promise.allSettled([
         fetch(currentUrl, { signal: controller.signal }),
         fetch(summaryUrl, { signal: controller.signal }),
       ]);
-      clearTimeout(timeoutId);
 
-      if (respCurrent.status !== 'fulfilled' || !respCurrent.value.ok) {
-        throw new Error('Fallo al obtener observación actual de Weather Underground');
+      let obs = null;
+      if (respCurrent.status === 'fulfilled' && respCurrent.value.ok && respCurrent.value.status !== 204) {
+        try {
+          const jsonCurrent = await respCurrent.value.json();
+          obs = jsonCurrent?.observations?.[0] || null;
+        } catch (_) {}
       }
 
-      const jsonCurrent = await respCurrent.value.json();
-      const obs = jsonCurrent?.observations?.[0];
+      // Si observations/current devuelve HTTP 204 (pausa breve de envío >1h), usar la última lectura del día
       if (!obs || !obs.metric) {
-        throw new Error('Estructura de observación inválida de Weather Underground');
+        const respAll = await fetch(all1DayUrl, { signal: controller.signal });
+        if (respAll.ok && respAll.status !== 204) {
+          const jsonAll = await respAll.json();
+          const list = jsonAll?.observations;
+          if (Array.isArray(list) && list.length > 0) {
+            obs = list[list.length - 1];
+          }
+        }
+      }
+      clearTimeout(timeoutId);
+
+      if (!obs || !obs.metric) {
+        throw new Error('Sin observaciones recientes en Weather Underground');
       }
 
       let summaryData = null;
-      if (respSummary.status === 'fulfilled' && respSummary.value.ok) {
+      if (respSummary.status === 'fulfilled' && respSummary.value.ok && respSummary.value.status !== 204) {
         try {
           const jsonSummary = await respSummary.value.json();
           summaryData = jsonSummary?.summaries?.[0];
@@ -577,12 +592,25 @@
 
       const m = obs.metric;
       const sm = summaryData?.metric || {};
-      const deg = obs.winddir !== null && obs.winddir !== undefined ? Number(obs.winddir) : null;
-      const cardinal = deg !== null ? degToSector16(deg) : '—';
+      const pick = (...vals) => {
+        for (const v of vals) {
+          if (v !== undefined && v !== null) return v;
+        }
+        return null;
+      };
+
+      const deg = pick(obs.winddir, obs.winddirAvg);
+      const degNum = deg !== null ? Number(deg) : null;
+      const cardinal = degNum !== null ? degToSector16(degNum) : '—';
       const cardinalName = SECTOR_NAMES_ES[cardinal] ? ` (${SECTOR_NAMES_ES[cardinal]})` : '';
 
       const localTimeStr = obs.obsTimeLocal || '';
       const [datePart, timePart] = localTimeStr.includes(' ') ? localTimeStr.split(' ') : ['', ''];
+
+      const tempVal = pick(m.temp, m.tempAvg);
+      const heatIdx = pick(m.heatIndex, m.heatindexAvg);
+      const windChill = pick(m.windChill, m.windchillAvg);
+      const feelsVal = (heatIdx !== null && heatIdx !== tempVal) ? heatIdx : (windChill !== null ? windChill : tempVal);
 
       return {
         source: 'Weather Underground (PWS IRIOTU1)',
@@ -593,28 +621,28 @@
         timestamp_str: localTimeStr,
         date: datePart,
         time: timePart ? timePart.substring(0, 5) : '',
-        temperature_c: m.temp !== undefined ? m.temp : null,
-        feels_like_c: m.heatIndex !== undefined && m.heatIndex !== m.temp ? m.heatIndex : (m.windChill !== undefined ? m.windChill : m.temp),
-        dew_point_c: m.dewpt !== undefined ? m.dewpt : null,
-        temp_min_c: sm.tempLow !== undefined ? sm.tempLow : null,
-        temp_max_c: sm.tempHigh !== undefined ? sm.tempHigh : null,
-        humidity_pct: obs.humidity !== undefined ? obs.humidity : null,
-        humidity_min_pct: summaryData?.humidityLow !== undefined ? summaryData.humidityLow : null,
-        humidity_max_pct: summaryData?.humidityHigh !== undefined ? summaryData.humidityHigh : null,
-        rain_daily_mm: m.precipTotal !== undefined ? m.precipTotal : (sm.precipTotal !== undefined ? sm.precipTotal : 0),
-        rain_rate_mm_h: m.precipRate !== undefined ? m.precipRate : 0,
-        wind_speed_kmh: m.windSpeed !== undefined ? m.windSpeed : null,
-        wind_gust_kmh: m.windGust !== undefined ? m.windGust : null,
-        wind_gust_day_max_kmh: sm.windgustHigh !== undefined ? sm.windgustHigh : (m.windGust || null),
-        wind_direction_deg: deg,
+        temperature_c: tempVal,
+        feels_like_c: feelsVal,
+        dew_point_c: pick(m.dewpt, m.dewptAvg),
+        temp_min_c: pick(sm.tempLow),
+        temp_max_c: pick(sm.tempHigh),
+        humidity_pct: pick(obs.humidity, obs.humidityAvg !== undefined ? Math.round(obs.humidityAvg) : null),
+        humidity_min_pct: pick(summaryData?.humidityLow),
+        humidity_max_pct: pick(summaryData?.humidityHigh),
+        rain_daily_mm: pick(m.precipTotal, sm.precipTotal) ?? 0,
+        rain_rate_mm_h: pick(m.precipRate) ?? 0,
+        wind_speed_kmh: pick(m.windSpeed, m.windspeedAvg),
+        wind_gust_kmh: pick(m.windGust, m.windgustHigh),
+        wind_gust_day_max_kmh: pick(sm.windgustHigh, m.windGust, m.windgustHigh),
+        wind_direction_deg: degNum,
         wind_direction_cardinal: cardinal,
         wind_direction_name: cardinalName,
-        pressure_relative_hpa: m.pressure !== undefined ? m.pressure : null,
-        pressure_trend_hpa: sm.pressureTrend !== undefined ? sm.pressureTrend : null,
-        solar_radiation_wm2: obs.solarRadiation !== undefined ? obs.solarRadiation : null,
-        solar_radiation_max_wm2: summaryData?.solarRadiationHigh !== undefined ? summaryData.solarRadiationHigh : null,
-        uv_index: obs.uv !== undefined ? obs.uv : null,
-        uv_max_index: summaryData?.uvHigh !== undefined ? summaryData.uvHigh : null,
+        pressure_relative_hpa: pick(m.pressure, m.pressureMax),
+        pressure_trend_hpa: pick(sm.pressureTrend, m.pressureTrend),
+        solar_radiation_wm2: pick(obs.solarRadiation, obs.solarRadiationHigh),
+        solar_radiation_max_wm2: pick(summaryData?.solarRadiationHigh),
+        uv_index: pick(obs.uv, obs.uvHigh),
+        uv_max_index: pick(summaryData?.uvHigh),
         dashboard_url: 'https://www.wunderground.com/dashboard/pws/IRIOTU1',
       };
     } catch (err) {
@@ -2035,7 +2063,7 @@
             <span class="spin-icon" aria-hidden="true">${getMeteoIcon('refresh')}</span>
             <span>Actualizar</span>
           </button>
-          <a href="${escapeHtml(live.dashboard_url || 'https://www.wunderground.com/dashboard/pws/IRIOTU1')}" target="_blank" rel="noopener noreferrer" class="btn-live-action" title="Abrir estación IRIOTU1 en Weather Underground">
+          <a href="${escapeHtml(live.wunderground_url || 'https://www.wunderground.com/dashboard/pws/IRIOTU1')}" target="_blank" rel="noopener noreferrer" class="btn-live-action" title="Abrir estación IRIOTU1 en Weather Underground">
             <span aria-hidden="true">↗</span>
             <span>Wunderground</span>
           </a>

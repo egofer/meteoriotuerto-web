@@ -2532,6 +2532,10 @@ class TestMeteorologicalCalculations(unittest.TestCase):
         self.assertIn('class="live-solar-times"', app_js)
         self.assertIn(".live-solar-times", css_txt)
 
+        # 4. Botón Wunderground siempre apunta a IRIOTU1 y respaldo WU observations/all/1day
+        self.assertIn("observations/all/1day", app_js)
+        self.assertNotIn('href="${escapeHtml(live.dashboard_url ||', app_js)
+
     def test_act_01_and_act_02_dynamic_dates_and_scientific_consistency(self):
         """ACT-01 y ACT-02: Verifica ausencia de límites fijos al 2026-10-25, coherencia de récords en TOPOGRAPHY_DATA y glosario sin LaTeX crudo."""
         app_js = (ROOT_DIR / "src" / "js" / "app.js").read_text(encoding="utf-8")
