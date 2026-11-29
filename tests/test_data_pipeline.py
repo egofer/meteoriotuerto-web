@@ -2536,6 +2536,12 @@ class TestMeteorologicalCalculations(unittest.TestCase):
         self.assertIn("observations/all/1day", app_js)
         self.assertNotIn('href="${escapeHtml(live.dashboard_url ||', app_js)
 
+        # 5. Año destacado en tarjeta de efeméride diaria (Opción 1 + Opción 4)
+        self.assertIn("otd-year-pill", app_js)
+        self.assertIn("otd-year-featured", app_js)
+        self.assertIn(".otd-year-pill", css_txt)
+        self.assertIn(".otd-year-card.otd-year-featured", css_txt)
+
     def test_act_01_and_act_02_dynamic_dates_and_scientific_consistency(self):
         """ACT-01 y ACT-02: Verifica ausencia de límites fijos al 2026-10-25, coherencia de récords en TOPOGRAPHY_DATA y glosario sin LaTeX crudo."""
         app_js = (ROOT_DIR / "src" / "js" / "app.js").read_text(encoding="utf-8")

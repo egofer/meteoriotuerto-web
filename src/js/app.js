@@ -2203,7 +2203,8 @@
             badgeClass: 'badge-record',
             badgeIcon: getMeteoIcon('trophy-record'),
             badgeText: 'Récord histórico de la serie',
-            levelLabel: `Récord absoluto (${r.year})`,
+            highlightYear: r.year,
+            levelLabel: 'Récord absoluto',
             title: recTitle,
             description: recDesc,
             linkHtml: `<a href="#almanaque/${r.year}">Consultar crónica sinóptica del año ${r.year} →</a> · <a href="#records">Ver todos los récords ↗</a>`,
@@ -2221,7 +2222,8 @@
             boxClass: 'verdict-extreme',
             badgeClass: 'badge-extreme',
             badgeIcon: ep.type_icon || getMeteoIcon('storm'),
-            badgeText: `${ep.type_label || 'Episodio extremo'} (${ep.year})`,
+            badgeText: ep.type_label || 'Episodio extremo',
+            highlightYear: ep.year,
             levelLabel: 'Pico de episodio catalogado',
             title: `Pico álgido de ${ep.type_label?.toLowerCase() || 'episodio'}: ${ep.summary || ''}`,
             description: `El ${dayLabel} de ${ep.year} registró el momento culminante de este episodio extremo en el valle, alcanzando ${fmtNum(ep.peak_value, 1)} ${ep.peak_value_unit || ''}.`,
@@ -2250,7 +2252,8 @@
         badgeClass: 'badge-anomaly',
         badgeIcon: getMeteoIcon('rain-heavy'),
         badgeText: 'Jornada de temporal de lluvia',
-        levelLabel: `Anomalía pluviométrica (${maxRain.year})`,
+        highlightYear: maxRain.year,
+        levelLabel: 'Anomalía pluviométrica',
         title: `Temporal lluvioso en ${maxRain.year}: se acumularon ${fmtNum(maxRain.rain, 1)} mm en 24 horas`,
         description: `Con una racha máxima de viento de ${fmtNum(maxRain.gust, 1)} km/h (${maxRain.sector}), el ${dayLabel} de ${maxRain.year} fue con diferencia el más húmedo del registro reciente en Barrio de Arriba.`,
         linkHtml: `<a href="#almanaque/${maxRain.year}">Abrir anuario de ${maxRain.year} →</a>`,
@@ -2263,7 +2266,8 @@
         badgeClass: 'badge-anomaly',
         badgeIcon: getMeteoIcon('heat'),
         badgeText: 'Surada / Temperatura anómala',
-        levelLabel: `Anomalía térmica cálida (${maxTemp.year})`,
+        highlightYear: maxTemp.year,
+        levelLabel: 'Anomalía térmica cálida',
         title: `Calor anómalo en ${maxTemp.year}: el termómetro trepó hasta los ${fmtNum(maxTemp.tmax, 1)} °C`,
         description: `Un marcado flujo de componente sur (${maxTemp.sector}) descolgado desde la divisoria de Alisas disparó la temperatura y hundió la humedad relativa en el fondo del valle.`,
         linkHtml: `<a href="#almanaque/${maxTemp.year}">Abrir anuario de ${maxTemp.year} →</a>`,
@@ -2276,7 +2280,8 @@
         badgeClass: 'badge-anomaly',
         badgeIcon: getMeteoIcon('wind'),
         badgeText: 'Vendaval destacado en el valle',
-        levelLabel: `Racha eólica notable (${maxGust.year})`,
+        highlightYear: maxGust.year,
+        levelLabel: 'Racha eólica notable',
         title: `Fuerte vendaval en ${maxGust.year}: racha máxima registrada de ${fmtNum(maxGust.gust, 1)} km/h`,
         description: `Viento impetuoso de componente ${maxGust.sector} encajonado por el relieve del Covadal hacia La Cavada.`,
         linkHtml: `<a href="#almanaque/${maxGust.year}">Abrir anuario de ${maxGust.year} →</a>`,
@@ -2289,7 +2294,8 @@
         badgeClass: 'badge-anomaly',
         badgeIcon: getMeteoIcon('frost'),
         badgeText: 'Madrugada gélida / Helada',
-        levelLabel: `Helada en el valle (${minTemp.year})`,
+        highlightYear: minTemp.year,
+        levelLabel: 'Helada en el valle',
         title: `Madrugada gélida en ${minTemp.year}: el termómetro bajó hasta los ${fmtNum(minTemp.tmin, 1)} °C`,
         description: `Inversión térmica nocturna bajo cielo despejado que provocó escarcha y temperaturas mínimas bajo cero o al borde del punto de congelación en Barrio de Arriba.`,
         linkHtml: `<a href="#almanaque/${minTemp.year}">Abrir anuario de ${minTemp.year} →</a>`,
@@ -2525,10 +2531,15 @@
         `;
       }
 
+      const isFeaturedYear = verdict.highlightYear && Number(e.year) === Number(verdict.highlightYear);
+
       return `
-        <div class="otd-year-card">
+        <div class="otd-year-card${isFeaturedYear ? ` otd-year-featured ${verdict.boxClass}` : ''}">
           <div class="otd-year-header">
-            <a href="#almanaque/${e.year}" class="otd-year-num" title="Abrir almanaque de ${e.year}">${e.year}</a>
+            <div class="otd-year-title-group">
+              <a href="#almanaque/${e.year}" class="otd-year-num" title="Abrir almanaque de ${e.year}">${e.year}</a>
+              ${isFeaturedYear ? '<span class="otd-year-featured-pill">★ Hito</span>' : ''}
+            </div>
             <span class="otd-badge ${e.badgeClass}">${e.badgeText}</span>
           </div>
           <div class="otd-temp-hero">
@@ -2601,10 +2612,13 @@
         <!-- Tarjeta cabecera con el veredicto y titular del día (EVO-028 y EVO-031) -->
         <div class="otd-verdict-box ${verdict.boxClass}">
           <div class="otd-verdict-header">
-            <span class="otd-verdict-badge ${verdict.badgeClass}">
-              <span>${verdict.badgeIcon}</span>
-              <span>${verdict.badgeText}</span>
-            </span>
+            <div class="otd-verdict-badge-group">
+              <span class="otd-verdict-badge ${verdict.badgeClass}">
+                <span>${verdict.badgeIcon}</span>
+                <span>${verdict.badgeText}</span>
+              </span>
+              ${verdict.highlightYear ? `<span class="otd-year-pill" aria-label="Año de la efeméride: ${verdict.highlightYear}">${verdict.highlightYear}</span>` : ''}
+            </div>
             <span class="otd-verdict-level-tag">${verdict.levelLabel}</span>
           </div>
           <h3 class="otd-verdict-title">${verdict.title}</h3>

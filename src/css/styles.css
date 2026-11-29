@@ -3937,6 +3937,89 @@ html[data-theme="dark"] .btn-excel:hover {
   margin-bottom: 10px;
 }
 
+.otd-verdict-badge-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.otd-year-pill {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+  font-weight: 800;
+  padding: 4px 11px;
+  border-radius: var(--radius-sm);
+  background: var(--accent-forest);
+  color: #ffffff;
+  letter-spacing: 0.04em;
+  line-height: 1.15;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
+}
+
+.verdict-record .otd-year-pill {
+  background: #d97706;
+}
+
+.verdict-extreme .otd-year-pill {
+  background: #dc2626;
+}
+
+.verdict-anomaly .otd-year-pill {
+  background: #2563eb;
+}
+
+.otd-year-title-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.otd-year-featured-pill {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--accent-forest);
+  color: #ffffff;
+}
+
+.otd-year-card.otd-year-featured {
+  border-width: 2px;
+  box-shadow: var(--shadow-sm);
+}
+
+.otd-year-card.otd-year-featured.verdict-record {
+  border-color: #d97706;
+  background: linear-gradient(180deg, rgba(217, 119, 6, 0.07), var(--bg-surface));
+}
+.otd-year-card.otd-year-featured.verdict-record .otd-year-featured-pill {
+  background: #d97706;
+}
+
+.otd-year-card.otd-year-featured.verdict-extreme {
+  border-color: #dc2626;
+  background: linear-gradient(180deg, rgba(220, 38, 38, 0.07), var(--bg-surface));
+}
+.otd-year-card.otd-year-featured.verdict-extreme .otd-year-featured-pill {
+  background: #dc2626;
+}
+
+.otd-year-card.otd-year-featured.verdict-anomaly {
+  border-color: #2563eb;
+  background: linear-gradient(180deg, rgba(37, 99, 235, 0.07), var(--bg-surface));
+}
+.otd-year-card.otd-year-featured.verdict-anomaly .otd-year-featured-pill {
+  background: #2563eb;
+}
+
 .otd-verdict-badge {
   display: inline-flex;
   align-items: center;
