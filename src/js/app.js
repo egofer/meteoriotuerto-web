@@ -611,6 +611,20 @@
       const heatIdx = pick(m.heatIndex, m.heatindexAvg);
       const windChill = pick(m.windChill, m.windchillAvg);
       const feelsVal = (heatIdx !== null && heatIdx !== tempVal) ? heatIdx : (windChill !== null ? windChill : tempVal);
+      const humVal = pick(obs.humidity, obs.humidityAvg !== undefined ? Math.round(obs.humidityAvg) : null);
+      const gustVal = pick(m.windGust, m.windgustHigh);
+      const solarVal = pick(obs.solarRadiation, obs.solarRadiationHigh);
+      const uvVal = pick(obs.uv, obs.uvHigh);
+
+      // Consolidar extremos del día con la lectura en vivo para evitar desfases con dailysummary/1day
+      const minNum = (...vals) => {
+        const nums = vals.filter((v) => v !== null && v !== undefined && !isNaN(Number(v))).map(Number);
+        return nums.length ? Math.min(...nums) : null;
+      };
+      const maxNum = (...vals) => {
+        const nums = vals.filter((v) => v !== null && v !== undefined && !isNaN(Number(v))).map(Number);
+        return nums.length ? Math.max(...nums) : null;
+      };
 
       return {
         source: 'Weather Underground (PWS IRIOTU1)',
@@ -624,25 +638,25 @@
         temperature_c: tempVal,
         feels_like_c: feelsVal,
         dew_point_c: pick(m.dewpt, m.dewptAvg),
-        temp_min_c: pick(sm.tempLow),
-        temp_max_c: pick(sm.tempHigh),
-        humidity_pct: pick(obs.humidity, obs.humidityAvg !== undefined ? Math.round(obs.humidityAvg) : null),
-        humidity_min_pct: pick(summaryData?.humidityLow),
-        humidity_max_pct: pick(summaryData?.humidityHigh),
+        temp_min_c: minNum(sm.tempLow, tempVal),
+        temp_max_c: maxNum(sm.tempHigh, tempVal),
+        humidity_pct: humVal,
+        humidity_min_pct: minNum(summaryData?.humidityLow, humVal),
+        humidity_max_pct: maxNum(summaryData?.humidityHigh, humVal),
         rain_daily_mm: pick(m.precipTotal, sm.precipTotal) ?? 0,
         rain_rate_mm_h: pick(m.precipRate) ?? 0,
         wind_speed_kmh: pick(m.windSpeed, m.windspeedAvg),
-        wind_gust_kmh: pick(m.windGust, m.windgustHigh),
-        wind_gust_day_max_kmh: pick(sm.windgustHigh, m.windGust, m.windgustHigh),
+        wind_gust_kmh: gustVal,
+        wind_gust_day_max_kmh: maxNum(sm.windgustHigh, gustVal),
         wind_direction_deg: degNum,
         wind_direction_cardinal: cardinal,
         wind_direction_name: cardinalName,
         pressure_relative_hpa: pick(m.pressure, m.pressureMax),
         pressure_trend_hpa: pick(sm.pressureTrend, m.pressureTrend),
-        solar_radiation_wm2: pick(obs.solarRadiation, obs.solarRadiationHigh),
-        solar_radiation_max_wm2: pick(summaryData?.solarRadiationHigh),
-        uv_index: pick(obs.uv, obs.uvHigh),
-        uv_max_index: pick(summaryData?.uvHigh),
+        solar_radiation_wm2: solarVal,
+        solar_radiation_max_wm2: maxNum(summaryData?.solarRadiationHigh, solarVal),
+        uv_index: uvVal,
+        uv_max_index: maxNum(summaryData?.uvHigh, uvVal),
         dashboard_url: 'https://www.wunderground.com/dashboard/pws/IRIOTU1',
       };
     } catch (err) {
