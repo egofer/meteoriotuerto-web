@@ -4050,7 +4050,7 @@
     `;
   }
 
-  async function renderAlmanaque(year) {
+  async function renderAlmanaque(year, anchor = '') {
     const [idx, alm] = await Promise.all([
       ensureIndexLoaded(),
       ensureAlmanacLoaded(year),
@@ -12976,7 +12976,7 @@
         const targetYear = param && availYears.includes(Number(param))
           ? Number(param)
           : STATE.selectedYear || 2025;
-        await renderAlmanaque(targetYear);
+        await renderAlmanaque(targetYear, subparam || '');
 
         // EVO-031: Deep link a mes o celda del calendario
         if (subparam) {
