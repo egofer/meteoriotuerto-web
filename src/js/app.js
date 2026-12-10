@@ -1844,7 +1844,7 @@
             <h2 id="sec-featured-episodes-title" class="section-title">Acontecimientos meteorológicos que marcaron Riotuerto</h2>
             <p class="section-subtitle">Episodios extraordinarios, temporales y récords documentados por la estación en Barrio de Arriba</p>
           </div>
-          <a href="#records" class="btn">Explorar catálogo de 91 episodios extremos →</a>
+          <a href="#records" class="btn">Explorar catálogo de ${recordsData?.extreme_episodes?.total_episodes_count || recordsData?.extreme_episodes?.episodes?.length || 92} episodios extremos →</a>
         </div>
         ${renderFeaturedChroniclesGrid(recordsData, 'h3')}
       </section>
@@ -2325,7 +2325,7 @@
             levelLabel: 'Pico de episodio catalogado',
             title: `Pico álgido de ${ep.type_label?.toLowerCase() || 'episodio'}: ${ep.summary || ''}`,
             description: `El ${dayLabel} de ${ep.year} registró el momento culminante de este episodio extremo en el valle, alcanzando ${fmtNum(ep.peak_value, 1)} ${ep.peak_value_unit || ''}.`,
-            linkHtml: `<a href="#almanaque/${ep.year}">Ver crónica anual de ${ep.year} →</a> · <a href="#records">Explorar catálogo de 91 extremos ↗</a>`,
+            linkHtml: `<a href="#almanaque/${ep.year}">Ver crónica anual de ${ep.year} →</a> · <a href="#records">Explorar catálogo de ${episodes.length} extremos ↗</a>`,
           };
         }
       }
@@ -7405,6 +7405,12 @@
       `;
     }).join('');
 
+    // 3 meses hito calculados dinámicamente desde monthly_records (solo meses completos)
+    const mrList = rec.monthly_records || [];
+    const wettestMonthRec = mrList.reduce((best, m) => (m.wettest_edition && (!best || m.wettest_edition.rain_mm > best.rain_mm) ? { name: m.name, ...m.wettest_edition } : best), null);
+    const driestMonthRec = mrList.reduce((best, m) => (m.driest_edition && (!best || m.driest_edition.rain_mm < best.rain_mm) ? { name: m.name, ...m.driest_edition } : best), null);
+    const warmestMonthRec = mrList.reduce((best, m) => (m.warmest_edition && (!best || m.warmest_edition.temp_mean > best.temp_mean) ? { name: m.name, ...m.warmest_edition } : best), null);
+
     const ee = rec.extreme_episodes || {};
     const kpis = ee.summary_kpis || {};
     const counts = ee.counts_by_type || {};
@@ -7602,22 +7608,22 @@
           </div>
         </div>
 
-        <!-- 3 Tarjetas de meses hito -->
+        <!-- 3 Tarjetas de meses hito (calculadas dinámicamente desde monthly_records) -->
         <div class="monthly-highlights-grid">
           <div class="monthly-highlight-card hl-rain">
             <span class="monthly-highlight-label">${getMeteoIcon('rain-heavy')} Mes más lluvioso registrado</span>
-            <div class="monthly-highlight-val">Enero 2023 · 509,8 mm</div>
-            <div class="monthly-highlight-meta">Récord absoluto de pluviosidad mensual por el paso de las borrascas Fien y Gérard.</div>
+            <div class="monthly-highlight-val">${wettestMonthRec ? `${escapeHtml(wettestMonthRec.name)} ${wettestMonthRec.year} · ${fmtNum(wettestMonthRec.rain_mm, 1)} mm` : '—'}</div>
+            <div class="monthly-highlight-meta">Récord absoluto de pluviosidad mensual en la serie completa de la estación.</div>
           </div>
           <div class="monthly-highlight-card hl-dry">
             <span class="monthly-highlight-label">${getMeteoIcon('sun')} Mes más seco de la serie</span>
-            <div class="monthly-highlight-val">Febrero 2023 · 14,2 mm</div>
-            <div class="monthly-highlight-meta">Bloqueo anticiclónico persistente con 22 días consecutivos sin precipitación apreciable.</div>
+            <div class="monthly-highlight-val">${driestMonthRec ? `${escapeHtml(driestMonthRec.name)} ${driestMonthRec.year} · ${fmtNum(driestMonthRec.rain_mm, 1)} mm` : '—'}</div>
+            <div class="monthly-highlight-meta">Menor acumulado mensual registrado entre todos los meses cerrados del archivo (2022–2026).</div>
           </div>
           <div class="monthly-highlight-card hl-heat">
             <span class="monthly-highlight-label">${getMeteoIcon('heat')} Mes con mayor temperatura media</span>
-            <div class="monthly-highlight-val">Agosto 2024 · 21,8 °C</div>
-            <div class="monthly-highlight-meta">Media mensual máxima histórica y pico absoluto de 42,1 °C el 11 de agosto.</div>
+            <div class="monthly-highlight-val">${warmestMonthRec ? `${escapeHtml(warmestMonthRec.name)} ${warmestMonthRec.year} · ${fmtNum(warmestMonthRec.temp_mean, 1)} °C` : '—'}</div>
+            <div class="monthly-highlight-meta">Temperatura media mensual más alta registrada en la serie consolidada de Barrio de Arriba.</div>
           </div>
         </div>
 
@@ -8159,6 +8165,25 @@
     const q5 = comp.quinquennium_2022_2026 || {};
     const q5Ann = q5.annual_summary || {};
     const q5Months = q5.monthly_normals || [];
+    const q5Rec = q5Ann.records_lustrum || {};
+    const q5RainPct = q5Ann.rain_days_02 != null ? (q5Ann.rain_days_02 / 365.25) * 100 : null;
+
+    // KPIs dinámicos de precipitación acumulada para el año en curso (2026)
+    const cumData = comp.cumulative_precipitation || {};
+    const cum2026Arr = cumData.years?.['2026'] || [];
+    let cumLastIdx = -1;
+    for (let i = cum2026Arr.length - 1; i >= 0; i -= 1) {
+      if (cum2026Arr[i] !== null && cum2026Arr[i] !== undefined) {
+        cumLastIdx = i;
+        break;
+      }
+    }
+    const cum2026Val = cumLastIdx >= 0 ? cum2026Arr[cumLastIdx] : null;
+    const cum2026Label = cumLastIdx >= 0 ? (cumData.labels?.[cumLastIdx] || 'última fecha') : 'última fecha';
+    const cumBaseAtDate = cumLastIdx >= 0 ? (cumData.baseline_mean?.[cumLastIdx] ?? null) : null;
+    const cumDiffMm = (cum2026Val !== null && cumBaseAtDate !== null) ? (cum2026Val - cumBaseAtDate) : null;
+    const cumDiffPct = (cumDiffMm !== null && cumBaseAtDate) ? (cumDiffMm / cumBaseAtDate) * 100 : null;
+    const wettestYearRow = rows.filter((r) => !r.is_provisional).reduce((best, r) => (!best || r.rain_total_mm > best.rain_total_mm ? r : best), null);
 
     const q5TableRowsHtml = q5Months.map((m) => {
       const isCons = m.is_fully_consolidated;
@@ -8238,23 +8263,23 @@
         </div>
         <div class="cum-rain-kpis">
           <div class="cum-kpi-box">
-            <span class="cum-kpi-label">Año en curso 2026 (al 25 oct)</span>
-            <span class="cum-kpi-val" style="color:var(--accent-rain)">1.504,3 mm</span>
+            <span class="cum-kpi-label">Año en curso 2026 (al ${escapeHtml(cum2026Label)})</span>
+            <span class="cum-kpi-val" style="color:var(--accent-rain)">${fmtNum(cum2026Val, 1)} mm</span>
             <span class="cum-kpi-sub">Registro provisional en observación</span>
           </div>
           <div class="cum-kpi-box">
-            <span class="cum-kpi-label">Media esperada a 25 oct</span>
-            <span class="cum-kpi-val">1.370,8 mm</span>
+            <span class="cum-kpi-label">Media esperada a ${escapeHtml(cum2026Label)}</span>
+            <span class="cum-kpi-val">${fmtNum(cumBaseAtDate, 1)} mm</span>
             <span class="cum-kpi-sub">Promedio acumulado 2022–2025</span>
           </div>
           <div class="cum-kpi-box">
-            <span class="cum-kpi-label">Superávit acumulado 2026</span>
-            <span class="cum-kpi-val" style="color:#059669">+133,5 mm (+9,7 %)</span>
-            <span class="cum-kpi-sub">Aportación hídrica sobre el promedio</span>
+            <span class="cum-kpi-label">${(cumDiffMm ?? 0) >= 0 ? 'Superávit' : 'Déficit'} acumulado 2026</span>
+            <span class="cum-kpi-val" style="color:${(cumDiffMm ?? 0) >= 0 ? '#059669' : '#ea580c'}">${fmtSignNum(cumDiffMm, 1, 'mm')} (${fmtSignNum(cumDiffPct, 1, '%')})</span>
+            <span class="cum-kpi-sub">Balance hídrico frente al promedio a igual fecha</span>
           </div>
           <div class="cum-kpi-box">
             <span class="cum-kpi-label">Año récord más lluvioso</span>
-            <span class="cum-kpi-val" style="color:#2563eb">2023 (2.140,4 mm)</span>
+            <span class="cum-kpi-val" style="color:#2563eb">${wettestYearRow ? `${wettestYearRow.year} (${fmtNum(wettestYearRow.rain_total_mm, 1)} mm)` : '—'}</span>
             <span class="cum-kpi-sub">Máximo absoluto de la serie</span>
           </div>
         </div>
@@ -8606,7 +8631,7 @@
                 <td class="num">${fmtNum(ref.mean_annual_rain_days, 1)}</td>
                 <td class="num">14,0</td>
                 <td class="num">11,8</td>
-                <td class="num">15,3</td>
+                <td class="num">15,5</td>
                 <td class="num">0,3</td>
                 <td class="num">26,0</td>
                 <td class="num">${fmtNum(ref.mean_annual_hdd_15_5, 1)}</td>
@@ -8656,7 +8681,7 @@
             <div class="q-kpi-card">
               <span class="q-kpi-label">Frecuencia de precipitación</span>
               <span class="q-kpi-val" style="color:var(--accent-rain)">${fmtNum(q5Ann.rain_days_02, 1)} días/año</span>
-              <span class="q-kpi-sub">58,7 % de los días con precipitación ≥0,2 mm</span>
+              <span class="q-kpi-sub">${fmtNum(q5RainPct, 1)} % de los días con precipitación ≥0,2 mm</span>
             </div>
             <div class="q-kpi-card">
               <span class="q-kpi-label">Balance hídrico neto normal</span>
@@ -8672,33 +8697,33 @@
             <div class="quinquennium-records-grid">
               <div class="q-record-item">
                 <span class="q-rec-title">Máxima absoluta</span>
-                <span class="q-rec-val" style="color:var(--accent-heat)">42,1 °C</span>
-                <span class="q-rec-date">11 ago 2024 (Ola de calor)</span>
+                <span class="q-rec-val" style="color:var(--accent-heat)">${fmtNum(q5Rec.temp_max_abs?.value ?? 42.1, 1)} °C</span>
+                <span class="q-rec-date">${fmtDateES(q5Rec.temp_max_abs?.date || '2024-08-11', false)} (Calor extremo)</span>
               </div>
               <div class="q-record-item">
                 <span class="q-rec-title">Mínima absoluta</span>
-                <span class="q-rec-val" style="color:var(--accent-cold)">-2,4 °C</span>
-                <span class="q-rec-date">1 mar 2023 (Inversión térmica)</span>
+                <span class="q-rec-val" style="color:var(--accent-cold)">${fmtNum(q5Rec.temp_min_abs?.value ?? -3.1, 1)} °C</span>
+                <span class="q-rec-date">${fmtDateES(q5Rec.temp_min_abs?.date || '2024-01-20', false)} (Inversión térmica)</span>
               </div>
               <div class="q-record-item">
                 <span class="q-rec-title">Precipitación 24 h</span>
-                <span class="q-rec-val" style="color:var(--accent-rain)">125,9 mm</span>
-                <span class="q-rec-date">16 ene 2023 (Borrasca Fien)</span>
+                <span class="q-rec-val" style="color:var(--accent-rain)">${fmtNum(q5Rec.rain_max_daily?.value ?? 125.9, 1)} mm</span>
+                <span class="q-rec-date">${fmtDateES(q5Rec.rain_max_daily?.date || '2023-01-16', false)} (Borrasca Fien)</span>
               </div>
               <div class="q-record-item">
                 <span class="q-rec-title">Racha máxima</span>
-                <span class="q-rec-val" style="color:var(--txt-primary)">97,2 km/h</span>
-                <span class="q-rec-date">8 feb 2024 (Vendaval Karlotta)</span>
+                <span class="q-rec-val" style="color:var(--txt-primary)">${fmtNum(q5Rec.wind_gust_max?.value ?? 97.2, 1)} km/h</span>
+                <span class="q-rec-date">${fmtDateES(q5Rec.wind_gust_max?.date || '2024-02-08', false)} (Vendaval Karlotta)</span>
               </div>
               <div class="q-record-item">
                 <span class="q-rec-title">Oscilación térmica 24 h</span>
-                <span class="q-rec-val" style="color:var(--accent-heat)">27,2 °C</span>
-                <span class="q-rec-date">11 ago 2024 (Amplitud récord)</span>
+                <span class="q-rec-val" style="color:var(--accent-heat)">${fmtNum(q5Rec.max_daily_amplitude?.value ?? 25.2, 1)} °C</span>
+                <span class="q-rec-date">${fmtDateES(q5Rec.max_daily_amplitude?.date || '2026-07-06', false)} (Amplitud récord)</span>
               </div>
               <div class="q-record-item">
                 <span class="q-rec-title">Intensidad máx. lluvia</span>
-                <span class="q-rec-val" style="color:var(--accent-rain)">145,2 mm/h</span>
-                <span class="q-rec-date">19 jun 2025 (Convectiva)</span>
+                <span class="q-rec-val" style="color:var(--accent-rain)">${fmtNum(q5Rec.rain_rate_max?.value ?? 145.2, 1)} mm/h</span>
+                <span class="q-rec-date">${fmtDateES(q5Rec.rain_rate_max?.date || '2025-06-10', false)} (Convectiva)</span>
               </div>
             </div>
           </div>
@@ -8737,12 +8762,12 @@
                 <td class="num"><strong>${fmtNum(q5Ann.temp_mean, 1)} °C</strong></td>
                 <td class="num">—</td>
                 <td class="num">—</td>
-                <td class="num" style="color:var(--accent-heat)">42,1 °C ('24)</td>
-                <td class="num" style="color:var(--accent-cold)">-2,4 °C ('23)</td>
+                <td class="num" style="color:var(--accent-heat)">${fmtNum(q5Rec.temp_max_abs?.value ?? 42.1, 1)} °C ('${String(q5Rec.temp_max_abs?.date || '2024').slice(2, 4)})</td>
+                <td class="num" style="color:var(--accent-cold)">${fmtNum(q5Rec.temp_min_abs?.value ?? -3.1, 1)} °C ('${String(q5Rec.temp_min_abs?.date || '2024').slice(2, 4)})</td>
                 <td class="num" style="color:var(--accent-rain)"><strong>${fmtNum(q5Ann.rain_total_mm, 1)} mm</strong></td>
                 <td class="num">${fmtNum(q5Ann.rain_days_02, 1)} d</td>
                 <td class="num">${fmtNum(q5Ann.rain_days_10, 1)} d</td>
-                <td class="num" style="color:var(--accent-rain)">125,9 mm ('23)</td>
+                <td class="num" style="color:var(--accent-rain)">${fmtNum(q5Rec.rain_max_daily?.value ?? 125.9, 1)} mm ('${String(q5Rec.rain_max_daily?.date || '2023').slice(2, 4)})</td>
                 <td class="num">${fmtNum(q5Ann.frost_days, 1)} d</td>
                 <td class="num">${fmtNum(q5Ann.hot_days_30, 1)} d</td>
                 <td class="num">${fmtNum(q5Ann.foehn_days, 1)} d</td>
@@ -9427,9 +9452,20 @@
 
       // Año 2026 (provisional) si está habilitado
       if (STATE.include2026InComparisons && cum.years['2026']) {
+        const y26Arr = cum.years['2026'];
+        let lastI = -1;
+        for (let i = y26Arr.length - 1; i >= 0; i -= 1) {
+          if (y26Arr[i] !== null && y26Arr[i] !== undefined) {
+            lastI = i;
+            break;
+          }
+        }
+        const y26Label = lastI >= 0
+          ? `Año 2026 (${fmtNum(y26Arr[lastI], 1)} mm al ${cum.labels?.[lastI] || 'última fecha'} · prov.)`
+          : 'Año 2026 (prov.)';
         cumDatasets.push({
-          label: 'Año 2026 (1.504,3 mm al 25 oct · prov.)',
-          data: cum.years['2026'],
+          label: y26Label,
+          data: y26Arr,
           borderColor: yearColors['2026'],
           backgroundColor: yearColors['2026'],
           borderWidth: 3.5,

@@ -189,8 +189,8 @@ EDITORIAL_CHRONICLES: Dict[int, Dict[str, Any]] = {
             {"date": "2023-11-04", "type": "viento", "title": "Temporal por las borrascas Ciarán y Domingos", "value": "73,4 km/h", "description": "Racha máxima anual en un mes de noviembre que además acumuló 424,3 mm de lluvia."},
         ],
         "data_note": (
-            "Incidencia técnica documentada: no existen registros entre el 22 de septiembre y el 12 de octubre de 2023 "
-            "(340 días válidos sobre 365). En consecuencia, el acumulado anual real fue igual o superior a los 2140,4 mm medidos."
+            "Incidencia técnica documentada: no existen registros entre el 22 de septiembre y el 11 de octubre de 2023 "
+            "(20 días seguidos) ni en cinco jornadas adicionales de octubre (17 y 23–26; 340 días válidos sobre 365). En consecuencia, el acumulado anual real fue igual o superior a los 2140,4 mm medidos."
         ),
     },
     2024: {
@@ -209,7 +209,7 @@ EDITORIAL_CHRONICLES: Dict[int, Dict[str, Any]] = {
         ),
         "rain_notes": (
             "Rompiendo el esquema estacional clásico, septiembre fue el mes más lluvioso del año con 291,7 mm debido al paso "
-            "ininterrumpido de frentes del oeste y noroeste, seguido de febrero (284,4 mm) y diciembre (267,5 mm). "
+            "ininterrumpido de frentes del oeste y noroeste, seguido de febrero (284,0 mm) y diciembre (267,7 mm). "
             "Mayo fue el mes más seco con 71,9 mm y el día más lluvioso fue el 2 de octubre con 57,2 mm."
         ),
         "wind_notes": (
@@ -238,7 +238,7 @@ EDITORIAL_CHRONICLES: Dict[int, Dict[str, Any]] = {
         ),
         "thermal_notes": (
             "El invierno dejó 10 jornadas de helada, con una mínima absoluta de -2,2 °C el 14 de enero por inversión térmica. "
-            "En verano se contabilizaron 15 días con máximas iguales o superiores a 30 °C y 5 días de al menos 35 °C, "
+            "A lo largo del año se contabilizaron 16 días con máximas iguales o superiores a 30 °C y 5 días de al menos 35 °C, "
             "alcanzando el máximo anual el 15 de agosto con 40,2 °C tras la noche más cálida del año (19,4 °C el 14 de agosto)."
         ),
         "rain_notes": (
@@ -2943,9 +2943,9 @@ def build_records_and_comparisons(
             },
             "agroclimatic_assessment": (
                 "El régimen agroclimático de Barrio de Arriba (Riotuerto) presenta un balance neto anual hiperhúmedo "
-                "(superávit anual de +536 mm a +1205 mm), característico de la franja costero-prelitoral cantábrica. "
+                "(superávit anual de +571 mm a +1205 mm), característico de la franja costero-prelitoral cantábrica. "
                 "No obstante, la estacionalidad radiativa y térmica produce un déficit hídrico sistemático durante el estío "
-                "(trimestre JJA: balance medio de -83 mm), con especial intensidad en julio (déficit medio mensual de -85 mm). "
+                "(trimestre JJA: balance medio de -83,3 mm), con especial intensidad en julio (déficit medio mensual de -77,3 mm). "
                 "En suelos someros sobre caliza kárstica, este contraste estival condiciona el pastoreo, el crecimiento forrajero "
                 "y la recarga de manantiales y surgencias cársticas de la cuenca del Miera."
             ),
