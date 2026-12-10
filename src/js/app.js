@@ -1368,6 +1368,218 @@
   }
 
   /* ------------------------------------------------------------------------
+   * Generador único de las 4 grandes crónicas (Portada y #records) alimentado
+   * directamente desde data/records.json -> featured_chronicles
+   * ------------------------------------------------------------------------ */
+  function renderFeaturedChroniclesGrid(recordsData, headingTag = 'h3') {
+    const fc = recordsData?.featured_chronicles || {};
+    const fien = fc.fien_2023 || { rain_24h_mm: 125.9, max_gust_kmh: 51.5, month_rain_mm: 509.8, spell_rain_mm: 352.3 };
+    const heat = fc.heat_2024 || { temp_max_c: 42.1, temp_max_time: '14:30', humidity_min_pct: 28, wind_gust_kmh: 21.9, wind_dir_deg: 278, temp_amp_c: 23.7 };
+    const karl = fc.karlotta_2024 || { wind_gust_kmh: 97.2, wind_gust_time: '16:00', wind_speed_mean_kmh: 20.2, wind_dir_deg: 218, temp_max_c: 18.0 };
+    const storm = fc.storm_2025 || { rain_rate_mm_h: 145.2, rain_rate_time: '20:30', rain_daily_mm: 44.5, temp_max_c: 26.2 };
+
+    const H = headingTag === 'h4' ? 'h4' : 'h3';
+    const heatSector = degToSector16(heat.wind_dir_deg);
+    const karlSector = degToSector16(karl.wind_dir_deg);
+
+    return `
+        <div class="featured-episodes-grid">
+          <!-- Reportaje principal destacado: Borrasca Fien (2023) -->
+          <article class="episode-featured-card episode-card-lead episode-card-rain">
+            <div class="episode-lead-main">
+              <div class="episode-card-header">
+                <div class="episode-badge-wrap">
+                  <span class="episode-lead-pill">GRAN CRÓNICA DEL ARCHIVO</span>
+                  <span class="episode-badge episode-badge-wet_spell">${getMeteoIcon('rain-heavy', { className: 'meteo-icon-badge' })} Récord de precipitación</span>
+                  <span class="episode-tag">Temporal invernal del noroeste</span>
+                </div>
+                <span class="episode-date mono">16–18 ene. 2023</span>
+              </div>
+              <${H} class="episode-title episode-title-lead">
+                Borrasca Fien: ${fmtNum(fien.rain_24h_mm, 1)} mm en 24 h y el mes más lluvioso del registro histórico
+              </${H}>
+              <p class="episode-narrative episode-lead-narrative">
+                <span class="drop-cap">D</span>urante la tercera semana de enero de 2023, una sucesión de frentes atlánticos de componente oeste-noroeste encontró en el relieve del valle del Covadal una barrera de retención orográfica. La estación registró ${fmtNum(fien.rain_24h_mm, 1)} mm en una sola jornada el 16 de enero y ${fmtNum(fien.spell_rain_mm, 1)} mm acumulados durante la racha lluviosa del 11 al 21 de enero.
+              </p>
+              <div class="episode-card-footer">
+                <a href="#almanaque/2023" class="episode-link-primary">Crónica completa en el Anuario 2023 →</a>
+                <div class="episode-links-secondary">
+                  <a href="#almanaque/2023/mes-01" class="episode-link-subtle">${getMeteoIcon('calendar-otd', { className: 'meteo-icon-sm' })} Ver enero 2023</a>
+                  <span class="episode-link-divider" aria-hidden="true">·</span>
+                  <a href="#records/episodio/wet-2023-01-11" class="episode-link-subtle">${getMeteoIcon('storm', { className: 'meteo-icon-sm' })} Episodio extremo ↗</a>
+                  <span class="episode-link-divider" aria-hidden="true">·</span>
+                  <a href="#explorador/2023-01-14/2023-01-20/rain" class="episode-link-subtle" title="Ver registros brutos de lluvia en el Explorador">🔍 Datos en Explorador</a>
+                </div>
+              </div>
+            </div>
+            <div class="episode-lead-sidebar">
+              <div class="episode-kpis-strip episode-kpis-lead">
+                <div class="episode-kpi">
+                  <span class="kpi-label">Lluvia en 24 h</span>
+                  <strong class="kpi-val val-rain">${fmtNum(fien.rain_24h_mm, 1)} mm</strong>
+                  <span class="kpi-sub">16 de enero (récord absoluto)</span>
+                </div>
+                <div class="episode-kpi">
+                  <span class="kpi-label">Racha máx. (16–18 ene.)</span>
+                  <strong class="kpi-val">${fmtNum(fien.max_gust_kmh, 1)} km/h</strong>
+                  <span class="kpi-sub">17 de enero (WNW)</span>
+                </div>
+                <div class="episode-kpi">
+                  <span class="kpi-label">Mes de enero</span>
+                  <strong class="kpi-val val-rain">${fmtNum(fien.month_rain_mm, 1)} mm</strong>
+                  <span class="kpi-sub">Mes récord de la serie</span>
+                </div>
+              </div>
+              <div class="episode-lead-note">
+                <span class="lead-note-icon" aria-hidden="true">${getMeteoIcon('flood-river')}</span>
+                <p>
+                  <strong>Impacto en el registro:</strong> Acumulado mensual equivalente a más de un cuarto de la lluvia de un año completo, marcando el techo histórico de pluviosidad mensual observado en Barrio de Arriba.
+                </p>
+              </div>
+            </div>
+          </article>
+
+          <!-- Episodio 2: Techo térmico histórico (2024) -->
+          <article class="episode-featured-card episode-card-secondary episode-card-heat">
+            <div class="episode-card-header">
+              <div class="episode-badge-wrap">
+                <span class="episode-badge episode-badge-heatwave">${getMeteoIcon('heat', { className: 'meteo-icon-badge' })} Récord histórico térmico</span>
+                <span class="episode-tag">Calor extremo en calma</span>
+              </div>
+              <span class="episode-date mono">11 ago. 2024</span>
+            </div>
+            <div class="episode-card-body">
+              <${H} class="episode-title">
+                ${fmtNum(heat.temp_max_c, 1)} °C en Barrio de Arriba: el pico térmico de la serie meteorológica
+              </${H}>
+              <div class="episode-kpis-strip">
+                <div class="episode-kpi">
+                  <span class="kpi-label">Temperatura máx.</span>
+                  <strong class="kpi-val val-heat">${fmtNum(heat.temp_max_c, 1)} °C</strong>
+                  <span class="kpi-sub">${escapeHtml(heat.temp_max_time)} h</span>
+                </div>
+                <div class="episode-kpi">
+                  <span class="kpi-label">Humedad mín.</span>
+                  <strong class="kpi-val">${fmtNum(heat.humidity_min_pct, 0)} %</strong>
+                  <span class="kpi-sub">Amplitud ${fmtNum(heat.temp_amp_c, 1)} °C</span>
+                </div>
+                <div class="episode-kpi">
+                  <span class="kpi-label">Racha máx. día</span>
+                  <strong class="kpi-val">${fmtNum(heat.wind_gust_kmh, 1)} km/h</strong>
+                  <span class="kpi-sub">Media ${heatSector} (${fmtNum(heat.wind_dir_deg, 0)}°)</span>
+                </div>
+              </div>
+              <p class="episode-narrative">
+                Jornada de calentamiento extraordinario con viento muy flojo de componente oeste durante las horas centrales (curva continua por encima de 40 °C entre las 14:00 y las 16:00 h), seguida de un refrescamiento vespertino al entrar brisa del noroeste.
+              </p>
+            </div>
+            <div class="episode-card-footer">
+              <a href="#almanaque/2024" class="episode-link-primary">Crónica en Anuario 2024 →</a>
+              <div class="episode-links-secondary">
+                <a href="#almanaque/2024/mes-08" class="episode-link-subtle">${getMeteoIcon('calendar-otd', { className: 'meteo-icon-sm' })} Ver agosto 2024</a>
+                <span class="episode-link-divider" aria-hidden="true">·</span>
+                <a href="#records/rankings/top_hottest_days" class="episode-link-subtle">${getMeteoIcon('heat', { className: 'meteo-icon-sm' })} Top 10 calor ↗</a>
+                <span class="episode-link-divider" aria-hidden="true">·</span>
+                <a href="#explorador/2024-08-09/2024-08-13/temp_max" class="episode-link-subtle" title="Ver serie de temperaturas en el Explorador">🔍 Datos</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Episodio 3: Vendaval de la borrasca Karlotta (2024) -->
+          <article class="episode-featured-card episode-card-secondary episode-card-wind">
+            <div class="episode-card-header">
+              <div class="episode-badge-wrap">
+                <span class="episode-badge episode-badge-foehn_spell">${getMeteoIcon('wind', { className: 'meteo-icon-badge' })} Techo eólico histórico</span>
+                <span class="episode-tag">Vendaval atlántico de sur</span>
+              </div>
+              <span class="episode-date mono">8 feb. 2024</span>
+            </div>
+            <div class="episode-card-body">
+              <${H} class="episode-title">
+                Borrasca Karlotta: vendaval de ${fmtNum(karl.wind_gust_kmh, 1)} km/h encajonado en el valle del Covadal
+              </${H}>
+              <div class="episode-kpis-strip">
+                <div class="episode-kpi">
+                  <span class="kpi-label">Racha máx. eólica</span>
+                  <strong class="kpi-val val-wind">${fmtNum(karl.wind_gust_kmh, 1)} km/h</strong>
+                  <span class="kpi-sub">${escapeHtml(karl.wind_gust_time)} h (récord)</span>
+                </div>
+                <div class="episode-kpi">
+                  <span class="kpi-label">Viento medio día</span>
+                  <strong class="kpi-val">${fmtNum(karl.wind_speed_mean_kmh, 1)} km/h</strong>
+                  <span class="kpi-sub">Máx. ${fmtNum(karl.temp_max_c, 1)} °C</span>
+                </div>
+                <div class="episode-kpi">
+                  <span class="kpi-label">Sector medio</span>
+                  <strong class="kpi-val">${karlSector} (${fmtNum(karl.wind_dir_deg, 0)}°)</strong>
+                  <span class="kpi-sub">Desde Alisas</span>
+                </div>
+              </div>
+              <p class="episode-narrative">
+                El paso de la borrasca Karlotta canalizó un intenso flujo de componente suroeste sobre el valle del Covadal, registrando la racha máxima absoluta de toda la serie instrumental en Barrio de Arriba.
+              </p>
+            </div>
+            <div class="episode-card-footer">
+              <a href="#almanaque/2024" class="episode-link-primary">Crónica en Anuario 2024 →</a>
+              <div class="episode-links-secondary">
+                <a href="#almanaque/2024/mes-02" class="episode-link-subtle">${getMeteoIcon('calendar-otd', { className: 'meteo-icon-sm' })} Ver febrero 2024</a>
+                <span class="episode-link-divider" aria-hidden="true">·</span>
+                <a href="#records/rankings/top_windiest_days" class="episode-link-subtle">${getMeteoIcon('wind', { className: 'meteo-icon-sm' })} Top 10 eólico ↗</a>
+                <span class="episode-link-divider" aria-hidden="true">·</span>
+                <a href="#explorador/2024-02-06/2024-02-10/wind_gust_max" class="episode-link-subtle" title="Ver rachas de viento en el Explorador">🔍 Datos</a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Episodio 4: Tormenta torrencial convectiva (2025) -->
+          <article class="episode-featured-card episode-card-secondary episode-card-storm">
+            <div class="episode-card-header">
+              <div class="episode-badge-wrap">
+                <span class="episode-badge episode-badge-coldwave">${getMeteoIcon('storm', { className: 'meteo-icon-badge' })} Diluvio torrencial estival</span>
+                <span class="episode-tag">Convección vespertina</span>
+              </div>
+              <span class="episode-date mono">10 jun. 2025</span>
+            </div>
+            <div class="episode-card-body">
+              <${H} class="episode-title">
+                Descarga torrencial récord: tasa instantánea de ${fmtNum(storm.rain_rate_mm_h, 1)} mm/h y ${fmtNum(storm.rain_daily_mm, 1)} mm diarios
+              </${H}>
+              <div class="episode-kpis-strip">
+                <div class="episode-kpi">
+                  <span class="kpi-label">Tasa instantánea</span>
+                  <strong class="kpi-val val-rain">${fmtNum(storm.rain_rate_mm_h, 1)} mm/h</strong>
+                  <span class="kpi-sub">${escapeHtml(storm.rain_rate_time)} h (récord)</span>
+                </div>
+                <div class="episode-kpi">
+                  <span class="kpi-label">Total jornada</span>
+                  <strong class="kpi-val val-rain">${fmtNum(storm.rain_daily_mm, 1)} mm</strong>
+                  <span class="kpi-sub">10 de junio</span>
+                </div>
+                <div class="episode-kpi">
+                  <span class="kpi-label">T. máxima previa</span>
+                  <strong class="kpi-val">${fmtNum(storm.temp_max_c, 1)} °C</strong>
+                  <span class="kpi-sub">Tarde cálida</span>
+                </div>
+              </div>
+              <p class="episode-narrative">
+                Tras una tarde cálida que alcanzó los ${fmtNum(storm.temp_max_c, 1)} °C, una intensa célula convectiva vespertina descargó sobre Barrio de Arriba con la mayor intensidad instantánea registrada por el pluviómetro en toda la serie.
+              </p>
+            </div>
+            <div class="episode-card-footer">
+              <a href="#almanaque/2025" class="episode-link-primary">Crónica en Anuario 2025 →</a>
+              <div class="episode-links-secondary">
+                <a href="#almanaque/2025/mes-06" class="episode-link-subtle">${getMeteoIcon('calendar-otd', { className: 'meteo-icon-sm' })} Ver junio 2025</a>
+                <span class="episode-link-divider" aria-hidden="true">·</span>
+                <a href="#records/absolutos" class="episode-link-subtle">${getMeteoIcon('storm', { className: 'meteo-icon-sm' })} Récords ↗</a>
+                <span class="episode-link-divider" aria-hidden="true">·</span>
+                <a href="#explorador/2025-06-08/2025-06-12/rain" class="episode-link-subtle" title="Ver datos de precipitación en el Explorador">🔍 Datos</a>
+              </div>
+            </div>
+          </article>
+        </div>`;
+  }
+
+  /* ------------------------------------------------------------------------
    * VISTA 1: PORTADA DEL ALMANAQUE
    * ------------------------------------------------------------------------ */
   async function renderPortada() {
@@ -1634,201 +1846,7 @@
           </div>
           <a href="#records" class="btn">Explorar catálogo de 91 episodios extremos →</a>
         </div>
-        <div class="featured-episodes-grid">
-          <!-- Episodio 1 (Reportaje de apertura): Borrasca Fien (2023) -->
-          <article class="episode-featured-card episode-card-lead episode-card-rain">
-            <div class="episode-lead-main">
-              <div class="episode-card-header">
-                <div class="episode-badge-wrap">
-                  <span class="episode-lead-pill">GRAN CRÓNICA DEL ARCHIVO</span>
-                  <span class="episode-badge episode-badge-wet_spell">${getMeteoIcon('rain-heavy', { className: 'meteo-icon-badge' })} Récord de precipitación</span>
-                  <span class="episode-tag">Temporal invernal del noroeste</span>
-                </div>
-                <span class="episode-date mono">16–18 ene. 2023</span>
-              </div>
-              <h3 class="episode-title episode-title-lead">
-                Borrasca Fien: 125,9 mm en 24 h y el mes más lluvioso del registro histórico
-              </h3>
-              <p class="episode-narrative episode-lead-narrative">
-                <span class="drop-cap">D</span>urante la tercera semana de enero de 2023, una sucesión de borrascas atlánticas canalizó un flujo marítimo polar directo contra la cornisa cantábrica. La orografía del valle del Covadal actuó como barrera de retención, descargando 125,9 mm en un solo día en Barrio de Arriba y provocando la crecida de la cuenca del río Miera.
-              </p>
-              <div class="episode-card-footer">
-                <a href="#almanaque/2023" class="episode-link-primary">Crónica completa en el Anuario 2023 →</a>
-                <div class="episode-links-secondary">
-                  <a href="#almanaque/2023/mes-01" class="episode-link-subtle">${getMeteoIcon('calendar-otd', { className: 'meteo-icon-sm' })} Ver enero 2023</a>
-                  <span class="episode-link-divider" aria-hidden="true">·</span>
-                  <a href="#records/episodio/wet-2023-01-11" class="episode-link-subtle">${getMeteoIcon('storm', { className: 'meteo-icon-sm' })} Episodio extremo ↗</a>
-                  <span class="episode-link-divider" aria-hidden="true">·</span>
-                  <a href="#explorador/2023-01-14/2023-01-20/rain" class="episode-link-subtle" title="Ver registros brutos de lluvia en el Explorador">🔍 Datos en Explorador</a>
-                </div>
-              </div>
-            </div>
-            <div class="episode-lead-sidebar">
-              <div class="episode-kpis-strip episode-kpis-lead">
-                <div class="episode-kpi">
-                  <span class="kpi-label">Lluvia en 24 h</span>
-                  <strong class="kpi-val val-rain">125,9 mm</strong>
-                  <span class="kpi-sub">16 de enero (récord absoluto)</span>
-                </div>
-                <div class="episode-kpi">
-                  <span class="kpi-label">Racha máx. viento</span>
-                  <strong class="kpi-val">82,1 km/h</strong>
-                  <span class="kpi-sub">NW temporal marítimo</span>
-                </div>
-                <div class="episode-kpi">
-                  <span class="kpi-label">Mes de enero</span>
-                  <strong class="kpi-val val-rain">509,8 mm</strong>
-                  <span class="kpi-sub">Mes récord de la serie</span>
-                </div>
-              </div>
-              <div class="episode-lead-note">
-                <span class="lead-note-icon" aria-hidden="true">${getMeteoIcon('flood-river')}</span>
-                <p>
-                  <strong>Impacto en el valle:</strong> Acumulado equivalente a un tercio de la lluvia de todo un año, marcando el techo histórico de pluviosidad mensual observado en Barrio de Arriba.
-                </p>
-              </div>
-            </div>
-          </article>
-
-          <!-- Episodio 2: Ola de calor sahariana y Foehn (2024) -->
-          <article class="episode-featured-card episode-card-secondary episode-card-heat">
-            <div class="episode-card-header">
-              <div class="episode-badge-wrap">
-                <span class="episode-badge episode-badge-heatwave">${getMeteoIcon('heat', { className: 'meteo-icon-badge' })} Récord histórico térmico</span>
-                <span class="episode-tag">Efecto Foehn / Viento sur</span>
-              </div>
-              <span class="episode-date mono">11 ago. 2024</span>
-            </div>
-            <div class="episode-card-body">
-              <h3 class="episode-title">
-                42,1 °C en Barrio de Arriba: el pico térmico de la serie meteorológica
-              </h3>
-              <div class="episode-kpis-strip">
-                <div class="episode-kpi">
-                  <span class="kpi-label">Temperatura máx.</span>
-                  <strong class="kpi-val val-heat">42,1 °C</strong>
-                  <span class="kpi-sub">14:30 h</span>
-                </div>
-                <div class="episode-kpi">
-                  <span class="kpi-label">Humedad mín.</span>
-                  <strong class="kpi-val">18 %</strong>
-                  <span class="kpi-sub">Compresión</span>
-                </div>
-                <div class="episode-kpi">
-                  <span class="kpi-label">Racha de sur</span>
-                  <strong class="kpi-val">68,4 km/h</strong>
-                  <span class="kpi-sub">Desde Alisas</span>
-                </div>
-              </div>
-              <p class="episode-narrative">
-                Una advección sahariana combinada con un violento flujo catabático de sur descolgándose de la cordillera provocó una compresión adiabática extrema en el fondo del valle, pulverizando el récord térmico comarcal bajo aviso rojo.
-              </p>
-            </div>
-            <div class="episode-card-footer">
-              <a href="#almanaque/2024" class="episode-link-primary">Crónica en Anuario 2024 →</a>
-              <div class="episode-links-secondary">
-                <a href="#almanaque/2024/mes-08" class="episode-link-subtle">${getMeteoIcon('calendar-otd', { className: 'meteo-icon-sm' })} Ver agosto 2024</a>
-                <span class="episode-link-divider" aria-hidden="true">·</span>
-                <a href="#records/rankings/top_hottest_days" class="episode-link-subtle">${getMeteoIcon('heat', { className: 'meteo-icon-sm' })} Top 10 calor ↗</a>
-                <span class="episode-link-divider" aria-hidden="true">·</span>
-                <a href="#explorador/2024-08-09/2024-08-13/temp_max" class="episode-link-subtle" title="Ver serie de temperaturas en el Explorador">🔍 Datos</a>
-              </div>
-            </div>
-          </article>
-
-          <!-- Episodio 3: Vendaval de la borrasca Karlotta (2024) -->
-          <article class="episode-featured-card episode-card-secondary episode-card-wind">
-            <div class="episode-card-header">
-              <div class="episode-badge-wrap">
-                <span class="episode-badge episode-badge-foehn_spell">${getMeteoIcon('wind', { className: 'meteo-icon-badge' })} Techo eólico histórico</span>
-                <span class="episode-tag">Vendaval atlántico de sur</span>
-              </div>
-              <span class="episode-date mono">8 feb. 2024</span>
-            </div>
-            <div class="episode-card-body">
-              <h3 class="episode-title">
-                Borrasca Karlotta: vendaval de 97,2 km/h encajonado en el valle del Covadal
-              </h3>
-              <div class="episode-kpis-strip">
-                <div class="episode-kpi">
-                  <span class="kpi-label">Racha máx. eólica</span>
-                  <strong class="kpi-val val-wind">97,2 km/h</strong>
-                  <span class="kpi-sub">16:00 h (récord)</span>
-                </div>
-                <div class="episode-kpi">
-                  <span class="kpi-label">Viento sost.</span>
-                  <strong class="kpi-val">38,5 km/h</strong>
-                  <span class="kpi-sub">Fuerza 5–6</span>
-                </div>
-                <div class="episode-kpi">
-                  <span class="kpi-label">Sector</span>
-                  <strong class="kpi-val">SSW (Sur)</strong>
-                  <span class="kpi-sub">Desde Alisas</span>
-                </div>
-              </div>
-              <p class="episode-narrative">
-                La profunda ciclogénesis atlántica generó un acusado gradiente bárico. En Riotuerto, el viento sur aceleró bruscamente encajonado hacia La Cavada, marcando la racha más impetuosa de la serie instrumental.
-              </p>
-            </div>
-            <div class="episode-card-footer">
-              <a href="#almanaque/2024" class="episode-link-primary">Crónica en Anuario 2024 →</a>
-              <div class="episode-links-secondary">
-                <a href="#almanaque/2024/mes-02" class="episode-link-subtle">${getMeteoIcon('calendar-otd', { className: 'meteo-icon-sm' })} Ver febrero 2024</a>
-                <span class="episode-link-divider" aria-hidden="true">·</span>
-                <a href="#records/rankings/top_windiest_days" class="episode-link-subtle">${getMeteoIcon('wind', { className: 'meteo-icon-sm' })} Top 10 eólico ↗</a>
-                <span class="episode-link-divider" aria-hidden="true">·</span>
-                <a href="#explorador/2024-02-06/2024-02-10/wind_gust_max" class="episode-link-subtle" title="Ver rachas de viento en el Explorador">🔍 Datos</a>
-              </div>
-            </div>
-          </article>
-
-          <!-- Episodio 4: Tormenta torrencial convectiva (2025) -->
-          <article class="episode-featured-card episode-card-secondary episode-card-storm">
-            <div class="episode-card-header">
-              <div class="episode-badge-wrap">
-                <span class="episode-badge episode-badge-coldwave">${getMeteoIcon('storm', { className: 'meteo-icon-badge' })} Diluvio torrencial estival</span>
-                <span class="episode-tag">Convección vespertina</span>
-              </div>
-              <span class="episode-date mono">10 jun. 2025</span>
-            </div>
-            <div class="episode-card-body">
-              <h3 class="episode-title">
-                Descarga torrencial récord: 44,2 mm en una hora y tasa instantánea de 145,2 mm/h
-              </h3>
-              <div class="episode-kpis-strip">
-                <div class="episode-kpi">
-                  <span class="kpi-label">Tasa instantánea</span>
-                  <strong class="kpi-val val-rain">145,2 mm/h</strong>
-                  <span class="kpi-sub">Récord absoluto</span>
-                </div>
-                <div class="episode-kpi">
-                  <span class="kpi-label">Lluvia en 1 h</span>
-                  <strong class="kpi-val val-rain">44,2 mm</strong>
-                  <span class="kpi-sub">20:00–21:00 h</span>
-                </div>
-                <div class="episode-kpi">
-                  <span class="kpi-label">Total jornada</span>
-                  <strong class="kpi-val">62,4 mm</strong>
-                  <span class="kpi-sub">En 3 horas</span>
-                </div>
-              </div>
-              <p class="episode-narrative">
-                Tras una tarde calurosa superior a 27 °C, la irrupción de aire frío en altura desató una violenta célula convectiva vespertina anclada en el relieve de Riotuerto, descargando con una virulencia pluviométrica inusitada.
-              </p>
-            </div>
-            <div class="episode-card-footer">
-              <a href="#almanaque/2025" class="episode-link-primary">Crónica en Anuario 2025 →</a>
-              <div class="episode-links-secondary">
-                <a href="#almanaque/2025/mes-06" class="episode-link-subtle">${getMeteoIcon('calendar-otd', { className: 'meteo-icon-sm' })} Ver junio 2025</a>
-                <span class="episode-link-divider" aria-hidden="true">·</span>
-                <a href="#records/absolutos" class="episode-link-subtle">${getMeteoIcon('storm', { className: 'meteo-icon-sm' })} Récords ↗</a>
-                <span class="episode-link-divider" aria-hidden="true">·</span>
-                <a href="#explorador/2025-06-08/2025-06-12/rain" class="episode-link-subtle" title="Ver datos de precipitación en el Explorador">🔍 Datos</a>
-              </div>
-            </div>
-          </article>
-        </div>
-      </section>
+        ${renderFeaturedChroniclesGrid(recordsData, 'h3')}
       </section>
 
 
@@ -7509,200 +7527,7 @@
           </a>
         </div>
 
-        <div class="featured-episodes-grid">
-          <!-- Crónica 1 (Apertura mayor): Borrasca Fien (2023) -->
-          <article class="episode-featured-card episode-card-lead episode-card-rain">
-            <div class="episode-lead-main">
-              <div class="episode-card-header">
-                <div class="episode-badge-wrap">
-                  <span class="episode-lead-pill">GRAN CRÓNICA DEL ARCHIVO</span>
-                  <span class="episode-badge episode-badge-wet_spell">${getMeteoIcon('rain-heavy', { className: 'meteo-icon-badge' })} Récord de precipitación</span>
-                  <span class="episode-tag">Temporal invernal del noroeste</span>
-                </div>
-                <span class="episode-date mono">16–18 ene. 2023</span>
-              </div>
-              <h4 class="episode-title episode-title-lead">
-                Borrasca Fien: 125,9 mm en 24 h y el mes más lluvioso del registro histórico
-              </h4>
-              <p class="episode-narrative episode-lead-narrative">
-                <span class="drop-cap">D</span>urante la tercera semana de enero de 2023, una sucesión de borrascas atlánticas canalizó un flujo marítimo polar directo contra la cornisa cantábrica. La orografía del valle del Covadal actuó como barrera de retención, descargando 125,9 mm en un solo día en Barrio de Arriba y provocando la crecida de la cuenca del río Miera.
-              </p>
-              <div class="episode-card-footer">
-                <a href="#almanaque/2023" class="episode-link-primary">Crónica completa en el Anuario 2023 →</a>
-                <div class="episode-links-secondary">
-                  <a href="#almanaque/2023/mes-01" class="episode-link-subtle">${getMeteoIcon('calendar-otd', { className: 'meteo-icon-sm' })} Ver enero 2023</a>
-                  <span class="episode-link-divider" aria-hidden="true">·</span>
-                  <a href="#records/episodio/wet-2023-01-11" class="episode-link-subtle">${getMeteoIcon('storm', { className: 'meteo-icon-sm' })} Episodio extremo ↗</a>
-                  <span class="episode-link-divider" aria-hidden="true">·</span>
-                  <a href="#explorador/2023-01-14/2023-01-20/rain" class="episode-link-subtle" title="Ver registros brutos de lluvia en el Explorador">Datos diarios</a>
-                </div>
-              </div>
-            </div>
-            <div class="episode-lead-sidebar">
-              <div class="episode-kpis-strip episode-kpis-lead">
-                <div class="episode-kpi">
-                  <span class="kpi-label">Lluvia en 24 h</span>
-                  <strong class="kpi-val val-rain">125,9 mm</strong>
-                  <span class="kpi-sub">16 de enero (récord absoluto)</span>
-                </div>
-                <div class="episode-kpi">
-                  <span class="kpi-label">Racha máx. viento</span>
-                  <strong class="kpi-val">82,1 km/h</strong>
-                  <span class="kpi-sub">NW temporal marítimo</span>
-                </div>
-                <div class="episode-kpi">
-                  <span class="kpi-label">Mes de enero</span>
-                  <strong class="kpi-val val-rain">509,8 mm</strong>
-                  <span class="kpi-sub">Mes récord de la serie</span>
-                </div>
-              </div>
-              <div class="episode-lead-note">
-                <span class="lead-note-icon" aria-hidden="true">${getMeteoIcon('flood-river')}</span>
-                <p>
-                  <strong>Impacto en el valle:</strong> Acumulado equivalente a un tercio de la lluvia de todo un año, marcando el techo histórico de pluviosidad mensual observado en Barrio de Arriba.
-                </p>
-              </div>
-            </div>
-          </article>
-
-          <!-- Crónica 2: Ola de calor sahariana y Foehn (2024) -->
-          <article class="episode-featured-card episode-card-secondary episode-card-heat">
-            <div class="episode-card-header">
-              <div class="episode-badge-wrap">
-                <span class="episode-badge episode-badge-heatwave">${getMeteoIcon('heat', { className: 'meteo-icon-badge' })} Récord histórico térmico</span>
-                <span class="episode-tag">Efecto Foehn / Viento sur</span>
-              </div>
-              <span class="episode-date mono">11 ago. 2024</span>
-            </div>
-            <div class="episode-card-body">
-              <h4 class="episode-title">
-                42,1 °C en Barrio de Arriba: el pico térmico de la serie meteorológica
-              </h4>
-              <div class="episode-kpis-strip">
-                <div class="episode-kpi">
-                  <span class="kpi-label">Temperatura máx.</span>
-                  <strong class="kpi-val val-heat">42,1 °C</strong>
-                  <span class="kpi-sub">14:30 h</span>
-                </div>
-                <div class="episode-kpi">
-                  <span class="kpi-label">Humedad mín.</span>
-                  <strong class="kpi-val">18 %</strong>
-                  <span class="kpi-sub">Compresión</span>
-                </div>
-                <div class="episode-kpi">
-                  <span class="kpi-label">Racha de sur</span>
-                  <strong class="kpi-val">68,4 km/h</strong>
-                  <span class="kpi-sub">Desde Alisas</span>
-                </div>
-              </div>
-              <p class="episode-narrative">
-                Una advección sahariana combinada con un violento flujo catabático de sur descolgándose de la cordillera provocó una compresión adiabática extrema en el fondo del valle, pulverizando el récord térmico comarcal bajo aviso rojo.
-              </p>
-            </div>
-            <div class="episode-card-footer">
-              <a href="#almanaque/2024" class="episode-link-primary">Crónica en Anuario 2024 →</a>
-              <div class="episode-links-secondary">
-                <a href="#almanaque/2024/mes-08" class="episode-link-subtle">${getMeteoIcon('calendar-otd', { className: 'meteo-icon-sm' })} Ver agosto 2024</a>
-                <span class="episode-link-divider" aria-hidden="true">·</span>
-                <a href="#records/rankings/top_hottest_days" class="episode-link-subtle">${getMeteoIcon('heat', { className: 'meteo-icon-sm' })} Top 10 calor ↗</a>
-                <span class="episode-link-divider" aria-hidden="true">·</span>
-                <a href="#explorador/2024-08-09/2024-08-13/temp_max" class="episode-link-subtle" title="Ver serie de temperaturas en el Explorador">Datos diarios</a>
-              </div>
-            </div>
-          </article>
-
-          <!-- Crónica 3: Vendaval de la borrasca Karlotta (2024) -->
-          <article class="episode-featured-card episode-card-secondary episode-card-wind">
-            <div class="episode-card-header">
-              <div class="episode-badge-wrap">
-                <span class="episode-badge episode-badge-foehn_spell">${getMeteoIcon('wind', { className: 'meteo-icon-badge' })} Techo eólico histórico</span>
-                <span class="episode-tag">Vendaval atlántico de sur</span>
-              </div>
-              <span class="episode-date mono">8 feb. 2024</span>
-            </div>
-            <div class="episode-card-body">
-              <h4 class="episode-title">
-                Borrasca Karlotta: vendaval de 97,2 km/h encajonado en el valle del Covadal
-              </h4>
-              <div class="episode-kpis-strip">
-                <div class="episode-kpi">
-                  <span class="kpi-label">Racha máx. eólica</span>
-                  <strong class="kpi-val val-wind">97,2 km/h</strong>
-                  <span class="kpi-sub">16:00 h (récord)</span>
-                </div>
-                <div class="episode-kpi">
-                  <span class="kpi-label">Viento sost.</span>
-                  <strong class="kpi-val">38,5 km/h</strong>
-                  <span class="kpi-sub">Fuerza 5–6</span>
-                </div>
-                <div class="episode-kpi">
-                  <span class="kpi-label">Sector</span>
-                  <strong class="kpi-val">SSW (Sur)</strong>
-                  <span class="kpi-sub">Desde Alisas</span>
-                </div>
-              </div>
-              <p class="episode-narrative">
-                La profunda ciclogénesis atlántica generó un acusado gradiente bárico. En Riotuerto, el viento sur aceleró bruscamente encajonado hacia La Cavada, marcando la racha más impetuosa de la serie instrumental.
-              </p>
-            </div>
-            <div class="episode-card-footer">
-              <a href="#almanaque/2024" class="episode-link-primary">Crónica en Anuario 2024 →</a>
-              <div class="episode-links-secondary">
-                <a href="#almanaque/2024/mes-02" class="episode-link-subtle">${getMeteoIcon('calendar-otd', { className: 'meteo-icon-sm' })} Ver febrero 2024</a>
-                <span class="episode-link-divider" aria-hidden="true">·</span>
-                <a href="#records/rankings/top_windiest_days" class="episode-link-subtle">${getMeteoIcon('wind', { className: 'meteo-icon-sm' })} Top 10 eólico ↗</a>
-                <span class="episode-link-divider" aria-hidden="true">·</span>
-                <a href="#explorador/2024-02-06/2024-02-10/wind_gust_max" class="episode-link-subtle" title="Ver rachas de viento en el Explorador">Datos diarios</a>
-              </div>
-            </div>
-          </article>
-
-          <!-- Crónica 4: Tormenta torrencial convectiva (2025) -->
-          <article class="episode-featured-card episode-card-secondary episode-card-storm">
-            <div class="episode-card-header">
-              <div class="episode-badge-wrap">
-                <span class="episode-badge episode-badge-coldwave">${getMeteoIcon('storm', { className: 'meteo-icon-badge' })} Diluvio torrencial estival</span>
-                <span class="episode-tag">Convección vespertina</span>
-              </div>
-              <span class="episode-date mono">10 jun. 2025</span>
-            </div>
-            <div class="episode-card-body">
-              <h4 class="episode-title">
-                Descarga torrencial récord: 44,2 mm en una hora y tasa instantánea de 145,2 mm/h
-              </h4>
-              <div class="episode-kpis-strip">
-                <div class="episode-kpi">
-                  <span class="kpi-label">Tasa instantánea</span>
-                  <strong class="kpi-val val-rain">145,2 mm/h</strong>
-                  <span class="kpi-sub">Récord absoluto</span>
-                </div>
-                <div class="episode-kpi">
-                  <span class="kpi-label">Lluvia en 1 h</span>
-                  <strong class="kpi-val val-rain">44,2 mm</strong>
-                  <span class="kpi-sub">20:00–21:00 h</span>
-                </div>
-                <div class="episode-kpi">
-                  <span class="kpi-label">Total jornada</span>
-                  <strong class="kpi-val">62,4 mm</strong>
-                  <span class="kpi-sub">En 3 horas</span>
-                </div>
-              </div>
-              <p class="episode-narrative">
-                Tras una tarde calurosa superior a 27 °C, la irrupción de aire frío en altura desató una violenta célula convectiva vespertina anclada en el relieve de Riotuerto, descargando con una virulencia pluviométrica inusitada.
-              </p>
-            </div>
-            <div class="episode-card-footer">
-              <a href="#almanaque/2025" class="episode-link-primary">Crónica en Anuario 2025 →</a>
-              <div class="episode-links-secondary">
-                <a href="#almanaque/2025/mes-06" class="episode-link-subtle">${getMeteoIcon('calendar-otd', { className: 'meteo-icon-sm' })} Ver junio 2025</a>
-                <span class="episode-link-divider" aria-hidden="true">·</span>
-                <a href="#records/absolutos" class="episode-link-subtle">${getMeteoIcon('storm', { className: 'meteo-icon-sm' })} Récords ↗</a>
-                <span class="episode-link-divider" aria-hidden="true">·</span>
-                <a href="#explorador/2025-06-08/2025-06-12/rain" class="episode-link-subtle" title="Ver datos de precipitación en el Explorador">Datos diarios</a>
-              </div>
-            </div>
-          </article>
-        </div>
+        ${renderFeaturedChroniclesGrid(rec, 'h4')}
       </section>
 
       <!-- SECCIÓN 3: RANKINGS TOP 10 -->
@@ -10616,7 +10441,7 @@
       records: [
         { label: 'Racha máxima histórica', val: '97,2 km/h', sub: 'Sur / Karlotta · 8 de febrero de 2024' },
         { label: 'Desplome de humedad', val: '15 %', sub: 'Mínimo del registro con Surada' },
-        { label: 'Techo térmico con Foehn', val: '42,1 °C', sub: '11 de agosto de 2024 (aviso rojo)' },
+        { label: 'Techo térmico con Foehn', val: '41,3 °C', sub: '24 de junio de 2026 (40,4 °C en 2023)' },
         { label: 'Noches tropicales', val: '5 noches', sub: '1 en 2023 y 4 en el verano de 2026' },
       ],
     },

@@ -203,9 +203,9 @@ EDITORIAL_CHRONICLES: Dict[int, Dict[str, Any]] = {
         ),
         "thermal_notes": (
             "La temperatura media anual se situó en 14,3 °C, con solo 3 días de helada (mínima de -3,1 °C el 20 de enero, "
-            "récord frío de la serie). El 11 de agosto una súbita e intensa entrada de aire sahariano canalizada por viento "
-            "sur disparó el termómetro hasta los 42,1 °C a las 14:30 h (bajo aviso rojo de AEMET en Cantabria), generando ese "
-            "mismo día una amplitud térmica de 23,7 °C."
+            "récord frío de la serie). El 11 de agosto un episodio de calor extremo con viento en calma disparó el "
+            "termómetro hasta los 42,1 °C a las 14:30 h (con 28 % de humedad mínima), generando ese mismo día una "
+            "amplitud térmica de 23,7 °C."
         ),
         "rain_notes": (
             "Rompiendo el esquema estacional clásico, septiembre fue el mes más lluvioso del año con 291,7 mm debido al paso "
@@ -219,7 +219,7 @@ EDITORIAL_CHRONICLES: Dict[int, Dict[str, Any]] = {
         "episodes": [
             {"date": "2024-01-20", "type": "frio", "title": "Mínima absoluta histórica de la serie", "value": "-3,1 °C", "description": "Madrugada anticiclónica de fuerte irradiación nocturna en el fondo del valle."},
             {"date": "2024-02-08", "type": "viento", "title": "Borrasca Karlotta: racha máxima histórica", "value": "97,2 km/h", "description": "Temporal del sur asociado a la borrasca Karlotta que dejó la mayor racha de toda la serie."},
-            {"date": "2024-08-11", "type": "calor", "title": "Techo térmico histórico en Riotuerto", "value": "42,1 °C", "description": "Episodio extremo de efecto Foehn con aviso rojo en Cantabria y 23,7 °C de amplitud térmica diaria."},
+            {"date": "2024-08-11", "type": "calor", "title": "Techo térmico histórico en Riotuerto", "value": "42,1 °C", "description": "Máxima absoluta de la serie registrada a las 14:30 h con viento en calma, 28 % de humedad mínima y 23,7 °C de amplitud térmica diaria."},
             {"date": "2024-09-30", "type": "lluvia", "title": "Septiembre inusualmente lluvioso", "value": "291,7 mm/mes", "description": "Mes más húmedo del año por circulación zonal constante al final del verano."},
             {"date": "2024-10-02", "type": "lluvia", "title": "Jornada de mayor precipitación de 2024", "value": "57,2 mm", "description": "Frente activo otoñal con lluvias persistentes."},
         ],
@@ -2341,6 +2341,78 @@ def compute_quinquennium_normals(
     }
 
 
+def _build_featured_chronicles(
+    almanacs: Dict[int, Dict[str, Any]],
+    df_all: pd.DataFrame,
+    all_30min_dfs: Dict[int, Optional[pd.DataFrame]],
+) -> Dict[str, Any]:
+    """Calcula dinámicamente desde las series reales los KPIs de las 4 grandes crónicas."""
+    def _day_row(date_str: str) -> Optional[pd.Series]:
+        sub = df_all[df_all["date"] == date_str]
+        return sub.iloc[0] if not sub.empty else None
+
+    # 1. Temporal Fien (16–18 ene. 2023) y racha del 11–21 ene. 2023
+    fien_span = df_all[(df_all["date"] >= "2023-01-16") & (df_all["date"] <= "2023-01-18")]
+    fien_gust_max = safe_round(fien_span["wind_gust"].max(), 1) if not fien_span.empty else None
+    fien_gust_date = None
+    if not fien_span.empty and fien_span["wind_gust"].notna().any():
+        fien_gust_date = str(fien_span.loc[fien_span["wind_gust"].idxmax(), "date"])
+    fien_day = _day_row("2023-01-16")
+    jan23_rain = None
+    if 2023 in almanacs and almanacs[2023].get("monthly"):
+        jan23_rain = almanacs[2023]["monthly"][0].get("rain_total")
+    spell_23 = df_all[(df_all["date"] >= "2023-01-11") & (df_all["date"] <= "2023-01-21")]
+    spell_rain_23 = safe_round(spell_23["rain_daily"].sum(), 1) if not spell_23.empty else None
+
+    # 2. Pico térmico histórico (11 ago. 2024)
+    heat_day = _day_row("2024-08-11")
+    heat_time = find_exact_time_in_30min(all_30min_dfs.get(2024), "2024-08-11", "temp_max", "max") or "14:30"
+
+    # 3. Borrasca Karlotta (8 feb. 2024)
+    karl_day = _day_row("2024-02-08")
+    karl_time = find_exact_time_in_30min(all_30min_dfs.get(2024), "2024-02-08", "wind_gust", "max") or "16:00"
+
+    # 4. Tormenta torrencial (10 jun. 2025)
+    storm_day = _day_row("2025-06-10")
+    storm_time = find_exact_time_in_30min(all_30min_dfs.get(2025), "2025-06-10", "rain_rate", "max") or "20:30"
+
+    return {
+        "fien_2023": {
+            "date_range": "16–18 ene. 2023",
+            "rain_24h_mm": safe_round(fien_day["rain_daily"], 1) if fien_day is not None else 125.9,
+            "rain_24h_date": "2023-01-16",
+            "max_gust_kmh": fien_gust_max,
+            "max_gust_date": fien_gust_date,
+            "month_rain_mm": jan23_rain,
+            "spell_rain_mm": spell_rain_23,
+        },
+        "heat_2024": {
+            "date": "2024-08-11",
+            "temp_max_c": safe_round(heat_day["temp_max"], 1) if heat_day is not None else 42.1,
+            "temp_max_time": heat_time,
+            "humidity_min_pct": safe_round(heat_day["humidity_min"], 0) if heat_day is not None else 28,
+            "wind_gust_kmh": safe_round(heat_day["wind_gust"], 1) if heat_day is not None else 21.9,
+            "wind_dir_deg": safe_round(heat_day["wind_dir"], 0) if heat_day is not None else 278,
+            "temp_amp_c": safe_round(heat_day["temp_amp"], 1) if heat_day is not None else 23.7,
+        },
+        "karlotta_2024": {
+            "date": "2024-02-08",
+            "wind_gust_kmh": safe_round(karl_day["wind_gust"], 1) if karl_day is not None else 97.2,
+            "wind_gust_time": karl_time,
+            "wind_speed_mean_kmh": safe_round(karl_day["wind_speed"], 1) if karl_day is not None else 20.2,
+            "wind_dir_deg": safe_round(karl_day["wind_dir"], 0) if karl_day is not None else 218,
+            "temp_max_c": safe_round(karl_day["temp_max"], 1) if karl_day is not None else 18.0,
+        },
+        "storm_2025": {
+            "date": "2025-06-10",
+            "rain_rate_mm_h": safe_round(storm_day["rain_rate"], 1) if storm_day is not None else 145.2,
+            "rain_rate_time": storm_time,
+            "rain_daily_mm": safe_round(storm_day["rain_daily"], 1) if storm_day is not None else 44.5,
+            "temp_max_c": safe_round(storm_day["temp_max"], 1) if storm_day is not None else 26.2,
+        },
+    }
+
+
 def build_records_and_comparisons(
     almanacs: Dict[int, Dict[str, Any]],
     all_daily_df: pd.DataFrame,
@@ -2502,7 +2574,7 @@ def build_records_and_comparisons(
                 "date": hottest[0]["date"],
                 "time": find_exact_time_in_30min(all_30min_dfs.get(hottest[0]["year"]), hottest[0]["date"], "temp_max", "max"),
                 "year": hottest[0]["year"],
-                "context": "Advección cálida sahariana con intenso efecto Foehn (viento sur) bajo aviso rojo en Cantabria.",
+                "context": "Episodio de calor extremo con viento en calma e insolación intensa (28 % de humedad mínima y 23,7 °C de amplitud diaria).",
             },
             "temp_min": {
                 "label": "Temperatura mínima absoluta",
@@ -2584,6 +2656,7 @@ def build_records_and_comparisons(
         },
         "monthly_records": monthly_records,
         "extreme_episodes": episodes_catalog,
+        "featured_chronicles": _build_featured_chronicles(almanacs, df_all, all_30min_dfs),
     }
 
     # -------------------------------------------------------------------------

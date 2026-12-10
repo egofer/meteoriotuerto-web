@@ -1083,10 +1083,11 @@ class TestMeteorologicalCalculations(unittest.TestCase):
         self.assertIn("Acontecimientos meteorológicos que marcaron Riotuerto", app_js)
 
         # 2. Presencia de los 4 grandes hitos canónicos con datos reales
-        self.assertIn("Borrasca Fien: 125,9 mm", app_js)
-        self.assertIn("42,1 °C en Barrio de Arriba", app_js)
-        self.assertIn("Borrasca Karlotta: vendaval de 97,2 km/h", app_js)
-        self.assertIn("Descarga torrencial récord: 44,2 mm en una hora", app_js)
+        self.assertIn("renderFeaturedChroniclesGrid", app_js)
+        self.assertIn("Borrasca Fien:", app_js)
+        self.assertIn("en Barrio de Arriba: el pico térmico", app_js)
+        self.assertIn("Borrasca Karlotta: vendaval de", app_js)
+        self.assertIn("Descarga torrencial récord:", app_js)
 
         # 3. Enlaces cruzados hacia los almanaques respectivos y catálogo de extremos
         self.assertIn("href=\"#almanaque/2023\"", app_js)
@@ -2443,9 +2444,14 @@ class TestMeteorologicalCalculations(unittest.TestCase):
         # 4. Sala de Grandes Crónicas en #records (#sec-major-events)
         self.assertIn("id=\"sec-major-events\"", app_js)
         self.assertIn("Grandes acontecimientos meteorológicos que marcaron Riotuerto", app_js)
-        self.assertIn("Borrasca Fien: 125,9 mm en 24 h", app_js)
-        self.assertIn("42,1 °C en Barrio de Arriba", app_js)
-        self.assertIn("Borrasca Karlotta: vendaval de 97,2 km/h", app_js)
+        self.assertIn("renderFeaturedChroniclesGrid(rec, 'h4')", app_js)
+        self.assertIn("Borrasca Fien:", app_js)
+        self.assertIn("en Barrio de Arriba: el pico térmico", app_js)
+        self.assertIn("Borrasca Karlotta: vendaval de", app_js)
+        self.assertNotIn("68,4 km/h", app_js)
+        self.assertNotIn("82,1 km/h", app_js)
+        self.assertNotIn("aviso rojo", app_js)
+        self.assertNotIn("advección sahariana", app_js.lower())
 
         # 5. Rankings Top 10 con selector por píldoras, podio y barras de datos
         self.assertIn("ranking-pills-bar", app_js)
