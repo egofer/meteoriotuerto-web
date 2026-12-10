@@ -8255,7 +8255,9 @@ html[data-theme="dark"] .rank-badge-bronze {
 }
 
 @media print {
-  body.print-mode-broadsheet #view-almanaque > *:not(#sec-almanac-broadsheet) {
+  body.print-mode-broadsheet #view-almanaque > *:not(#sec-almanac-broadsheet):not(:has(#sec-almanac-broadsheet)),
+  body.print-mode-broadsheet .almanac-tab-panel:not(:has(#sec-almanac-broadsheet)),
+  body.print-mode-broadsheet .almanac-tab-panel > *:not(#sec-almanac-broadsheet) {
     display: none !important;
   }
 
@@ -8542,7 +8544,7 @@ html[data-theme="dark"] .rank-badge-bronze {
 }
 
 @media print {
-  .almanac-tab-hidden {
+  body:not(.print-mode-broadsheet) .almanac-tab-hidden {
     display: block !important;
   }
   .almanac-tabs-nav {
