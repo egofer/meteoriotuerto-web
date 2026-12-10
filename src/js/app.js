@@ -2093,15 +2093,15 @@
       const refMonthRain = ref.monthly_mean_rain_mm[mIdx];
 
       if (refMonthTemp !== undefined && live.temperature_c !== null) {
-        const diffT = live.temperature_c - refMonthTemp;
-        const diffTStr = diffT >= 0 ? `+${fmtNum(diffT, 1)} °C por encima` : `${fmtNum(diffT, 1)} °C por debajo`;
+        const todayRangeNote = (live.temp_min_c !== null && live.temp_max_c !== null)
+          ? `Rango térmico observado hoy: <strong>${fmtNum(live.temp_min_c, 1)} °C</strong> a <strong>${fmtNum(live.temp_max_c, 1)} °C</strong>. `
+          : '';
         contrastHtml = `
           <div class="live-climatology-contrast" role="note">
             <span aria-hidden="true" style="font-size:1.1rem;line-height:1">📊</span>
             <div>
-              <strong>Contraste con el archivo climatológico:</strong>
-              La temperatura actual de <strong>${fmtNum(live.temperature_c, 1)} °C</strong> se sitúa <strong>${diffTStr}</strong> del promedio histórico de ${mName.toLowerCase()} en Barrio de Arriba (${fmtNum(refMonthTemp, 1)} °C).
-              La lluvia registrada hoy suma <strong>${fmtNum(live.rain_daily_mm, 1)} mm</strong> (frente a la media mensual de ${fmtNum(refMonthRain, 1)} mm).
+              <strong>Referencia climatológica de ${mName.toLowerCase()}:</strong>
+              ${todayRangeNote}La temperatura media diaria histórica de ${mName.toLowerCase()} en Barrio de Arriba (2022–2025) es de <strong>${fmtNum(refMonthTemp, 1)} °C</strong> y la precipitación media mensual de <strong>${fmtNum(refMonthRain, 1)} mm</strong> (hoy acumulados: <strong>${fmtNum(live.rain_daily_mm, 1)} mm</strong>).
             </div>
           </div>
         `;
@@ -2334,12 +2334,14 @@
     // NIVEL 3: Anomalías acusadas del día observadas en los datos
     let maxRain = null;
     let maxTemp = null;
+    let lowestMaxTemp = null;
     let minTemp = null;
     let maxGust = null;
 
     validEntries.forEach((e) => {
       if (!maxRain || e.rain > maxRain.rain) maxRain = e;
       if (!maxTemp || e.tmax > maxTemp.tmax) maxTemp = e;
+      if (!lowestMaxTemp || e.tmax < lowestMaxTemp.tmax) lowestMaxTemp = e;
       if (!minTemp || e.tmin < minTemp.tmin) minTemp = e;
       if (!maxGust || (e.gust || 0) > (maxGust.gust || 0)) maxGust = e;
     });
@@ -2400,15 +2402,16 @@
       };
     }
 
-    if (maxTemp && minTemp && (maxTemp.tmax - minTemp.tmin) >= 14) {
+    if (maxTemp && lowestMaxTemp && maxTemp.year !== lowestMaxTemp.year && (maxTemp.tmax - lowestMaxTemp.tmax) >= 8) {
+      const maxSpread = maxTemp.tmax - lowestMaxTemp.tmax;
       return {
         boxClass: 'verdict-anomaly',
         badgeClass: 'badge-anomaly',
         badgeIcon: getMeteoIcon('thermometer'),
         badgeText: 'Marcado contraste interanual',
         levelLabel: 'Variabilidad climática reciente',
-        title: `Gran disparidad entre años: de ${fmtNum(minTemp.tmin, 1)} °C en ${minTemp.year} a ${fmtNum(maxTemp.tmax, 1)} °C en ${maxTemp.year}`,
-        description: `Una oscilación de más de ${fmtNum(maxTemp.tmax - minTemp.tmin, 0)} °C en la misma fecha del calendario refleja la acusada alternancia entre advecciones marítimas húmedas y suradas en Riotuerto.`,
+        title: `Contraste de máximas entre años: de ${fmtNum(lowestMaxTemp.tmax, 1)} °C en ${lowestMaxTemp.year} a ${fmtNum(maxTemp.tmax, 1)} °C en ${maxTemp.year}`,
+        description: `Una diferencia de ${fmtNum(maxSpread, 1)} °C entre la temperatura máxima más fresca y la más cálida registradas en esta misma fecha refleja la acusada variabilidad sinóptica del valle en Riotuerto.`,
         linkHtml: `<a href="#comparativas">Comparar todos los años en detalle →</a>`,
       };
     }
@@ -11782,8 +11785,8 @@
     const alm = almanacs[selYear] || almanacs[2025] || almanacs[2024];
 
     // Cálculos para la pestaña de labores cotidianas
-    const dd = alm.degree_days || { hdd_15_5: 0, cdd_21_0: 0, gdd_10_0: 0 };
-    const stA = alm.stats?.air_temperature || {};
+    const dd = alm.stats?.degree_days || { hdd_15_5: 0, cdd_21_0: 0, gdd_10_0: 0 };
+    const stA = alm.stats?.atmosphere_and_solar || {};
     const stP = alm.stats?.precipitation || {};
     const validMonths = (alm.monthly || []).filter((m) => m.valid_days > 0);
     const maxHddMonthObj = validMonths.reduce((prev, curr) => (curr.hdd_15_5 || 0) > (prev?.hdd_15_5 || 0) ? curr : prev, null);
