@@ -2527,10 +2527,13 @@ class TestMeteorologicalCalculations(unittest.TestCase):
         self.assertIn(".chart-canvas-wrap canvas", css_txt)
         self.assertIn("isMobileChart", app_js)
 
-        # 3. Cálculo astronómico de orto y ocaso en la cabecera de tiempo actual
+        # 3. Cálculo astronómico de orto, ocaso y fase lunar en la cabecera de tiempo actual
         self.assertIn("function computeSolarTimes(", app_js)
         self.assertIn('class="live-solar-times"', app_js)
         self.assertIn(".live-solar-times", css_txt)
+        self.assertIn("function computeLunarPhase(", app_js)
+        self.assertIn('class="live-lunar-phase"', app_js)
+        self.assertIn(".live-lunar-phase", css_txt)
 
         # 4. Botón Wunderground siempre apunta a IRIOTU1 y respaldo WU observations/all/1day
         self.assertIn("observations/all/1day", app_js)

@@ -253,6 +253,14 @@
    * ------------------------------------------------------------------------ */
   const METEO_ICONS = {
     'sun': '<svg class="{CLASS}" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>',
+    'moon-new': '<svg class="{CLASS}" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg>',
+    'moon-waxing-crescent': '<svg class="{CLASS}" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18 5 9 0 0 0 0-18z" style="fill:currentColor;fill-opacity:0.85;stroke:none"/></svg>',
+    'moon-first-quarter': '<svg class="{CLASS}" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" style="fill:currentColor;fill-opacity:0.85;stroke:none"/></svg>',
+    'moon-waxing-gibbous': '<svg class="{CLASS}" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18 5 9 0 0 1 0-18z" style="fill:currentColor;fill-opacity:0.85;stroke:none"/></svg>',
+    'moon-full': '<svg class="{CLASS}" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" style="fill:currentColor;fill-opacity:0.85"/></svg>',
+    'moon-waning-gibbous': '<svg class="{CLASS}" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18 5 9 0 0 0 0-18z" style="fill:currentColor;fill-opacity:0.85;stroke:none"/></svg>',
+    'moon-last-quarter': '<svg class="{CLASS}" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" style="fill:currentColor;fill-opacity:0.85;stroke:none"/></svg>',
+    'moon-waning-crescent': '<svg class="{CLASS}" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18 5 9 0 0 1 0-18z" style="fill:currentColor;fill-opacity:0.85;stroke:none"/></svg>',
     'sun-cloud': '<svg class="{CLASS}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v2M4.93 4.93l1.41 1.41M2 12h2M17.66 6.34l1.41-1.41"/><path d="M15.5 8a4 4 0 0 0-3.8 2.7"/><path d="M6 19a4 4 0 0 1-.7-7.94 5.5 5.5 0 0 1 10.4-1.56A4.5 4.5 0 0 1 19.5 14H6z"/></svg>',
     'cloud': '<svg class="{CLASS}" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19a4 4 0 0 1-.7-7.94 5.5 5.5 0 0 1 10.4-1.56A4.5 4.5 0 0 1 19.5 14H6z"/></svg>',
     'rain-light': '<svg class="{CLASS}" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16a4 4 0 0 1-.7-7.94 5.5 5.5 0 0 1 10.4-1.56A4.5 4.5 0 0 1 19.5 11H6z"/><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3"/></svg>',
@@ -1991,6 +1999,58 @@
   }
 
   /* ------------------------------------------------------------------------
+   * Cálculo astronómico de fase lunar (ciclo sinódico) para Barrio de Arriba
+   * ------------------------------------------------------------------------ */
+  function computeLunarPhase(dateStr) {
+    try {
+      const targetStr = (dateStr && /^\d{4}-\d{2}-\d{2}$/.test(dateStr))
+        ? dateStr
+        : new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
+      const [y, m, d] = targetStr.split('-').map(Number);
+      if (!y || !m || !d) return null;
+
+      const utcMs = Date.UTC(y, m - 1, d, 12, 0, 0);
+      const refNewMoonMs = Date.UTC(2000, 0, 6, 18, 14, 0);
+      const synodicMonth = 29.53058867;
+      const daysSince = (utcMs - refNewMoonMs) / 86400000;
+      const cyclePos = (((daysSince / synodicMonth) % 1) + 1) % 1;
+      const illumination = Math.round(((1 - Math.cos(cyclePos * 2 * Math.PI)) / 2) * 100);
+
+      let name;
+      let iconKey;
+      if (cyclePos < 0.033 || cyclePos >= 0.967) {
+        name = 'Luna nueva';
+        iconKey = 'moon-new';
+      } else if (cyclePos < 0.217) {
+        name = 'Luna creciente';
+        iconKey = 'moon-waxing-crescent';
+      } else if (cyclePos < 0.283) {
+        name = 'Cuarto creciente';
+        iconKey = 'moon-first-quarter';
+      } else if (cyclePos < 0.467) {
+        name = 'Gibosa creciente';
+        iconKey = 'moon-waxing-gibbous';
+      } else if (cyclePos < 0.533) {
+        name = 'Luna llena';
+        iconKey = 'moon-full';
+      } else if (cyclePos < 0.717) {
+        name = 'Gibosa menguante';
+        iconKey = 'moon-waning-gibbous';
+      } else if (cyclePos < 0.783) {
+        name = 'Cuarto menguante';
+        iconKey = 'moon-last-quarter';
+      } else {
+        name = 'Luna menguante';
+        iconKey = 'moon-waning-crescent';
+      }
+
+      return { name, illumination, iconKey };
+    } catch (_err) {
+      return null;
+    }
+  }
+
+  /* ------------------------------------------------------------------------
    * EVO-034: Renderizado del widget de tiempo actual en directo (Weather Underground + Ecowitt)
    * ------------------------------------------------------------------------ */
   function renderLiveWeatherWidget(live, ref) {
@@ -2061,6 +2121,11 @@
       ? `<span class="live-solar-times">${getMeteoIcon('sun', { className: 'meteo-icon-sm' })} Orto: <strong>${solarTimes.sunrise} h</strong> · Ocaso: <strong>${solarTimes.sunset} h</strong> <span class="live-solar-dur">(${solarTimes.duration} de luz)</span></span>`
       : '';
 
+    const lunarPhase = computeLunarPhase(liveDate);
+    const lunarHtml = lunarPhase
+      ? `<span class="live-lunar-phase">${getMeteoIcon(lunarPhase.iconKey, { className: 'meteo-icon-sm' })} Fase lunar: <strong>${lunarPhase.name}</strong> <span class="live-solar-dur">(${lunarPhase.illumination} % iluminada)</span></span>`
+      : '';
+
     wrap.innerHTML = `
       <div class="live-weather-header">
         <div class="live-weather-title-wrap">
@@ -2071,6 +2136,7 @@
           <h3 id="live-weather-heading" class="live-weather-title">Tiempo actual en Barrio de Arriba</h3>
           <span class="live-weather-time">Observación del <strong>${fmtDateES(liveDate, false)}</strong> a las <strong>${escapeHtml(liveTime)} h</strong>${relTime ? ` <em class="live-rel-time">(${relTime})</em>` : ''}</span>
           ${solarHtml}
+          ${lunarHtml}
         </div>
         <div class="live-weather-actions">
           <button type="button" id="btn-live-refresh" class="btn-live-action" title="Actualizar lectura instantánea desde Weather Underground">

@@ -7018,7 +7018,8 @@ html[data-theme="dark"] .offline-badge.online-restored {
   color: var(--txt-muted);
 }
 
-.live-solar-times {
+.live-solar-times,
+.live-lunar-phase {
   display: inline-flex;
   align-items: center;
   flex-wrap: wrap;
@@ -7028,7 +7029,8 @@ html[data-theme="dark"] .offline-badge.online-restored {
   margin-top: 2px;
 }
 
-.live-solar-times strong {
+.live-solar-times strong,
+.live-lunar-phase strong {
   font-family: var(--font-mono);
   color: var(--txt-primary);
 }
