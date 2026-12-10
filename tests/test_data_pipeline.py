@@ -923,7 +923,7 @@ class TestMeteorologicalCalculations(unittest.TestCase):
         self.assertTrue(manifest_path.exists(), "Falta site.webmanifest")
         with open(manifest_path, "r", encoding="utf-8") as f:
             manifest = json.load(f)
-        self.assertEqual(manifest["name"], "MeteoRiotuerto — Almanaque meteorológico y climatológico digital")
+        self.assertEqual(manifest["name"], "MeteoRiotuerto — Anuario meteorológico y climatológico digital")
         self.assertEqual(manifest["short_name"], "MeteoRiotuerto")
         self.assertEqual(manifest["display"], "standalone")
         self.assertIn("icons", manifest)
@@ -1176,7 +1176,7 @@ class TestMeteorologicalCalculations(unittest.TestCase):
         # 2. Verificar títulos y etiquetas de los 5 pilares
         self.assertIn("Acontecimientos y Récords", html_text)
         self.assertIn("Archivo y Análisis", html_text)
-        self.assertIn("Almanaques anuales", html_text)
+        self.assertIn("Anuarios", html_text)
         self.assertIn("Riotuerto cotidiano", html_text)
 
         # 3. Verificar desplegables y subenlaces en index.html
@@ -1519,7 +1519,7 @@ class TestMeteorologicalCalculations(unittest.TestCase):
             '<meta property="og:type" content="website">',
             '<meta property="og:locale" content="es_ES">',
             '<meta property="og:site_name" content="MeteoRiotuerto">',
-            '<meta property="og:title" content="MeteoRiotuerto — Almanaque climatológico de Riotuerto">',
+            '<meta property="og:title" content="MeteoRiotuerto — Anuario climatológico de Riotuerto">',
             '<meta property="og:url" content="https://egofer.github.io/meteoriotuerto-web/">',
             '<meta property="og:image" content="https://egofer.github.io/meteoriotuerto-web/assets/img/og/og-portada.jpg">',
             '<meta property="og:image:secure_url" content="https://egofer.github.io/meteoriotuerto-web/assets/img/og/og-portada.jpg">',
@@ -1536,7 +1536,7 @@ class TestMeteorologicalCalculations(unittest.TestCase):
         # 3. Twitter Cards
         expected_twitter = [
             '<meta name="twitter:card" content="summary_large_image">',
-            '<meta name="twitter:title" content="MeteoRiotuerto — Almanaque climatológico de Riotuerto">',
+            '<meta name="twitter:title" content="MeteoRiotuerto — Anuario climatológico de Riotuerto">',
             '<meta name="twitter:image" content="https://egofer.github.io/meteoriotuerto-web/assets/img/og/og-portada.jpg">',
         ]
         for tw_tag in expected_twitter:

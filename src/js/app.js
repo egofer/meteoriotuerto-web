@@ -1271,7 +1271,7 @@
     const brandW = ctx.measureText('🌲 METEORIOTUERTO').width;
     ctx.fillStyle = subtitleColor;
     ctx.font = '500 ' + metaSize + 'px ' + fontStack;
-    ctx.fillText(' · Almanaque Meteorológico', padX + brandW + 8, brandY);
+    ctx.fillText(' · Anuario Meteorológico', padX + brandW + 8, brandY);
 
     ctx.textAlign = 'right';
     ctx.fillText('Barrio de Arriba · Riotuerto (Cantabria) · 43,341° N, 3,670° O · 115 m', exportWidth - padX, brandY);
@@ -1519,7 +1519,7 @@
             <!-- Fila de accesos directos principales -->
             <div class="hero-actions">
               <a href="#almanaque/2025" class="btn btn-primary hero-btn" data-scroll-to="sec-almanaques-title">
-                <span>${getMeteoIcon('almanac-book')} Explorar almanaques anuales</span>
+                <span>${getMeteoIcon('almanac-book')} Explorar anuarios</span>
                 <span aria-hidden="true">↓</span>
               </a>
               <a href="#sec-featured-episodes" class="btn btn-secondary hero-btn" data-scroll-to="sec-featured-episodes">
@@ -1586,7 +1586,7 @@
         <div class="kpi-card accent-forest">
           <div class="kpi-label">Cobertura consolidada</div>
           <div class="kpi-value">${fmtNum(overview.total_observed_days, 0)} <span class="kpi-unit">días</span></div>
-          <div class="kpi-meta">5 almanaques anuales (2022–2025 completos + 2026 en curso)</div>
+          <div class="kpi-meta">5 anuarios (2022–2025 completos + 2026 en curso)</div>
         </div>
         <div class="kpi-card accent-rain">
           <div class="kpi-label">Precipitación media (2022–2025)</div>
@@ -1612,7 +1612,7 @@
         <div class="section-header">
           <div>
             <div class="editorial-kicker">BIBLIOTECA DOCUMENTAL DE METEORIOTUERTO · SERIE INSTRUMENTAL (2022–2026)</div>
-            <h2 id="sec-almanaques-title" class="section-title">Colección de almanaques y anuarios meteorológicos</h2>
+            <h2 id="sec-almanaques-title" class="section-title">Biblioteca de anuarios meteorológicos</h2>
             <p class="section-subtitle">Cinco volúmenes de archivo: crónicas sinópticas, climogramas diarios, balances hídricos y registros continuos de Barrio de Arriba</p>
           </div>
           <a href="#comparativas" class="btn">Comparar todos los años →</a>
@@ -1653,7 +1653,7 @@
                 <span class="drop-cap">D</span>urante la tercera semana de enero de 2023, una sucesión de borrascas atlánticas canalizó un flujo marítimo polar directo contra la cornisa cantábrica. La orografía del valle del Covadal actuó como barrera de retención, descargando 125,9 mm en un solo día en Barrio de Arriba y provocando la crecida de la cuenca del río Miera.
               </p>
               <div class="episode-card-footer">
-                <a href="#almanaque/2023" class="episode-link-primary">Crónica completa en el Almanaque 2023 →</a>
+                <a href="#almanaque/2023" class="episode-link-primary">Crónica completa en el Anuario 2023 →</a>
                 <div class="episode-links-secondary">
                   <a href="#almanaque/2023/mes-01" class="episode-link-subtle">${getMeteoIcon('calendar-otd', { className: 'meteo-icon-sm' })} Ver enero 2023</a>
                   <span class="episode-link-divider" aria-hidden="true">·</span>
@@ -1725,7 +1725,7 @@
               </p>
             </div>
             <div class="episode-card-footer">
-              <a href="#almanaque/2024" class="episode-link-primary">Crónica en Almanaque 2024 →</a>
+              <a href="#almanaque/2024" class="episode-link-primary">Crónica en Anuario 2024 →</a>
               <div class="episode-links-secondary">
                 <a href="#almanaque/2024/mes-08" class="episode-link-subtle">${getMeteoIcon('calendar-otd', { className: 'meteo-icon-sm' })} Ver agosto 2024</a>
                 <span class="episode-link-divider" aria-hidden="true">·</span>
@@ -1771,7 +1771,7 @@
               </p>
             </div>
             <div class="episode-card-footer">
-              <a href="#almanaque/2024" class="episode-link-primary">Crónica en Almanaque 2024 →</a>
+              <a href="#almanaque/2024" class="episode-link-primary">Crónica en Anuario 2024 →</a>
               <div class="episode-links-secondary">
                 <a href="#almanaque/2024/mes-02" class="episode-link-subtle">${getMeteoIcon('calendar-otd', { className: 'meteo-icon-sm' })} Ver febrero 2024</a>
                 <span class="episode-link-divider" aria-hidden="true">·</span>
@@ -1817,7 +1817,7 @@
               </p>
             </div>
             <div class="episode-card-footer">
-              <a href="#almanaque/2025" class="episode-link-primary">Crónica en Almanaque 2025 →</a>
+              <a href="#almanaque/2025" class="episode-link-primary">Crónica en Anuario 2025 →</a>
               <div class="episode-links-secondary">
                 <a href="#almanaque/2025/mes-06" class="episode-link-subtle">${getMeteoIcon('calendar-otd', { className: 'meteo-icon-sm' })} Ver junio 2025</a>
                 <span class="episode-link-divider" aria-hidden="true">·</span>
@@ -3507,7 +3507,7 @@
 
     ctx.fillStyle = '#ffffff';
     ctx.font = '700 36px "Newsreader", Georgia, serif';
-    ctx.fillText(`Almanaque Meteorológico Anual ${alm.year} — Lámina Resumen`, 80, 140);
+    ctx.fillText(`Anuario Meteorológico Anual ${alm.year} — Lámina Resumen`, 80, 140);
 
     ctx.fillStyle = '#d8e6e0';
     ctx.font = '500 16px "JetBrains Mono", monospace';
@@ -4011,7 +4011,7 @@
         <div class="editorial-masthead-kicker">
           ${getMeteoIcon('fleuron')} METEORIOTUERTO · ${tomeLabel} (${alm.year}) · SERIE INSTRUMENTAL DE BARRIO DE ARRIBA (115 M)
         </div>
-        <h1 class="editorial-masthead-title">Almanaque meteorológico anual ${alm.year}</h1>
+        <h1 class="editorial-masthead-title">Anuario meteorológico ${alm.year}</h1>
         <p class="editorial-masthead-meta">
           Registro climatológico local de la estación MeteoRiotuerto · Cobertura: ${cov.valid_days}/${cov.observed_span_days} días (${fmtNum(cov.coverage_pct, 1)} %) · ${alm.is_provisional ? 'Avance provisional en curso' : 'Tomo consolidado'}
         </p>
@@ -4021,7 +4021,7 @@
       <header class="print-only-header" aria-hidden="true">
         <div>
           <div class="print-kicker">ARCHIVO CLIMATOLÓGICO MUNICIPAL · NOTARIO DEL CLIMA DE RIOTUERTO</div>
-          <h1 class="print-title">MeteoRiotuerto — Almanaque meteorológico anual ${alm.year}</h1>
+          <h1 class="print-title">MeteoRiotuerto — Anuario meteorológico ${alm.year}</h1>
           <div class="print-sub">Estación automática (${escapeHtml(idx.station.hardware.station_model)}) · Barrio de Arriba, Riotuerto (Cantabria) · 43.341° N, 3.670° W · 115 m s. n. m.</div>
         </div>
         <div class="print-stamp">
@@ -4033,9 +4033,9 @@
       <!-- Selector de edición anual -->
       <div class="year-switcher-bar" role="navigation" aria-label="Selector de año del almanaque">
         <div>
-          <span class="editorial-kicker" style="margin:0">EDICIÓN ANUAL DEL ALMANAQUE</span>
+          <span class="editorial-kicker" style="margin:0">EDICIÓN ANUAL DEL ANUARIO</span>
           <h2 id="almanaque-heading" class="section-title" style="margin:0">
-            Almanaque meteorológico ${alm.year} · Barrio de Arriba, Riotuerto
+            Anuario meteorológico ${alm.year} · Barrio de Arriba, Riotuerto
           </h2>
         </div>
         <div class="year-pills">
@@ -4624,13 +4624,13 @@
         ${prevYear ? `
           <a href="#almanaque/${prevYear}" class="almanac-pager-card prev">
             <span class="pager-dir">← Edición anual anterior</span>
-            <strong class="pager-title">Almanaque meteorológico ${prevYear}</strong>
+            <strong class="pager-title">Anuario meteorológico ${prevYear}</strong>
             <span class="pager-meta">${escapeHtml(prevSum?.character || '')}${prevSum ? ` · ${fmtNum(prevSum.temp_mean, 1)} °C · ${fmtNum(prevSum.rain_total_mm, 1)} mm` : ''}</span>
           </a>
         ` : `
           <a href="#portada" class="almanac-pager-card prev">
             <span class="pager-dir">← Inicio de la serie consolidada</span>
-            <strong class="pager-title">Portada del almanaque digital</strong>
+            <strong class="pager-title">Portada del anuario digital</strong>
             <span class="pager-meta">Síntesis general, récords y mapa de Riotuerto</span>
           </a>
         `}
@@ -4642,7 +4642,7 @@
         ${nextYear ? `
           <a href="#almanaque/${nextYear}" class="almanac-pager-card next">
             <span class="pager-dir">Edición anual siguiente →</span>
-            <strong class="pager-title">Almanaque meteorológico ${nextYear}${nextSum?.is_provisional ? ' (Avance)' : ''}</strong>
+            <strong class="pager-title">Anuario meteorológico ${nextYear}${nextSum?.is_provisional ? ' (Avance)' : ''}</strong>
             <span class="pager-meta">${escapeHtml(nextSum?.character || '')}${nextSum ? ` · ${fmtNum(nextSum.temp_mean, 1)} °C · ${fmtNum(nextSum.rain_total_mm, 1)} mm` : ''}</span>
           </a>
         ` : `
@@ -7528,7 +7528,7 @@
                 <span class="drop-cap">D</span>urante la tercera semana de enero de 2023, una sucesión de borrascas atlánticas canalizó un flujo marítimo polar directo contra la cornisa cantábrica. La orografía del valle del Covadal actuó como barrera de retención, descargando 125,9 mm en un solo día en Barrio de Arriba y provocando la crecida de la cuenca del río Miera.
               </p>
               <div class="episode-card-footer">
-                <a href="#almanaque/2023" class="episode-link-primary">Crónica completa en el Almanaque 2023 →</a>
+                <a href="#almanaque/2023" class="episode-link-primary">Crónica completa en el Anuario 2023 →</a>
                 <div class="episode-links-secondary">
                   <a href="#almanaque/2023/mes-01" class="episode-link-subtle">${getMeteoIcon('calendar-otd', { className: 'meteo-icon-sm' })} Ver enero 2023</a>
                   <span class="episode-link-divider" aria-hidden="true">·</span>
@@ -7600,7 +7600,7 @@
               </p>
             </div>
             <div class="episode-card-footer">
-              <a href="#almanaque/2024" class="episode-link-primary">Crónica en Almanaque 2024 →</a>
+              <a href="#almanaque/2024" class="episode-link-primary">Crónica en Anuario 2024 →</a>
               <div class="episode-links-secondary">
                 <a href="#almanaque/2024/mes-08" class="episode-link-subtle">${getMeteoIcon('calendar-otd', { className: 'meteo-icon-sm' })} Ver agosto 2024</a>
                 <span class="episode-link-divider" aria-hidden="true">·</span>
@@ -7646,7 +7646,7 @@
               </p>
             </div>
             <div class="episode-card-footer">
-              <a href="#almanaque/2024" class="episode-link-primary">Crónica en Almanaque 2024 →</a>
+              <a href="#almanaque/2024" class="episode-link-primary">Crónica en Anuario 2024 →</a>
               <div class="episode-links-secondary">
                 <a href="#almanaque/2024/mes-02" class="episode-link-subtle">${getMeteoIcon('calendar-otd', { className: 'meteo-icon-sm' })} Ver febrero 2024</a>
                 <span class="episode-link-divider" aria-hidden="true">·</span>
@@ -7692,7 +7692,7 @@
               </p>
             </div>
             <div class="episode-card-footer">
-              <a href="#almanaque/2025" class="episode-link-primary">Crónica en Almanaque 2025 →</a>
+              <a href="#almanaque/2025" class="episode-link-primary">Crónica en Anuario 2025 →</a>
               <div class="episode-links-secondary">
                 <a href="#almanaque/2025/mes-06" class="episode-link-subtle">${getMeteoIcon('calendar-otd', { className: 'meteo-icon-sm' })} Ver junio 2025</a>
                 <span class="episode-link-divider" aria-hidden="true">·</span>
@@ -12570,7 +12570,7 @@
    * MEJ-005 / EVO-037: Actualización dinámica de document.title y metadatos SEO / Open Graph
    * ------------------------------------------------------------------------ */
   function updateDocumentMetadata(route, param, subparam, idx) {
-    let title = 'MeteoRiotuerto — Almanaque climatológico de Riotuerto';
+    let title = 'MeteoRiotuerto — Anuario climatológico de Riotuerto';
     let desc = 'Archivo histórico, anuario estadístico y notario del clima del municipio de Riotuerto (Barrio de Arriba, Cantabria, 115 msnm). Observaciones, almanaques anuales, récords, comparativas y metodología.';
     let url = 'https://egofer.github.io/meteoriotuerto-web/';
     let imageRel = 'assets/img/og/og-portada.jpg';
@@ -12603,11 +12603,11 @@
         if (mMatch) {
           const mIdx = parseInt(mMatch[1], 10) - 1;
           const mName = MONTH_NAMES_ES[mIdx] || subparam;
-          title = `Almanaque Riotuerto ${targetYear} — ${mName} | MeteoRiotuerto`;
+          title = `Anuario Riotuerto ${targetYear} — ${mName} | MeteoRiotuerto`;
           desc = `Observaciones meteorológicas, temperaturas, precipitación y viento en Riotuerto (Cantabria) durante ${mName} de ${targetYear}.`;
           url = `https://egofer.github.io/meteoriotuerto-web/#almanaque/${targetYear}/${subparam}`;
         } else {
-          title = `Almanaque meteorológico de Riotuerto ${targetYear} | MeteoRiotuerto`;
+          title = `Anuario meteorológico de Riotuerto ${targetYear} | MeteoRiotuerto`;
           desc = `Anuario de ${targetYear} en Barrio de Arriba (Riotuerto): ${headline}. Climograma, efemérides, rosa de vientos y tablas.`;
         }
       } else {
