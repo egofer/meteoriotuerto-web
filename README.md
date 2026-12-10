@@ -3,7 +3,7 @@
 Publicación digital, archivo histórico y notario del clima local de **Barrio de Arriba, municipio de Riotuerto (Cantabria, España · 115 m s. n. m.)**, elaborada a partir de los registros instrumentales de la estación meteorológica automática **MeteoRiotuerto**.
 
 - **Web en producción:** [https://egofer.github.io/meteoriotuerto-web/](https://egofer.github.io/meteoriotuerto-web/)
-- **Última actualización documental:** `2026-11-24`
+- **Última actualización documental:** `2026-12-10`
 
 ---
 
@@ -22,8 +22,8 @@ Publicación digital, archivo histórico y notario del clima local de **Barrio d
 
 - **Estado actual:** Proyecto finalizado en su alcance planificado (`EVO-001` a `EVO-049`, `MEJ-001` a `MEJ-012`, actuaciones de auditoría `ACT-01` a `ACT-10` e incidencias `INC-001` a `INC-033` cerradas) y en **operación continua** mediante sincronización diaria automatizada en GitHub Actions.
 - **Principales resultados obtenidos:**
-  - *Pipeline* reproducible en Python (`scripts/`) con depuración no destructiva, validación física y generación atómica de 12 archivos JSON/GeoJSON minificados en `data/` (`1.755` días observados consolidados hasta `2026-11-23`).
-  - Aplicación web estática (SPA + PWA *offline* `v1.2.16`) con portada editorial, almanaques anuales (2022–2026) con cápsulas intradiarias de eclipses solares (2025 y 2026), comparativa *Year-to-Date* (a igual fecha acumulada) y ficha resumen «Anuario en una lámina» (1 página A4 / PNG), sección de acontecimientos y récords, cuaderno agroclimático y de festividades (`#cotidiano`), comparativas multianuales y normales OMM (`#comparativas`), explorador interactivo (`#explorador`), metodología (`#metodologia`) y glosario (`#glosario`).
+  - *Pipeline* reproducible en Python (`scripts/`) con depuración no destructiva, validación física y generación atómica de 12 archivos JSON/GeoJSON minificados en `data/` (`1.771` días observados consolidados hasta `2026-12-09`).
+  - Aplicación web estática (SPA + PWA *offline* `v1.2.16`) con portada editorial compacta (incluyendo fase lunar y efemérides solares en tiempo actual), anuarios meteorológicos (2022–2026) organizados por capítulos con hoja mensual imprimible en A4 (`1` línea por día), cápsulas intradiarias de eclipses solares (2025 y 2026), comparativa *Year-to-Date* y ficha resumen «Anuario en una lámina» (1 página A4 / PNG), sección de acontecimientos y récords, cuaderno agroclimático y de festividades (`#cotidiano`), comparativas multianuales y normales OMM (`#comparativas`), explorador interactivo (`#explorador`), metodología (`#metodologia`) y glosario (`#glosario`).
   - Exportación nativa a Excel (`.xlsx`), exportación de gráficos y láminas anuales a PNG con membrete CC BY 4.0, accesibilidad WCAG 2.2 AA y suite de 70 pruebas automatizadas (`tests/test_data_pipeline.py`).
 
 ---
@@ -55,7 +55,7 @@ meteoriotuerto-web/
 - **Documentación interna de contexto (exclusiva del espacio de trabajo local, excluida en `.gitignore`):**
   - `PROJECT_CONTEXT.md`: contexto técnico, arquitectura, flujo de trabajo, incidencias resueltas y limitaciones.
   - `PROJECT_STATUS.md`: estado operativo real, tareas externas pendientes e instrucciones para retomar el mantenimiento.
-  - `DECISIONS.md`: registro consolidado de decisiones técnicas y arquitectónicas (`ADR-001` a `ADR-064`).
+  - `DECISIONS.md`: registro consolidado de decisiones técnicas y arquitectónicas (`ADR-001` a `ADR-070`).
   - `FILE_INDEX.md`: inventario documental y clasificación de archivos del proyecto.
   - `REPRODUCTION.md`: entorno, versiones, comandos exactos, validación y recuperación ante errores.
 
