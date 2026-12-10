@@ -3743,12 +3743,23 @@ html[data-theme="dark"] .btn-excel:hover {
   }
 
   .charts-grid-2 {
-    grid-template-columns: repeat(2, 1fr) !important;
-    gap: 12px !important;
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
   }
 
   .chart-canvas-wrap {
-    height: 210px !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+
+  .chart-canvas-wrap canvas {
+    width: 100% !important;
+    height: auto !important;
+    max-width: 100% !important;
+    max-height: 300px !important;
+    object-fit: contain !important;
+    margin: 0 auto !important;
   }
 
   .stats-two-col {
