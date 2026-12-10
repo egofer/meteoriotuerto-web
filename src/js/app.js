@@ -4935,14 +4935,24 @@
     // Controlador de pestañas temáticas del Anuario (reduce desplazamiento en móvil)
     const almanacTabBtns = container.querySelectorAll('.almanac-tab-btn');
     const almanacPanels = container.querySelectorAll('.almanac-tab-panel');
+    let currentAlmanacTab = 'resumen';
     const activateAlmanacTab = (tabKey) => {
+      currentAlmanacTab = tabKey;
       almanacTabBtns.forEach((b) => b.classList.toggle('active', b.dataset.almanacTab === tabKey));
       almanacPanels.forEach((p) => {
         const show = tabKey === 'todo' || p.dataset.tabPanel === tabKey;
         p.classList.toggle('almanac-tab-hidden', !show);
       });
       if (tabKey !== 'resumen') {
-        requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+        requestAnimationFrame(() => {
+          Object.values(STATE.charts || {}).forEach((ch) => {
+            if (ch && typeof ch.resize === 'function') {
+              ch.resize();
+              if (typeof ch.update === 'function') ch.update('none');
+            }
+          });
+          window.dispatchEvent(new Event('resize'));
+        });
       }
     };
     almanacTabBtns.forEach((btn) => {
@@ -4991,19 +5001,37 @@
     });
     const triggerPrint = () => {
       const wasDark = STATE.theme === 'dark';
+      const prevTab = currentAlmanacTab;
       if (wasDark) {
         STATE.theme = 'light';
         document.documentElement.setAttribute('data-theme', 'light');
-        renderAlmanacCharts(alm);
       }
-      setTimeout(() => {
-        window.print();
+      // Desplegar todos los capítulos antes de imprimir para que Chart.js pinte los lienzos con dimensiones reales
+      activateAlmanacTab('todo');
+      renderAlmanacCharts(alm);
+
+      const restoreAfterPrint = () => {
+        window.removeEventListener('afterprint', restoreAfterPrint);
         if (wasDark) {
           STATE.theme = 'dark';
           document.documentElement.setAttribute('data-theme', 'dark');
           renderAlmanacCharts(alm);
         }
-      }, 180);
+        if (prevTab !== 'todo') {
+          activateAlmanacTab(prevTab);
+        }
+      };
+      window.addEventListener('afterprint', restoreAfterPrint);
+
+      setTimeout(() => {
+        Object.values(STATE.charts || {}).forEach((ch) => {
+          if (ch && typeof ch.resize === 'function') {
+            ch.resize();
+            if (typeof ch.update === 'function') ch.update('none');
+          }
+        });
+        window.print();
+      }, 280);
     };
     document.getElementById('btn-print-almanac-top')?.addEventListener('click', triggerPrint);
     document.getElementById('btn-print-almanac')?.addEventListener('click', triggerPrint);
