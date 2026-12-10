@@ -168,12 +168,12 @@ EDITORIAL_CHRONICLES: Dict[int, Dict[str, Any]] = {
         ),
         "thermal_notes": (
             "Con una temperatura media anual de 14,4 °C, el hito térmico estival se produjo el 23 de agosto al alcanzarse "
-            "los 40,4 °C bajo una intensa surada que disparó los termómetros en toda Cantabria. En otoño destacó la madrugada "
+            "los 40,4 °C bajo una intensa surada que elevó los termómetros en toda Cantabria. En otoño destacó la madrugada "
             "del 18 de octubre, cuando no se bajó de 20,3 °C, configurando una noche tropical en pleno otoño astronómico. "
             "La mínima absoluta anual fue de -1,7 °C el 11 de febrero, con 14 días de helada."
         ),
         "rain_notes": (
-            "Enero de 2023 fue extraordinario con 509,8 mm acumulados bajo el impacto de las borrascas Fien y Gérard; "
+            "Enero de 2023 destacó con 509,8 mm acumulados bajo el impacto de las borrascas Fien y Gérard; "
             "el 16 de enero se recogieron 125,9 mm en una sola jornada (récord diario absoluto de toda la serie). "
             "Noviembre sumó otros 424,3 mm, mientras que julio fue el mes más seco con 56,9 mm."
         ),
@@ -198,12 +198,12 @@ EDITORIAL_CHRONICLES: Dict[int, Dict[str, Any]] = {
         "headline": "Récord histórico de calor (42,1 °C), temporal Karlotta (97,2 km/h) y más de 2000 mm",
         "synoptic_summary": (
             "El año 2024 combinó una circulación atlántica muy persistente, que dejó 2047,9 mm en 233 días de lluvia "
-            "apreciable (el 64,9 % de los días con registro), con los dos extremos meteorológicos más violentos de toda la "
+            "apreciable (el 64,9 % de los días con registro), con los dos extremos meteorológicos más acusados de toda la "
             "serie histórica de la estación: la temperatura máxima absoluta (42,1 °C) y la racha máxima absoluta (97,2 km/h)."
         ),
         "thermal_notes": (
             "La temperatura media anual se situó en 14,3 °C, con solo 3 días de helada (mínima de -3,1 °C el 20 de enero, "
-            "récord frío de la serie). El 11 de agosto un episodio de calor extremo con viento en calma disparó el "
+            "récord frío de la serie). El 11 de agosto un episodio de calor extremo con viento en calma elevó el "
             "termómetro hasta los 42,1 °C a las 14:30 h (con 28 % de humedad mínima), generando ese mismo día una "
             "amplitud térmica de 23,7 °C."
         ),

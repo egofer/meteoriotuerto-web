@@ -35,15 +35,18 @@
   --accent-solar: #b45309;
   --accent-solar-soft: #fef3c7;
 
+  /* Tinta roja carmín de imprenta reservada para récords absolutos */
+  --accent-record-ink: #991b1b;
+
   --border-color: #d8d3c4;
   --border-strong: #b8b19f;
 
-  --shadow-sm: 0 1px 3px rgba(22, 33, 29, 0.06);
-  --shadow-md: 0 4px 14px rgba(22, 33, 29, 0.08);
+  --shadow-sm: 0 1px 0 rgba(22, 33, 29, 0.08);
+  --shadow-md: 0 2px 6px rgba(22, 33, 29, 0.07);
 
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
 
   --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -8355,3 +8358,194 @@ html[data-theme="dark"] .rank-badge-bronze {
 
 
 
+
+/* ==========================================================================
+   Estética de anuario impreso, portada compacta y pestañas del anuario
+   ========================================================================== */
+[data-theme="dark"] {
+  --accent-record-ink: #f87171;
+}
+
+/* Filetes tipográficos dobles en cabeceras de sección y tarjetas editoriales */
+.section-header {
+  border-top: 3px double var(--border-strong);
+  padding-top: 14px;
+}
+
+.kpi-card {
+  border-radius: var(--radius-sm);
+  border-top-width: 3px;
+}
+
+/* Tinta carmín de imprenta para récords absolutos */
+.kpi-record-ink .kpi-value,
+#view-records .kpi-card .kpi-value,
+.q-record-item .q-rec-val {
+  color: var(--accent-record-ink) !important;
+}
+
+/* Bloques plegables de portada (reducen longitud vertical en móvil) */
+.portada-drawer {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-top: 3px double var(--border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.portada-drawer-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding: 16px 20px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.portada-drawer-summary::-webkit-details-marker {
+  display: none;
+}
+
+.portada-drawer-summary .section-title {
+  margin-bottom: 2px;
+}
+
+.portada-drawer-summary .section-subtitle {
+  margin: 0;
+}
+
+.portada-drawer-toggle {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent-forest);
+  border: 1px solid var(--border-strong);
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+}
+
+.portada-drawer[open] .portada-drawer-toggle {
+  background: var(--accent-forest);
+  color: #fff;
+  border-color: var(--accent-forest);
+}
+
+.portada-drawer-body {
+  padding: 0 20px 20px;
+  border-top: 1px solid var(--border-color);
+  padding-top: 18px;
+}
+
+/* Directorio compacto de accesos en Portada */
+.portada-directory-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.portada-directory-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-top: 3px double var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.portada-directory-card h3 {
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  margin: 2px 0;
+  color: var(--txt-primary);
+}
+
+.portada-directory-card p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--txt-secondary);
+}
+
+.portada-directory-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+/* Pestañas por capítulos del Anuario */
+.almanac-tabs-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 22px 0 18px;
+  padding: 10px 0;
+  border-top: 3px double var(--border-strong);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.almanac-tab-btn {
+  appearance: none;
+  background: var(--bg-surface);
+  color: var(--txt-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 8px 13px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.almanac-tab-btn:hover {
+  border-color: var(--accent-forest);
+  color: var(--accent-forest);
+}
+
+.almanac-tab-btn.active {
+  background: var(--accent-forest);
+  color: #fff;
+  border-color: var(--accent-forest);
+}
+
+.almanac-tab-hidden {
+  display: none !important;
+}
+
+@media (max-width: 768px) {
+  .portada-directory-grid {
+    grid-template-columns: 1fr;
+  }
+  .portada-drawer-summary {
+    padding: 14px 16px;
+  }
+  .portada-drawer-body {
+    padding: 14px 16px 16px;
+  }
+  .almanac-tabs-nav {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 10px;
+  }
+  .almanac-tab-btn {
+    white-space: nowrap;
+    flex: 0 0 auto;
+  }
+}
+
+@media print {
+  .almanac-tab-hidden {
+    display: block !important;
+  }
+  .almanac-tabs-nav {
+    display: none !important;
+  }
+}

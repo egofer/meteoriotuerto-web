@@ -1470,7 +1470,7 @@
                 </div>
               </div>
               <p class="episode-narrative">
-                Jornada de calentamiento extraordinario con viento muy flojo de componente oeste durante las horas centrales (curva continua por encima de 40 °C entre las 14:00 y las 16:00 h), seguida de un refrescamiento vespertino al entrar brisa del noroeste.
+                Jornada de calor acusado con viento muy flojo de componente oeste durante las horas centrales (curva continua por encima de 40 °C entre las 14:00 y las 16:00 h), seguida de un refrescamiento vespertino al entrar brisa del noroeste.
               </p>
             </div>
             <div class="episode-card-footer">
@@ -1836,88 +1836,85 @@
 
       <div class="meteo-vignette" aria-hidden="true">${getMeteoIcon('fleuron', { className: 'meteo-icon-vignette' })}</div>
 
-      <!-- EVO-043: Crónica periodística de Grandes Acontecimientos Meteorológicos -->
+      <!-- EVO-043: Crónica de Grandes Acontecimientos (plegable en portada para reducir altura en móvil) -->
       <section class="section-block" id="sec-featured-episodes" aria-labelledby="sec-featured-episodes-title">
-        <div class="section-header">
-          <div>
-            <div class="editorial-kicker">HISTORIA Y MEMORIA CLIMÁTICA DEL MUNICIPIO</div>
-            <h2 id="sec-featured-episodes-title" class="section-title">Acontecimientos meteorológicos que marcaron Riotuerto</h2>
-            <p class="section-subtitle">Episodios extraordinarios, temporales y récords documentados por la estación en Barrio de Arriba</p>
+        <details class="portada-drawer" id="drawer-featured-episodes">
+          <summary class="portada-drawer-summary">
+            <div>
+              <div class="editorial-kicker">MEMORIA CLIMÁTICA DEL MUNICIPIO</div>
+              <h2 id="sec-featured-episodes-title" class="section-title">Acontecimientos meteorológicos que marcaron Riotuerto</h2>
+              <p class="section-subtitle">4 episodios destacados (Fien 2023, calor 2024, Karlotta 2024 y tormenta 2025) · Pulse para desplegar</p>
+            </div>
+            <span class="portada-drawer-toggle">Desplegar crónicas</span>
+          </summary>
+          <div class="portada-drawer-body">
+            <div style="display:flex; justify-content:flex-end; margin-bottom:14px;">
+              <a href="#records" class="btn">Explorar catálogo de ${recordsData?.extreme_episodes?.total_episodes_count || recordsData?.extreme_episodes?.episodes?.length || 92} episodios extremos →</a>
+            </div>
+            ${renderFeaturedChroniclesGrid(recordsData, 'h3')}
           </div>
-          <a href="#records" class="btn">Explorar catálogo de ${recordsData?.extreme_episodes?.total_episodes_count || recordsData?.extreme_episodes?.episodes?.length || 92} episodios extremos →</a>
-        </div>
-        ${renderFeaturedChroniclesGrid(recordsData, 'h3')}
+        </details>
       </section>
 
-
-      <!-- Selección de récords históricos destacados -->
+      <!-- Selección de récords absolutos destacados (plegable en portada) -->
       <section class="section-block" aria-labelledby="sec-records-portada">
-        <div class="section-header">
-          <div>
-            <h2 id="sec-records-portada" class="section-title">Hitos y extremos históricos registrados</h2>
-            <p class="section-subtitle">Valores extremos verificados en la serie observada por la estación MeteoRiotuerto</p>
+        <details class="portada-drawer" id="drawer-records-portada">
+          <summary class="portada-drawer-summary">
+            <div>
+              <h2 id="sec-records-portada" class="section-title">Hitos y extremos registrados (2022–2026)</h2>
+              <p class="section-subtitle">Máx. ${fmtNum(rec.temp_max.value, 1)} °C · Mín. ${fmtNum(rec.temp_min.value, 1)} °C · Lluvia 24 h: ${fmtNum(rec.max_daily_rain.value, 1)} mm · Intensidad: ${fmtNum(rec.max_rain_rate.value, 1)} mm/h</p>
+            </div>
+            <span class="portada-drawer-toggle">Ver fichas</span>
+          </summary>
+          <div class="portada-drawer-body">
+            <div style="display:flex; justify-content:flex-end; margin-bottom:14px;">
+              <a href="#records" class="btn">Ver todos los récords y rankings Top 10 →</a>
+            </div>
+            <div class="kpi-grid">
+              <div class="kpi-card accent-heat kpi-record-ink">
+                <div class="kpi-label">${escapeHtml(rec.temp_max.label)}</div>
+                <div class="kpi-value">${fmtNum(rec.temp_max.value, 1)} <span class="kpi-unit">°C</span></div>
+                <div class="kpi-meta"><strong>${fmtDateES(rec.temp_max.date)}</strong> (${rec.temp_max.time} h) · Calor extremo · 28 % HR</div>
+              </div>
+              <div class="kpi-card accent-cold kpi-record-ink">
+                <div class="kpi-label">${escapeHtml(rec.temp_min.label)}</div>
+                <div class="kpi-value">${fmtNum(rec.temp_min.value, 1)} <span class="kpi-unit">°C</span></div>
+                <div class="kpi-meta"><strong>${fmtDateES(rec.temp_min.date)}</strong> (${rec.temp_min.time} h) · Inversión térmica</div>
+              </div>
+              <div class="kpi-card accent-rain kpi-record-ink">
+                <div class="kpi-label">${escapeHtml(rec.max_daily_rain.label)}</div>
+                <div class="kpi-value">${fmtNum(rec.max_daily_rain.value, 1)} <span class="kpi-unit">mm</span></div>
+                <div class="kpi-meta"><strong>${fmtDateES(rec.max_daily_rain.date)}</strong> · Borrasca Fien (enero de 509,8 mm)</div>
+              </div>
+              <div class="kpi-card accent-rain kpi-record-ink">
+                <div class="kpi-label">Intensidad máxima de lluvia</div>
+                <div class="kpi-value">${fmtNum(rec.max_rain_rate.value, 1)} <span class="kpi-unit">mm/h</span></div>
+                <div class="kpi-meta"><strong>${fmtDateES(rec.max_rain_rate.date)}</strong> (${rec.max_rain_rate.time} h) · 44,2 mm en 1 h</div>
+              </div>
+            </div>
           </div>
-          <a href="#records" class="btn">Ver todos los récords y rankings Top 10 →</a>
-        </div>
-        <div class="kpi-grid">
-          <div class="kpi-card accent-heat">
-            <div class="kpi-label">${escapeHtml(rec.temp_max.label)}</div>
-            <div class="kpi-value">${fmtNum(rec.temp_max.value, 1)} <span class="kpi-unit">°C</span></div>
-            <div class="kpi-meta"><strong>${fmtDateES(rec.temp_max.date)}</strong> (${rec.temp_max.time} h) · Efecto Foehn</div>
-          </div>
-          <div class="kpi-card accent-cold">
-            <div class="kpi-label">${escapeHtml(rec.temp_min.label)}</div>
-            <div class="kpi-value">${fmtNum(rec.temp_min.value, 1)} <span class="kpi-unit">°C</span></div>
-            <div class="kpi-meta"><strong>${fmtDateES(rec.temp_min.date)}</strong> (${rec.temp_min.time} h) · Inversión térmica</div>
-          </div>
-          <div class="kpi-card accent-rain">
-            <div class="kpi-label">${escapeHtml(rec.max_daily_rain.label)}</div>
-            <div class="kpi-value">${fmtNum(rec.max_daily_rain.value, 1)} <span class="kpi-unit">mm</span></div>
-            <div class="kpi-meta"><strong>${fmtDateES(rec.max_daily_rain.date)}</strong> · Borrasca Fien (enero de 509,8 mm)</div>
-          </div>
-          <div class="kpi-card accent-rain">
-            <div class="kpi-label">Intensidad máxima de lluvia</div>
-            <div class="kpi-value">${fmtNum(rec.max_rain_rate.value, 1)} <span class="kpi-unit">mm/h</span></div>
-            <div class="kpi-meta"><strong>${fmtDateES(rec.max_rain_rate.date)}</strong> (${rec.max_rain_rate.time} h) · 44,2 mm en 1 h</div>
-          </div>
-        </div>
+        </details>
       </section>
 
-      <!-- Banner costumbrista y vecinal: Riotuerto cotidiano -->
-      <section class="section-block" style="background: linear-gradient(135deg, rgba(16,185,129,0.07), rgba(37,99,235,0.06)); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 22px;">
-        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;">
-          <div style="max-width: 720px;">
-            <span class="guide-badge">🚜 Información práctica para el vecindario</span>
-            <h3 style="font-family: var(--font-serif); font-size: 1.35rem; margin: 6px 0; color: var(--txt-primary);">
-              Riotuerto cotidiano: labores del campo, el hogar y fiestas locales
-            </h3>
-            <p style="color: var(--txt-secondary); margin: 0; font-size: 0.92rem; line-height: 1.55;">
-              Información clara y sin tecnicismos para el día a día en el municipio: orientación para el encendido de calderas, fechas de siega de praderas, alertas de mildiu en la huerta, temporada de setas y la memoria meteorológica de nuestras 8 fiestas y tradiciones.
-            </p>
-          </div>
-          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-            <a href="#cotidiano" class="btn btn-primary" style="white-space: nowrap;">Abrir Riotuerto cotidiano →</a>
-            <a href="#cotidiano/fiestas" class="btn btn-secondary" style="white-space: nowrap;">Ver fiestas locales</a>
+      <!-- Accesos directos compactos al resto del archivo -->
+      <section class="section-block portada-directory-grid" aria-labelledby="sec-analisis-archive-title">
+        <div class="portada-directory-card">
+          <span class="guide-badge">Riotuerto cotidiano</span>
+          <h3>Labores del campo, el hogar y fiestas locales</h3>
+          <p>Calderas (HDD), siega de praderas (GDD), avisos de mildiu, setas y memoria meteorológica de las 8 fiestas del municipio.</p>
+          <div class="portada-directory-actions">
+            <a href="#cotidiano" class="btn btn-primary">Abrir cotidiano →</a>
+            <a href="#cotidiano/fiestas" class="btn btn-secondary">Fiestas</a>
           </div>
         </div>
-      </section>
-
-      <!-- Archivo y Análisis de la serie histórica (EVO-030) -->
-      <section class="section-block" aria-labelledby="sec-analisis-archive-title" style="background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 24px;">
-        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;">
-          <div style="max-width: 680px;">
-            <span class="guide-badge">📊 Series históricas y herramientas analíticas</span>
-            <h3 id="sec-analisis-archive-title" style="font-family: var(--font-serif); font-size: 1.35rem; margin: 6px 0; color: var(--txt-primary);">
-              Archivo analítico, comparador interanual y metodología
-            </h3>
-            <p style="color: var(--txt-secondary); margin: 0; font-size: 0.92rem; line-height: 1.55;">
-              Consulte la evolución de las series diarias desde 2022, enfrente años cara a cara (<em>head-to-head</em>), examine los balances hídricos, audite la instrumentación técnica y descargue los registros en formatos abiertos (CSV, JSON y GeoJSON).
-            </p>
-          </div>
-          <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-            <a href="#comparativas" class="btn btn-primary" style="white-space: nowrap;">Comparativas entre años →</a>
-            <a href="#explorador" class="btn btn-secondary" style="white-space: nowrap;">Explorador de series</a>
-            <a href="#metodologia" class="btn btn-secondary" style="white-space: nowrap;">Metodología y datos</a>
+        <div class="portada-directory-card">
+          <span class="guide-badge">Archivo y análisis</span>
+          <h3 id="sec-analisis-archive-title">Comparativas, explorador y metodología</h3>
+          <p>Comparador cara a cara, normales del quinquenio, consulta diaria desde 2022 y descargas en formatos abiertos (CSV, JSON, GeoJSON).</p>
+          <div class="portada-directory-actions">
+            <a href="#comparativas" class="btn btn-primary">Comparativas →</a>
+            <a href="#explorador" class="btn btn-secondary">Explorador</a>
+            <a href="#metodologia" class="btn btn-secondary">Metodología</a>
           </div>
         </div>
       </section>
@@ -2098,7 +2095,7 @@
           : '';
         contrastHtml = `
           <div class="live-climatology-contrast" role="note">
-            <span aria-hidden="true" style="font-size:1.1rem;line-height:1">📊</span>
+            <span aria-hidden="true">${getMeteoIcon('almanac-book', { className: 'meteo-icon-sm' })}</span>
             <div>
               <strong>Referencia climatológica de ${mName.toLowerCase()}:</strong>
               ${todayRangeNote}La temperatura media diaria histórica de ${mName.toLowerCase()} en Barrio de Arriba (2022–2025) es de <strong>${fmtNum(refMonthTemp, 1)} °C</strong> y la precipitación media mensual de <strong>${fmtNum(refMonthRain, 1)} mm</strong> (hoy acumulados: <strong>${fmtNum(live.rain_daily_mm, 1)} mm</strong>).
@@ -2368,8 +2365,8 @@
         badgeText: 'Surada / Temperatura anómala',
         highlightYear: maxTemp.year,
         levelLabel: 'Anomalía térmica cálida',
-        title: `Calor anómalo en ${maxTemp.year}: el termómetro trepó hasta los ${fmtNum(maxTemp.tmax, 1)} °C`,
-        description: `Un marcado flujo de componente sur (${maxTemp.sector}) descolgado desde la divisoria de Alisas disparó la temperatura y hundió la humedad relativa en el fondo del valle.`,
+        title: `Calor anómalo en ${maxTemp.year}: se alcanzaron ${fmtNum(maxTemp.tmax, 1)} °C`,
+        description: `Un flujo marcado de componente sur (${maxTemp.sector}) desde la divisoria de Alisas elevó la temperatura y redujo la humedad relativa en el fondo del valle.`,
         linkHtml: `<a href="#almanaque/${maxTemp.year}">Abrir anuario de ${maxTemp.year} →</a>`,
       };
     }
@@ -2383,7 +2380,7 @@
         highlightYear: maxGust.year,
         levelLabel: 'Racha eólica notable',
         title: `Fuerte vendaval en ${maxGust.year}: racha máxima registrada de ${fmtNum(maxGust.gust, 1)} km/h`,
-        description: `Viento impetuoso de componente ${maxGust.sector} encajonado por el relieve del Covadal hacia La Cavada.`,
+        description: `Viento fuerte de componente ${maxGust.sector} canalizado por el relieve del Covadal hacia La Cavada.`,
         linkHtml: `<a href="#almanaque/${maxGust.year}">Abrir anuario de ${maxGust.year} →</a>`,
       };
     }
@@ -2991,7 +2988,7 @@
         <div class="section-header">
           <div>
             <div class="editorial-kicker">RÉGIMEN AGROCLIMÁTICO Y DEMANDA EVAPORATIVA</div>
-            <h3 id="wb-title-${alm.year}" class="section-title">💧 Balance hídrico y Evapotranspiración de referencia (ET₀) · ${alm.year}</h3>
+            <h3 id="wb-title-${alm.year}" class="section-title">${getMeteoIcon('rain-gauge', { className: 'meteo-icon-sm' })} Balance hídrico y Evapotranspiración de referencia (ET₀) · ${alm.year}</h3>
             <p class="section-subtitle">
               Demanda atmosférica según formulación FAO-56 Hargreaves-Samani (Lat. 43,341° N) y balance neto del suelo (P &minus; ET₀)
             </p>
@@ -4132,6 +4129,17 @@
         </div>
       </div>
 
+      <!-- Navegación por capítulos del anuario (reduce el desplazamiento vertical en móvil) -->
+      <nav class="almanac-tabs-nav" id="almanac-tabs-nav" aria-label="Capítulos del anuario">
+        <button type="button" class="almanac-tab-btn active" data-almanac-tab="resumen">Resumen y crónica</button>
+        <button type="button" class="almanac-tab-btn" data-almanac-tab="clima">Temperatura y lluvia</button>
+        <button type="button" class="almanac-tab-btn" data-almanac-tab="viento">Viento y suradas</button>
+        <button type="button" class="almanac-tab-btn" data-almanac-tab="agro">Agroclima y balance</button>
+        <button type="button" class="almanac-tab-btn" data-almanac-tab="tablas">Tablas y datos</button>
+        <button type="button" class="almanac-tab-btn" data-almanac-tab="todo">Ver todo</button>
+      </nav>
+
+      <div class="almanac-tab-panel" data-tab-panel="resumen">
       ${renderYearToDateComparisonHtml(alm, STATE.cache.almanacs)}
       ${renderAlmanacBroadsheetHtml(alm, idx)}
 
@@ -4149,7 +4157,9 @@
       </section>
 
       ${renderAlmanacEclipseSectionHtml(alm)}
+      </div>
 
+      <div class="almanac-tab-panel almanac-tab-hidden" data-tab-panel="clima">
       <!-- Gráficos principales: Climograma y Rango térmico diario -->
       <section class="section-block">
         <div class="section-header">
@@ -4307,11 +4317,14 @@
         </div>
       </section>
 
+      </div>
+
+      <div class="almanac-tab-panel almanac-tab-hidden" data-tab-panel="viento">
       <!-- EVO-005: Análisis algorítmico de patrones compatibles con «suradas» y efecto Foehn -->
       <section class="section-block" aria-labelledby="sec-foehn-title">
         <div class="section-header">
           <div>
-            <h3 id="sec-foehn-title" class="section-title">🔥 Patrones compatibles con episodios de «surada» y efecto Foehn (${alm.year})</h3>
+            <h3 id="sec-foehn-title" class="section-title">${getMeteoIcon('heat', { className: 'meteo-icon-sm' })} Patrones compatibles con episodios de «surada» y efecto Foehn (${alm.year})</h3>
             <p class="section-subtitle">
               El algoritmo identifica en los registros en superficie patrones termohigrométricos y eólicos compatibles con este fenómeno (umbral empírico de veleta 120°–245°, recalentamiento y caída brusca de humedad)
             </p>
@@ -4369,11 +4382,14 @@
         </div>
       </section>
 
+      </div>
+
+      <div class="almanac-tab-panel almanac-tab-hidden" data-tab-panel="agro">
       <!-- EVO-006: Grados día de calefacción, refrigeración y desarrollo agrícola -->
       <section class="section-block" aria-labelledby="sec-degree-days-title">
         <div class="section-header">
           <div>
-            <h3 id="sec-degree-days-title" class="section-title">🌱 Grados día: Energía, confort en el hogar y ciclo agrícola (${alm.year})</h3>
+            <h3 id="sec-degree-days-title" class="section-title">${getMeteoIcon('sprout', { className: 'meteo-icon-sm' })} Grados día: Energía, confort en el hogar y ciclo agrícola (${alm.year})</h3>
             <p class="section-subtitle">
               Indicadores agroclimáticos y energéticos calculados día a día: cuantifican la demanda de calefacción doméstica, el confort estival y la energía térmica acumulada para praderas y huertas
             </p>
@@ -4443,11 +4459,14 @@
         </div>
       </section>
 
+      </div>
+
+      <div class="almanac-tab-panel almanac-tab-hidden" data-tab-panel="clima">
       <!-- EVO-007: Matriz de percentiles térmicos y distribución de días por bandas de confort -->
       <section class="section-block" aria-labelledby="sec-thermal-bands-title">
         <div class="section-header">
           <div>
-            <h3 id="sec-thermal-bands-title" class="section-title">📊 Estructura térmica, percentiles y bandas de confort (${alm.year})</h3>
+            <h3 id="sec-thermal-bands-title" class="section-title">${getMeteoIcon('thermometer', { className: 'meteo-icon-sm' })} Estructura térmica, percentiles y bandas de confort (${alm.year})</h3>
             <p class="section-subtitle">
               Distribución de los ${cov.valid_days} días observados en categorías de confort según la temperatura máxima diaria y umbrales no paramétricos estándar
             </p>
@@ -4491,6 +4510,9 @@
         </div>
       </section>
 
+      </div>
+
+      <div class="almanac-tab-panel almanac-tab-hidden" data-tab-panel="tablas">
       <!-- Ficha estadística exhaustiva del año -->
       <section class="section-block">
         <div class="section-header">
@@ -4570,12 +4592,19 @@
         </div>
       </section>
 
+      </div>
+
+      <div class="almanac-tab-panel" data-tab-panel="resumen">
       <!-- Desglose estacional en 4 trimestres canónicos OMM (EVO-019 / EVO-C) -->
       ${renderAlmanacSeasonsHtml(alm)}
+      </div>
 
+      <div class="almanac-tab-panel almanac-tab-hidden" data-tab-panel="agro">
       <!-- Balance hídrico del suelo y Evapotranspiración ET0 (EVO-022 / EVO-A) -->
       ${renderAlmanacWaterBalanceHtml(alm)}
+      </div>
 
+      <div class="almanac-tab-panel almanac-tab-hidden" data-tab-panel="tablas">
       <!-- Catálogo de episodios climáticos extremos del año (EVO-020 / EVO-D) -->
       ${renderAlmanacExtremeEpisodesHtml(alm)}
 
@@ -4588,7 +4617,7 @@
           </div>
           <div>
             <button type="button" id="btn-export-monthly-xlsx" class="btn btn-excel">
-              📊 Exportar resumen a Excel (.xlsx)
+              ${getMeteoIcon('download', { className: 'meteo-icon-sm' })} Exportar resumen a Excel (.xlsx)
             </button>
           </div>
         </div>
@@ -4639,6 +4668,7 @@
           </table>
         </div>
       </section>
+      </div>
 
       <!-- Navegación inferior entre almanaques consecutivos (EVO-002) -->
       <nav class="almanac-pager" aria-label="Navegación entre ediciones anuales del almanaque">
@@ -4678,6 +4708,26 @@
       <!-- Viñeta de remate tipográfico (EVO-047) -->
       <div class="meteo-vignette" aria-hidden="true">${getMeteoIcon('fleuron', { className: 'meteo-icon-vignette' })}</div>
     `;
+
+    // Controlador de pestañas temáticas del Anuario (reduce desplazamiento en móvil)
+    const almanacTabBtns = container.querySelectorAll('.almanac-tab-btn');
+    const almanacPanels = container.querySelectorAll('.almanac-tab-panel');
+    const activateAlmanacTab = (tabKey) => {
+      almanacTabBtns.forEach((b) => b.classList.toggle('active', b.dataset.almanacTab === tabKey));
+      almanacPanels.forEach((p) => {
+        const show = tabKey === 'todo' || p.dataset.tabPanel === tabKey;
+        p.classList.toggle('almanac-tab-hidden', !show);
+      });
+      if (tabKey !== 'resumen') {
+        requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+      }
+    };
+    almanacTabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => activateAlmanacTab(btn.dataset.almanacTab || 'resumen'));
+    });
+    if (anchor && anchor.startsWith('mes-')) {
+      activateAlmanacTab('tablas');
+    }
 
     // Eventos del calendario y descarga
     renderCalendarMatrix(alm, STATE.calendarMode);
@@ -6710,7 +6760,7 @@
             <p id="explorer-chart-sub" class="chart-panel-subtitle"></p>
           </div>
           <div class="btn-group">
-            <button type="button" id="btn-exp-xlsx" class="btn btn-excel">📊 Exportar a Excel (.xlsx)</button>
+            <button type="button" id="btn-exp-xlsx" class="btn btn-excel">${getMeteoIcon('download', { className: 'meteo-icon-sm' })} Exportar a Excel (.xlsx)</button>
             <button type="button" id="btn-exp-csv" class="btn">⬇ Exportar (CSV)</button>
             <button type="button" id="btn-exp-json" class="btn">⬇ Exportar (JSON)</button>
             ${renderChartExportBtn('chart-explorer-main', 'Serie temporal')}
@@ -7472,7 +7522,7 @@
         </div>
         <h2 id="records-heading" class="editorial-masthead-title editorial-title">Acontecimientos históricos y catálogo de récords</h2>
         <p class="editorial-masthead-meta editorial-lead">
-          Memoria climatológica y compendio de efemérides documentadas en Barrio de Arriba (Riotuerto, Cantabria, 115 msnm). Registro de temporales orográficos, advecciones extraordinarias, valores absolutos contrastados y clasificaciones históricas.
+          Memoria climatológica y compendio de efemérides documentadas en Barrio de Arriba (Riotuerto, Cantabria, 115 m s. n. m.). Registro de temporales orográficos, episodios cálidos, valores absolutos contrastados y clasificaciones de la serie.
         </p>
 
         <!-- Subnavegación rápida de anclas -->
@@ -7529,7 +7579,7 @@
           <div>
             <div class="editorial-kicker">MEMORIA VIVA Y RELATO CLIMATOLÓGICO DEL VALLE</div>
             <h3 id="sec-major-events-title" class="section-title">Grandes acontecimientos meteorológicos que marcaron Riotuerto</h3>
-            <p class="section-subtitle">Episodios extraordinarios, temporales memorables y récords documentados por la estación en Barrio de Arriba</p>
+            <p class="section-subtitle">Episodios destacados, temporales y extremos documentados por la estación en Barrio de Arriba</p>
           </div>
           <a href="#sec-episodes-catalog" class="btn records-subnav-link" data-records-scroll="sec-episodes-catalog">
             <span>Ver catálogo cronológico completo (${fmtNum(totalEpisodesCount, 0)}) ↓</span>
@@ -8227,7 +8277,7 @@
 
       <div class="callout callout-warning" style="margin-bottom:24px; border-left-width:5px; padding:18px 22px">
         <h4 style="font-size:1rem; font-weight:700; margin-bottom:8px; color:var(--txt-primary)">
-          ⚖️ Alcance científico: Comparaciones anuales y representatividad climatológica
+          ${getMeteoIcon('almanac-book', { className: 'meteo-icon-sm' })} Alcance científico: Comparaciones anuales y representatividad climatológica
         </h4>
         <p style="margin-bottom:8px; line-height:1.55">
           Este archivo proporciona <strong>comparaciones anuales muy útiles</strong> para examinar el comportamiento y la variabilidad meteorológica reciente en Barrio de Arriba.
@@ -8256,7 +8306,7 @@
       <div class="chart-panel" style="margin-bottom:28px">
         <div class="chart-panel-header">
           <div>
-            <h4 class="chart-panel-title">💧 Evolución interanual de la precipitación acumulada (curva espagueti)</h4>
+            <h4 class="chart-panel-title">${getMeteoIcon('rain-gauge', { className: 'meteo-icon-sm' })} Evolución interanual de la precipitación acumulada (curva espagueti)</h4>
             <p class="chart-panel-subtitle">Suma diaria acumulada (1 ene – 31 dic) de cada año y contraste con la curva media de referencia 2022–2025</p>
           </div>
           ${renderChartExportBtn('chart-comp-cum-rain', 'Precipitación acumulada interanual')}
@@ -8387,7 +8437,7 @@
           </div>
           <div>
             <button type="button" id="btn-export-seasonal-xlsx" class="btn btn-excel">
-              📊 Exportar climatología estacional a Excel (.xlsx)
+              ${getMeteoIcon('download', { className: 'meteo-icon-sm' })} Exportar climatología estacional a Excel (.xlsx)
             </button>
           </div>
         </div>
@@ -8460,7 +8510,7 @@
         <div class="seasonal-highlights-grid">
           <div class="seasonal-highlight-card" style="border-top: 3px solid #ea580c">
             <div class="seasonal-highlight-card-top">
-              <span class="seasonal-highlight-badge" style="background:#ffedd5; color:#c2410c">☀️ Verano récord</span>
+              <span class="seasonal-highlight-badge" style="background:#ffedd5; color:#c2410c">${getMeteoIcon('sun', { className: 'meteo-icon-sm' })} Verano récord</span>
               <span style="font-size:1.2rem">🔥</span>
             </div>
             <div class="seasonal-highlight-val">2026 y 2024</div>
@@ -8471,7 +8521,7 @@
 
           <div class="seasonal-highlight-card" style="border-top: 3px solid #d97706">
             <div class="seasonal-highlight-card-top">
-              <span class="seasonal-highlight-badge" style="background:#fef3c7; color:#b45309">🍂 Otoño torrencial</span>
+              <span class="seasonal-highlight-badge" style="background:#fef3c7; color:#b45309">${getMeteoIcon('leaf', { className: 'meteo-icon-sm' })} Otoño torrencial</span>
               <span style="font-size:1.2rem">🌧️</span>
             </div>
             <div class="seasonal-highlight-val">695,5 mm</div>
@@ -8482,7 +8532,7 @@
 
           <div class="seasonal-highlight-card" style="border-top: 3px solid #0284c7">
             <div class="seasonal-highlight-card-top">
-              <span class="seasonal-highlight-badge" style="background:#e0f2fe; color:#0369a1">❄️ Invierno frío / nivoso</span>
+              <span class="seasonal-highlight-badge" style="background:#e0f2fe; color:#0369a1">${getMeteoIcon('frost', { className: 'meteo-icon-sm' })} Invierno frío / nivoso</span>
               <span style="font-size:1.2rem">⛄</span>
             </div>
             <div class="seasonal-highlight-val">781,6 mm / 17 d</div>
@@ -8493,7 +8543,7 @@
 
           <div class="seasonal-highlight-card" style="border-top: 3px solid #10b981">
             <div class="seasonal-highlight-card-top">
-              <span class="seasonal-highlight-badge" style="background:#d1fae5; color:#065f46">🌸 Primavera húmeda</span>
+              <span class="seasonal-highlight-badge" style="background:#d1fae5; color:#065f46">${getMeteoIcon('sprout', { className: 'meteo-icon-sm' })} Primavera húmeda</span>
               <span style="font-size:1.2rem">🌱</span>
             </div>
             <div class="seasonal-highlight-val">551,4 mm</div>
@@ -8509,14 +8559,14 @@
         <div class="section-header">
           <div>
             <div class="editorial-kicker">RÉGIMEN AGROCLIMÁTICO Y DEMANDA EVAPORATIVA COMPARADA</div>
-            <h3 id="wb-comp-title" class="section-title">💧 Balance hídrico del suelo y Evapotranspiración (ET₀) Multianual (2022–2026)</h3>
+            <h3 id="wb-comp-title" class="section-title">${getMeteoIcon('rain-gauge', { className: 'meteo-icon-sm' })} Balance hídrico del suelo y Evapotranspiración (ET₀) Multianual (2022–2026)</h3>
             <p class="section-subtitle">
               Oferta pluviométrica vs demanda evapotranspirativa según formulación estándar FAO-56 Hargreaves-Samani (Lat. 43,341° N)
             </p>
           </div>
           <div>
             <button type="button" id="btn-export-waterbalance-xlsx" class="btn btn-excel">
-              📊 Exportar balance hídrico a Excel (.xlsx)
+              ${getMeteoIcon('download', { className: 'meteo-icon-sm' })} Exportar balance hídrico a Excel (.xlsx)
             </button>
           </div>
         </div>
@@ -8570,7 +8620,7 @@
         </div>
 
         <div class="wb-assessment-callout">
-          <h4>🌾 Diagnóstico agroclimático cantábrico</h4>
+          <h4>${getMeteoIcon('sprout', { className: 'meteo-icon-sm' })} Diagnóstico agroclimático cantábrico</h4>
           <p>
             ${escapeHtml(comp.water_balance_comparison?.agroclimatic_assessment || '')}
           </p>
@@ -8585,7 +8635,7 @@
           </div>
           <div>
             <button type="button" id="btn-export-synoptic-xlsx" class="btn btn-excel">
-              📊 Exportar sinóptico a Excel (.xlsx)
+              ${getMeteoIcon('download', { className: 'meteo-icon-sm' })} Exportar sinóptico a Excel (.xlsx)
             </button>
           </div>
         </div>
@@ -8659,7 +8709,7 @@
           </div>
           <div>
             <button type="button" id="btn-export-quinquennium-xlsx" class="btn btn-excel">
-              📊 Exportar normales del quinquenio (.xlsx)
+              ${getMeteoIcon('download', { className: 'meteo-icon-sm' })} Exportar normales del quinquenio (.xlsx)
             </button>
           </div>
         </div>
@@ -8695,7 +8745,7 @@
 
           <div class="quinquennium-records-box">
             <h4 style="font-size:0.95rem; font-weight:700; margin:0 0 10px 0; color:var(--txt-primary)">
-              🏆 Hitos y récords climatológicos del lustro (2022–2026)
+              ${getMeteoIcon('trophy-record', { className: 'meteo-icon-sm' })} Hitos y récords climatológicos del lustro (2022–2026)
             </h4>
             <div class="quinquennium-records-grid">
               <div class="q-record-item">
@@ -8794,7 +8844,7 @@
           </div>
           <div>
             <button type="button" id="btn-export-phenology-xlsx" class="btn btn-excel">
-              📊 Exportar calendario agroclimático (.xlsx)
+              ${getMeteoIcon('download', { className: 'meteo-icon-sm' })} Exportar calendario agroclimático (.xlsx)
             </button>
           </div>
         </div>
@@ -9263,7 +9313,7 @@
         <div class="table-header-actions" style="justify-content:space-between;margin-bottom:10px;">
           <h4 style="margin:0;font-size:0.95rem;font-weight:700;">Marcador cara a cara (21 indicadores)</h4>
           <button type="button" id="btn-export-h2h-xlsx" class="btn btn-excel">
-            📊 Exportar cara a cara a Excel (.xlsx)
+            ${getMeteoIcon('download', { className: 'meteo-icon-sm' })} Exportar cara a cara a Excel (.xlsx)
           </button>
         </div>
         <table class="data-table h2h-table">
@@ -10475,8 +10525,8 @@
       kicker: 'DINÁMICA 1: ADVECCIÓN DEL SUR Y SOTAVENTO ADIABÁTICO',
       color: '#ea580c',
       badge: '🔥 Efecto Foehn',
-      physicalDescription: 'Cuando las borrascas o frentes atlánticos se aproximan por el oeste, se canaliza un potente flujo del sector Sur-Sudoeste sobre la cordillera cantábrica. El aire húmedo se ve forzado a ascender por la vertiente sur perdiendo humedad por condensación. Al rebasar el collado del Puerto de Alisas (674 m) y desplomarse hacia el fondo del valle del Covadal (115 m), experimenta compresión adiabática seca: se recalienta a un ritmo de +1 °C por cada 100 m de descenso y su humedad relativa se desploma violentamente.',
-      territorialImpact: 'Provoca desecación repentina de praderas y vegetación arbórea, aceleración eólica canalizada por el desfiladero con rachas huracanadas en Barrio de Arriba y riesgo extremo de incendios forestales. Históricamente se conoce como «el viento de las castañas» por favorecer su caída en otoño, y altera el biorritmo vecinal por ionización positiva y subidas térmicas fulgurantes en pleno invierno.',
+      physicalDescription: 'Cuando las borrascas o frentes atlánticos se aproximan por el oeste, se canaliza un flujo intenso del sector sur-sudoeste sobre la cordillera cantábrica. El aire húmedo asciende por la vertiente sur perdiendo humedad por condensación. Al rebasar el collado del Puerto de Alisas (674 m) y descender hacia el fondo del valle del Covadal (115 m), experimenta compresión adiabática seca: se calienta a razón de +1 °C por cada 100 m de descenso y su humedad relativa cae con rapidez.',
+      territorialImpact: 'Produce desecación rápida de praderas y vegetación arbórea, aceleración eólica canalizada por el desfiladero con rachas muy fuertes en Barrio de Arriba y mayor riesgo de incendios forestales. En Cantabria se conoce tradicionalmente como «el viento de las castañas» por favorecer su caída en otoño, y genera ascensos térmicos bruscos incluso en invierno.',
       records: [
         { label: 'Racha máxima histórica', val: '97,2 km/h', sub: 'Sur / Karlotta · 8 de febrero de 2024' },
         { label: 'Desplome de humedad', val: '15 %', sub: 'Mínimo del registro con Surada' },
@@ -10491,7 +10541,7 @@
       color: '#0284c7',
       badge: '🌧️ Lluvia orográfica',
       physicalDescription: 'Tras el paso de frentes fríos o con vientos marítimos del noroeste («gallego»), masas de aire polar marítimo muy húmedas procedentes del golfo de Vizcaya penetran tierra adentro por el curso bajo del río Miera desde la ría de Cubas (a solo 14 km de Riotuerto). Al encontrarse con la rampa orográfica del valle del Covadal y la barrera frontal del Puerto de Alisas (674 m), el aire no puede rodear el relieve y asciende forzado. El enfriamiento por expansión adiabática satura la masa de aire, generando densas nubes estratiformes encajonadas y precipitaciones orográficas copiosas.',
-      territorialImpact: 'Explica por qué Riotuerto registra pluviometrías anuales extraordinarias (entre 1.600 y más de 2.100 mm), superando con creces los acumulados de la franja costera de Santander. Proporciona una productividad forrajera excepcional para los pastizales cántabros y alimenta el caudal ininterrumpido del río Covadal y los acuíferos kársticos, aunque incrementa el riesgo de encharcamiento en vegas llanas en temporales de invierno.',
+      territorialImpact: 'Explica por qué Riotuerto registra acumulados anuales elevados (entre 1.600 y más de 2.100 mm), superiores a los de la franja costera de Santander. Favorece la productividad forrajera de los pastizales y alimenta el caudal continuo del río Covadal y los acuíferos kársticos, aunque incrementa el riesgo de encharcamiento en vegas llanas durante temporales invernales.',
       records: [
         { label: 'Precipitación anual récord', val: '2.140,4 mm', sub: 'Año histórico 2023 (2.047,9 mm en 2024)' },
         { label: 'Máxima lluvia en 24 h', val: '125,9 mm', sub: '16 de enero de 2023 (borrasca Fien)' },
@@ -10971,7 +11021,7 @@
           </div>
           <div>
             <button type="button" id="btn-export-audit-xlsx" class="btn btn-excel">
-              📊 Exportar auditoría a Excel (.xlsx)
+              ${getMeteoIcon('download', { className: 'meteo-icon-sm' })} Exportar auditoría a Excel (.xlsx)
             </button>
           </div>
         </div>
@@ -12484,7 +12534,7 @@
       imageAlt = 'Grandes acontecimientos y récords meteorológicos de Riotuerto';
       if (param === 'episodio' && subparam) {
         title = `Episodio meteorológico extremo en Riotuerto (${subparam}) | MeteoRiotuerto`;
-        desc = `Crónica instrumental y memoria del acontecimiento meteorológico extraordinario documentado en Riotuerto (Cantabria).`;
+        desc = `Crónica instrumental del episodio meteorológico documentado en Riotuerto (Cantabria).`;
         url = `https://egofer.github.io/meteoriotuerto-web/#records/episodio/${subparam}`;
       } else if (param === 'rankings') {
         title = 'Rankings históricos y Top 10 meteorológico de Riotuerto | MeteoRiotuerto';
@@ -13079,6 +13129,8 @@
         const targetEl = document.getElementById(targetId);
         if (targetEl && !targetEl.closest('.view-section[hidden]')) {
           e.preventDefault();
+          const drawer = targetEl.querySelector('details.portada-drawer') || targetEl.closest('details.portada-drawer');
+          if (drawer) drawer.open = true;
           targetEl.scrollIntoView({ behavior: getScrollBehavior(), block: 'start' });
           return;
         }
