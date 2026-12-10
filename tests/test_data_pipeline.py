@@ -1693,7 +1693,7 @@ class TestMeteorologicalCalculations(unittest.TestCase):
 
         # 1. Verificar que existen tablas y que el 100% tienen caption
         table_matches = re.findall(r'<table\b[^>]*>.*?</table>', app_js, re.DOTALL)
-        self.assertEqual(len(table_matches), 26, f"Se esperaban 26 tablas en app.js, encontradas {len(table_matches)}")
+        self.assertEqual(len(table_matches), 27, f"Se esperaban 27 tablas en app.js, encontradas {len(table_matches)}")
         for idx, tbl in enumerate(table_matches, 1):
             self.assertIn("<caption", tbl, f"La tabla {idx} carece de etiqueta <caption> en app.js")
             self.assertIn('class="table-caption"', tbl, f"La tabla {idx} carece de clase table-caption en <caption>")

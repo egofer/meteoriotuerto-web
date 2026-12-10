@@ -2059,10 +2059,226 @@
         iconKey = 'moon-waning-crescent';
       }
 
-      return { name, illumination, iconKey };
+      return { name, illumination, iconKey, cyclePos };
     } catch (_err) {
       return null;
     }
+  }
+
+  /* Nombres tradicionales de las lunas llenas por mes en el hemisferio norte */
+  const FULL_MOON_NAMES_NORTH = [
+    '',
+    'Luna del Lobo',
+    'Luna de Nieve',
+    'Luna del Gusano',
+    'Luna Rosa',
+    'Luna de las Flores',
+    'Luna de Fresa',
+    'Luna del Ciervo',
+    'Luna del Esturión',
+    'Luna de la Cosecha',
+    'Luna del Cazador',
+    'Luna del Castor',
+    'Luna Fría',
+  ];
+
+  function getFullMoonName(monthNum) {
+    return FULL_MOON_NAMES_NORTH[Number(monthNum)] || '';
+  }
+
+  function findFullMoonDaysInMonth(year, monthNum) {
+    const daysInMonth = new Date(year, monthNum, 0).getDate();
+    const phases = [];
+    for (let d = 1; d <= daysInMonth; d += 1) {
+      const iso = `${year}-${String(monthNum).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      const lp = computeLunarPhase(iso);
+      if (lp) {
+        phases.push({ day: d, iso, dist: Math.abs(lp.cyclePos - 0.5) });
+      }
+    }
+    const peaks = [];
+    for (let i = 0; i < phases.length; i += 1) {
+      const cur = phases[i];
+      const prev = i > 0 ? phases[i - 1] : null;
+      const next = i < phases.length - 1 ? phases[i + 1] : null;
+      const isLocalMin = (!prev || cur.dist <= prev.dist) && (!next || cur.dist < next.dist);
+      if (isLocalMin && cur.dist < 0.035) {
+        peaks.push(cur.day);
+      }
+    }
+    return peaks;
+  }
+
+  /* ------------------------------------------------------------------------
+   * Hoja del mes imprimible (1 línea por día, resumen y notas en A4 vertical)
+   * ------------------------------------------------------------------------ */
+  function closeMonthlySheetModal() {
+    const existing = document.getElementById('monthly-sheet-overlay');
+    if (existing) existing.remove();
+    document.body.classList.remove('print-mode-monthly-sheet');
+  }
+
+  function openMonthlySheetModal(alm, monthNum) {
+    if (!alm || !alm.daily_series || !alm.monthly) return;
+    const mNum = Number(monthNum);
+    const mObj = alm.monthly.find((m) => Number(m.month) === mNum);
+    if (!mObj || mObj.valid_days === 0) return;
+
+    closeMonthlySheetModal();
+
+    const ds = alm.daily_series;
+    const prefix = `${alm.year}-${String(mNum).padStart(2, '0')}-`;
+    const fullMoonDays = findFullMoonDaysInMonth(alm.year, mNum);
+    const fullMoonName = getFullMoonName(mNum);
+    const weekdaysShort = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+
+    const rows = [];
+    for (let i = 0; i < (ds.dates || []).length; i += 1) {
+      const iso = ds.dates[i];
+      if (!iso || !iso.startsWith(prefix)) continue;
+      const dayNum = Number(iso.slice(8, 10));
+      const dObj = new Date(`${iso}T12:00:00`);
+      const wd = weekdaysShort[dObj.getDay()] || '';
+      const tmin = ds.temp_min?.[i];
+      const tmean = ds.temp_mean?.[i];
+      const tmax = ds.temp_max?.[i];
+      const rain = ds.rain_daily?.[i];
+      const gust = ds.wind_gust?.[i];
+      const wdir = ds.wind_dir?.[i];
+      const hum = ds.humidity_mean?.[i];
+      const pres = ds.pressure_rel?.[i];
+      const foehn = ds.foehn_flag?.[i] === 1;
+
+      const notes = [];
+      if (tmean === null || tmean === undefined) {
+        notes.push('Sin registro');
+      } else {
+        if (tmin !== null && tmin <= 0) notes.push('Helada');
+        if (tmax !== null && tmax >= 30) notes.push('Calor ≥30 °C');
+        if (tmin !== null && tmin >= 20) notes.push('Noche tropical');
+        if (foehn) notes.push('Surada/Foehn');
+        if (rain !== null && rain >= 30) notes.push('Lluvia ≥30 mm');
+      }
+      if (fullMoonDays.includes(dayNum)) {
+        notes.push(`Luna llena (${fullMoonName})`);
+      }
+
+      const isMaxT = tmax !== null && mObj.temp_max_date === iso;
+      const isMinT = tmin !== null && mObj.temp_min_date === iso;
+      const isMaxR = rain !== null && rain > 0 && mObj.rain_max_date === iso;
+      const isMaxG = gust !== null && mObj.wind_gust_date === iso;
+
+      const sector = (wdir !== null && wdir !== undefined) ? degToCardinal(wdir) : '';
+
+      rows.push(`
+        <tr class="${tmean === null || tmean === undefined ? 'ms-row-missing' : ''}">
+          <td class="mono ms-col-day"><strong>${String(dayNum).padStart(2, '0')}</strong> <span class="ms-wd">${wd}</span></td>
+          <td class="num ${isMinT ? 'ms-record-ink' : ''}">${tmin !== null && tmin !== undefined ? fmtNum(tmin, 1) : '—'}</td>
+          <td class="num">${tmean !== null && tmean !== undefined ? fmtNum(tmean, 1) : '—'}</td>
+          <td class="num ${isMaxT ? 'ms-record-ink' : ''}">${tmax !== null && tmax !== undefined ? fmtNum(tmax, 1) : '—'}</td>
+          <td class="num ${isMaxR ? 'ms-record-ink' : ''}">${rain !== null && rain !== undefined ? (rain > 0 ? fmtNum(rain, 1) : '0,0') : '—'}</td>
+          <td class="num ${isMaxG ? 'ms-record-ink' : ''}">${gust !== null && gust !== undefined ? `${fmtNum(gust, 1)}${sector ? ` <small>${sector}</small>` : ''}` : '—'}</td>
+          <td class="num">${hum !== null && hum !== undefined ? fmtNum(hum, 0) : '—'}</td>
+          <td class="num">${pres !== null && pres !== undefined ? fmtNum(pres, 1) : '—'}</td>
+          <td class="ms-col-notes">${escapeHtml(notes.join(' · ') || '—')}</td>
+        </tr>
+      `);
+    }
+
+    const availableMonths = alm.monthly.filter((m) => m.valid_days > 0).map((m) => Number(m.month));
+    const curPos = availableMonths.indexOf(mNum);
+    const prevM = curPos > 0 ? availableMonths[curPos - 1] : null;
+    const nextM = curPos >= 0 && curPos < availableMonths.length - 1 ? availableMonths[curPos + 1] : null;
+
+    const fullMoonSummary = fullMoonDays.length
+      ? `Luna llena: día ${fullMoonDays.join(' y ')} (${fullMoonName} · denom. tradicional hemisferio norte).`
+      : '';
+
+    const overlay = document.createElement('div');
+    overlay.id = 'monthly-sheet-overlay';
+    overlay.className = 'monthly-sheet-overlay';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-labelledby', 'monthly-sheet-title');
+
+    overlay.innerHTML = `
+      <div class="monthly-sheet-toolbar" role="toolbar" aria-label="Acciones de la hoja mensual">
+        <div class="monthly-sheet-nav-group">
+          ${prevM ? `<button type="button" class="btn btn-secondary" data-ms-month="${prevM}">← ${MONTH_NAMES_ES[prevM - 1]}</button>` : ''}
+          ${nextM ? `<button type="button" class="btn btn-secondary" data-ms-month="${nextM}">${MONTH_NAMES_ES[nextM - 1]} →</button>` : ''}
+        </div>
+        <div class="monthly-sheet-nav-group">
+          <button type="button" id="btn-print-monthly-sheet" class="btn btn-primary">Imprimir hoja (A4)</button>
+          <button type="button" id="btn-close-monthly-sheet" class="btn btn-secondary" aria-label="Cerrar hoja mensual">Cerrar ✕</button>
+        </div>
+      </div>
+
+      <article class="monthly-sheet-paper">
+        <header class="monthly-sheet-header">
+          <div class="monthly-sheet-kicker">METEORIOTUERTO · HOJA MENSUAL DE OBSERVACIÓN · ESTACIÓN PARTICULAR</div>
+          <div class="monthly-sheet-title-row">
+            <h2 id="monthly-sheet-title">${escapeHtml(mObj.name)} de ${alm.year}</h2>
+            <span class="monthly-sheet-loc">Barrio de Arriba (Riotuerto, Cantabria · 115 m s. n. m.)</span>
+          </div>
+        </header>
+
+        <div class="table-responsive">
+          <table class="monthly-sheet-table">
+            <caption class="table-caption">Registro diario de ${escapeHtml(mObj.name)} de ${alm.year} en Barrio de Arriba (Riotuerto)</caption>
+            <thead>
+              <tr>
+                <th scope="col">Día</th>
+                <th scope="col" class="num">T. mín (°C)</th>
+                <th scope="col" class="num">T. med (°C)</th>
+                <th scope="col" class="num">T. máx (°C)</th>
+                <th scope="col" class="num">Lluvia (mm)</th>
+                <th scope="col" class="num">Racha (km/h)</th>
+                <th scope="col" class="num">HR (%)</th>
+                <th scope="col" class="num">Pres. (hPa)</th>
+                <th scope="col">Notas del día</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.join('')}
+            </tbody>
+          </table>
+        </div>
+
+        <footer class="monthly-sheet-summary">
+          <div class="monthly-sheet-kpis">
+            <span><strong>T. media:</strong> ${fmtNum(mObj.temp_mean, 1)} °C</span>
+            <span><strong>Máx. abs.:</strong> <span class="ms-record-ink">${fmtNum(mObj.temp_max_abs, 1)} °C</span> (${fmtDateShortMonth(mObj.temp_max_date)})</span>
+            <span><strong>Mín. abs.:</strong> <span class="ms-record-ink">${fmtNum(mObj.temp_min_abs, 1)} °C</span> (${fmtDateShortMonth(mObj.temp_min_date)})</span>
+            <span><strong>Lluvia total:</strong> ${fmtNum(mObj.rain_total, 1)} mm (${mObj.rain_days_02} d ≥0,2 mm)</span>
+            <span><strong>Máx. 24 h:</strong> <span class="ms-record-ink">${fmtNum(mObj.rain_max_day, 1)} mm</span> (${fmtDateShortMonth(mObj.rain_max_date)})</span>
+            <span><strong>Racha máx.:</strong> <span class="ms-record-ink">${fmtNum(mObj.wind_gust_max, 1)} km/h</span> (${fmtDateShortMonth(mObj.wind_gust_date)})</span>
+            <span><strong>Heladas / Suradas:</strong> ${mObj.frost_days ?? 0} d / ${mObj.foehn_days ?? 0} d</span>
+            <span><strong>Cobertura:</strong> ${mObj.valid_days}/${mObj.calendar_days} días</span>
+          </div>
+          ${fullMoonSummary ? `<p class="monthly-sheet-note">${escapeHtml(fullMoonSummary)}</p>` : ''}
+          <p class="monthly-sheet-foot">Archivo particular MeteoRiotuerto (sin vinculación con AEMET) · Licencia CC BY 4.0 · egofer.github.io/meteoriotuerto-web</p>
+        </footer>
+      </article>
+    `;
+
+    document.body.appendChild(overlay);
+
+    overlay.addEventListener('click', (ev) => {
+      if (ev.target === overlay) closeMonthlySheetModal();
+    });
+    overlay.querySelector('#btn-close-monthly-sheet')?.addEventListener('click', closeMonthlySheetModal);
+    overlay.querySelectorAll('[data-ms-month]').forEach((b) => {
+      b.addEventListener('click', () => openMonthlySheetModal(alm, Number(b.dataset.msMonth)));
+    });
+    overlay.querySelector('#btn-print-monthly-sheet')?.addEventListener('click', () => {
+      document.body.classList.add('print-mode-monthly-sheet');
+      const cleanup = () => {
+        document.body.classList.remove('print-mode-monthly-sheet');
+        window.removeEventListener('afterprint', cleanup);
+      };
+      window.addEventListener('afterprint', cleanup);
+      setTimeout(() => window.print(), 80);
+    });
   }
 
   /* ------------------------------------------------------------------------
@@ -2137,8 +2353,12 @@
       : '';
 
     const lunarPhase = computeLunarPhase(liveDate);
+    const liveMonthNum = liveDate ? Number(liveDate.split('-')[1]) : (new Date().getMonth() + 1);
+    const fullMoonTag = (lunarPhase && lunarPhase.iconKey === 'moon-full' && getFullMoonName(liveMonthNum))
+      ? ` <span class="live-solar-dur" title="Denominación tradicional de almanaque del hemisferio norte">· ${getFullMoonName(liveMonthNum)}</span>`
+      : '';
     const lunarHtml = lunarPhase
-      ? `<span class="live-lunar-phase">${getMeteoIcon(lunarPhase.iconKey, { className: 'meteo-icon-sm' })} Fase lunar: <strong>${lunarPhase.name}</strong> <span class="live-solar-dur">(${lunarPhase.illumination} % iluminada)</span></span>`
+      ? `<span class="live-lunar-phase">${getMeteoIcon(lunarPhase.iconKey, { className: 'meteo-icon-sm' })} Fase lunar: <strong>${lunarPhase.name}</strong>${fullMoonTag} <span class="live-solar-dur">(${lunarPhase.illumination} % iluminada)</span></span>`
       : '';
 
     wrap.innerHTML = `
@@ -3967,7 +4187,7 @@
         return `
           <tr>
             <td><strong>${m.name}</strong></td>
-            <td class="num" colspan="14" style="text-align:center;color:var(--txt-muted)">Mes aún no observado o sin registros</td>
+            <td class="num" colspan="15" style="text-align:center;color:var(--txt-muted)">Mes aún no observado o sin registros</td>
           </tr>
         `;
       }
@@ -3991,6 +4211,7 @@
           <td class="num">${m.cdd_21_0 !== null && m.cdd_21_0 !== undefined ? fmtNum(m.cdd_21_0, 1) : '—'}</td>
           <td class="num">${m.gdd_10_0 !== null && m.gdd_10_0 !== undefined ? fmtNum(m.gdd_10_0, 1) : '—'}</td>
           <td class="num">${fmtNum(m.humidity_mean, 1)} %</td>
+          <td class="num"><button type="button" class="btn-month-sheet" data-open-month-sheet="${m.month}" title="Abrir hoja mensual imprimible de ${m.name} ${alm.year}">Hoja</button></td>
         </tr>
       `;
     }).join('');
@@ -4641,6 +4862,7 @@
                 <th scope="col" class="num" title="Grados día de refrigeración base 21,0 °C">CDD (21 °C)</th>
                 <th scope="col" class="num" title="Grados día de desarrollo agrícola base 10,0 °C">GDD (10 °C)</th>
                 <th scope="col" class="num">Humedad med.</th>
+                <th scope="col" class="num">Hoja A4</th>
               </tr>
             </thead>
             <tbody>
@@ -4663,6 +4885,7 @@
                 <td class="num"><strong>${fmtNum(dd.cdd_21_0, 1)}</strong></td>
                 <td class="num"><strong>${fmtNum(dd.gdd_10_0, 1)}</strong></td>
                 <td class="num">${fmtNum(stA.humidity_mean_pct, 1)}%</td>
+                <td class="num">—</td>
               </tr>
             </tfoot>
           </table>
@@ -4728,6 +4951,20 @@
     if (anchor && anchor.startsWith('mes-')) {
       activateAlmanacTab('tablas');
     }
+    if (anchor && anchor.startsWith('hoja-')) {
+      const mTarget = parseInt(anchor.replace('hoja-', ''), 10);
+      activateAlmanacTab('tablas');
+      if (mTarget >= 1 && mTarget <= 12) {
+        setTimeout(() => openMonthlySheetModal(alm, mTarget), 60);
+      }
+    }
+
+    // Botones de Hoja mensual imprimible (1 línea por día en A4)
+    container.querySelectorAll('[data-open-month-sheet]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        openMonthlySheetModal(alm, Number(btn.dataset.openMonthSheet));
+      });
+    });
 
     // Eventos del calendario y descarga
     renderCalendarMatrix(alm, STATE.calendarMode);
@@ -13154,6 +13391,7 @@
     // Tecla Escape para cerrar modales y atajos de teclado Alt + 1..5 (pilares) y Alt + Flecha Izq/Der
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        closeMonthlySheetModal();
         closeTermModal();
         if (mainNav && mainNav.classList.contains('nav-open')) {
           mainNav.classList.remove('nav-open');

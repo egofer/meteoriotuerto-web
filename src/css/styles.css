@@ -8549,3 +8549,221 @@ html[data-theme="dark"] .rank-badge-bronze {
     display: none !important;
   }
 }
+
+/* ==========================================================================
+   Hoja del mes imprimible (1 línea por día, resumen y notas en A4 vertical)
+   ========================================================================== */
+.btn-month-sheet {
+  appearance: none;
+  background: var(--bg-subtle);
+  color: var(--accent-forest);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 3px 8px;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-month-sheet:hover {
+  background: var(--accent-forest);
+  color: #fff;
+  border-color: var(--accent-forest);
+}
+
+.monthly-sheet-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(19, 42, 33, 0.72);
+  overflow-y: auto;
+  padding: 20px 14px 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.monthly-sheet-toolbar {
+  width: 100%;
+  max-width: 920px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.monthly-sheet-nav-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.monthly-sheet-paper {
+  width: 100%;
+  max-width: 920px;
+  background: var(--bg-page);
+  color: var(--txt-primary);
+  border: 1px solid var(--border-strong);
+  border-top: 4px double var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 22px 24px;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.28);
+}
+
+.monthly-sheet-header {
+  border-bottom: 3px double var(--border-strong);
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+}
+
+.monthly-sheet-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  color: var(--txt-muted);
+  text-transform: uppercase;
+}
+
+.monthly-sheet-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 16px;
+  margin-top: 4px;
+}
+
+.monthly-sheet-title-row h2 {
+  font-family: var(--font-serif);
+  font-size: 1.55rem;
+  margin: 0;
+  color: var(--txt-primary);
+}
+
+.monthly-sheet-loc {
+  font-size: 0.82rem;
+  color: var(--txt-secondary);
+}
+
+.monthly-sheet-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.monthly-sheet-table th {
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--txt-secondary);
+  border-bottom: 2px solid var(--border-strong);
+  padding: 6px 6px;
+  white-space: nowrap;
+}
+
+.monthly-sheet-table th.num,
+.monthly-sheet-table td.num {
+  text-align: right;
+}
+
+.monthly-sheet-table td {
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--border-color);
+  vertical-align: middle;
+}
+
+.monthly-sheet-table tbody tr:nth-child(even) {
+  background: rgba(22, 33, 29, 0.025);
+}
+
+.ms-row-missing {
+  color: var(--txt-muted);
+  font-style: italic;
+}
+
+.ms-col-day {
+  white-space: nowrap;
+}
+
+.ms-wd {
+  font-size: 0.74rem;
+  color: var(--txt-muted);
+}
+
+.ms-col-notes {
+  font-size: 0.78rem;
+  color: var(--txt-secondary);
+}
+
+.ms-record-ink {
+  color: var(--accent-record-ink) !important;
+  font-weight: 700;
+}
+
+.monthly-sheet-summary {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 3px double var(--border-strong);
+}
+
+.monthly-sheet-kpis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  font-size: 0.82rem;
+  color: var(--txt-primary);
+}
+
+.monthly-sheet-note {
+  margin: 8px 0 4px;
+  font-size: 0.8rem;
+  color: var(--txt-secondary);
+}
+
+.monthly-sheet-foot {
+  margin: 6px 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--txt-muted);
+}
+
+@media print {
+  body.print-mode-monthly-sheet > *:not(#monthly-sheet-overlay) {
+    display: none !important;
+  }
+  body.print-mode-monthly-sheet #monthly-sheet-overlay {
+    position: static !important;
+    background: #fff !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+  body.print-mode-monthly-sheet .monthly-sheet-toolbar {
+    display: none !important;
+  }
+  body.print-mode-monthly-sheet .monthly-sheet-paper {
+    max-width: none !important;
+    box-shadow: none !important;
+    border: none !important;
+    background: #fff !important;
+    color: #111 !important;
+    padding: 0 !important;
+  }
+  body.print-mode-monthly-sheet .monthly-sheet-table {
+    font-size: 8.5pt !important;
+  }
+  body.print-mode-monthly-sheet .monthly-sheet-table th,
+  body.print-mode-monthly-sheet .monthly-sheet-table td {
+    padding: 2.2pt 4pt !important;
+  }
+  body.print-mode-monthly-sheet .monthly-sheet-kpis {
+    font-size: 8.5pt !important;
+    gap: 3pt 12pt !important;
+  }
+}
