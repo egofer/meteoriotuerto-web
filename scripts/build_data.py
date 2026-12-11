@@ -2393,7 +2393,7 @@ def _build_featured_chronicles(
             "humidity_min_pct": safe_round(heat_day["humidity_min"], 0) if heat_day is not None else 28,
             "wind_gust_kmh": safe_round(heat_day["wind_gust"], 1) if heat_day is not None else 21.9,
             "wind_dir_deg": safe_round(heat_day["wind_dir"], 0) if heat_day is not None else 278,
-            "temp_amp_c": safe_round(heat_day["temp_amp"], 1) if heat_day is not None else 23.7,
+            "temp_amp_c": safe_round(heat_day["amp"], 1) if heat_day is not None else 23.7,
         },
         "karlotta_2024": {
             "date": "2024-02-08",
