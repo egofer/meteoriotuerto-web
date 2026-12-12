@@ -1,0 +1,347 @@
+{
+  "manifest_version": "1.0.0",
+  "generated_by": "Agente 6 (Auditor independiente)",
+  "generation_date": "2026-12-12",
+  "total_datasets": 10,
+  "total_files": 27,
+  "files_sha256": {
+    "GD-001_normal_days_2026_04_daily.csv": "c6c964ddff496ffd9718ba74129f4da8d4d1a4dfeb8d5707bd08cfdd224820c3",
+    "GD-001_normal_days_2026_04_30min.csv": "ced2651f939e6b51b0e5b88a9f26734e68a24ca65d05aece8873fd55fb34f5df",
+    "GD-002_heatwave_2024_08_daily.csv": "c17772b979decc6ebff446ae1a082437eb0a8a15c639263b66f2967df3390c4c",
+    "GD-002_heatwave_2024_08_30min.csv": "f3ce0d6677250fe14e15f5eb90d970eedcdb679caac7ec0bf14346cb03bafdfe",
+    "GD-003_frost_inversion_2024_01_daily.csv": "488c8ec17a896d2d5aa0200024e57e1efa6b29f0b867fce8d90082f9f49d5121",
+    "GD-004_intense_rain_2023_01_daily.csv": "b802d1fa0e7ea968883810e535888b252873dac502a109618b34f64169d48815",
+    "GD-004b_storm_2025_06_10_30min.csv": "946454413d532b5446893befe0d0592abb87b0f0b1ad7147241c0871dc608961",
+    "GD-005_dry_spell_2026_05_06_daily.csv": "2e8aaf5aa956669b7d1d341d8c1f030e2610e16ac6cad25149b5800725b9c887",
+    "GD-006a_2022_01_28_daily.csv": "29a3f70b445170ef4c47e0606be5270e4c8caa0a1d708596220e6bf0cbdaf3bd",
+    "GD-006b_2023_02_05_daily.csv": "a87f3927117c0e5a2f4b4549a69111389cf44ef780b0d371b7b77851d76468ff",
+    "GD-006b_2023_02_05_30min.csv": "8b1ab9bce47cd47870e27f8c3997211622060e1c654012687c58f55f492e11f2",
+    "GD-006c_2024_02_karlotta_daily.csv": "258d59a4ef04944a6aa527db6c69e240e92de55e14a7e68612b00fa59e6247ed",
+    "GD-006c_2024_02_karlotta_30min.csv": "109ce421cbe565754e36362204a97a8006bb3bdb6133d7346507ddd3611a7f03",
+    "GD-006d_2025_06_11_foehn_daily.csv": "abf7893d1235c01d9ac0b3fc40c8f7988d6be5e0873a1e8de3c40ff9563c4564",
+    "GD-006d_2025_06_11_foehn_30min.csv": "c4f76319bcdc28c19870616b7f890df5d8c416cbc4fafe8a53e18629f4cb7d83",
+    "GD-006e_2026_02_05_pressure_daily.csv": "771f6e18af2971be02146e739bc4780e4f9a07305948dbc332103ce1f7d17bbe",
+    "GD-006e_2026_02_05_pressure_30min.csv": "5067e3603dcdbab8d3527b21e9ce98e347497ef308a24c14613d3c7d1d742378",
+    "GD-007_year_leap_boundaries_2023_12_daily.csv": "bbdcfb09263edd8c658f56a4f00527ad9697b2390213d5c3f2b9df89793a5920",
+    "GD-007_year_leap_boundaries_2024_01_03_daily.csv": "ffad4760e281b72ffdb6901a2710db4c1b731f7277ed44b3f288d9011df4c695",
+    "GD-008_dst_transitions_2025_30min.csv": "b6afe3b732bb1ac915d580427c449f79df10b6a9cfbd95c6f0bf859bbdfc98fb",
+    "GD-009a_2023_gaps_solar_daily.csv": "0006852fdcab85bf0aa6f2228327910e1407d194b5133eb9657b6ae5dcb3674d",
+    "GD-009a_2023_gaps_solar_30min.csv": "10ce38b410b3d8df991294b5a9f31bb46fbe4a88532d00c1d43277459b40306b",
+    "GD-009b_2024_05_31_rf_daily.csv": "50b8bc306ea8e54b9b2d0731a93c479df7815a5131e56c425ef0f26cd0de55df",
+    "GD-009b_2024_05_31_rf_30min.csv": "732f55bc4254edbb716ef9c5140b7b66884d5eb8a337e8c38d1192f75ac4ef7c",
+    "GD-009c_2025_11_20_daily.csv": "f810d5284cb1d71f1a01ec5585018c77646ad84f46912b218019e34c56a9d151",
+    "GD-009c_2025_11_20_30min.csv": "43652f005602e51d13450ad0b41971147c8dc193c82f7af694d0c980687e5f4a",
+    "GD-010_synthetic_controlled.json": "2e5d91269ebadf7ff9b5322e075eccb6ca03dc11352f91eff85dcd57a325c203"
+  },
+  "datasets": [
+    {
+      "id": "GD-001",
+      "description": "Días normales de primavera de 2026 sin anomalías instrumentales.",
+      "files": [
+        "GD-001_normal_days_2026_04_daily.csv",
+        "GD-001_normal_days_2026_04_30min.csv"
+      ],
+      "source_origin": ".cache/meteoriotuerto/2026/data/riotuerto_2026_daily.csv & riotuerto_2026_30min.csv",
+      "extraction_date": "2026-12-12",
+      "period": "2026-04-01 a 2026-04-10",
+      "format": "Ecowitt CSV 2-header UTF-8 (punto decimal, 28 columnas)",
+      "units": {
+        "temp": "°C",
+        "humidity": "%",
+        "vpd": "kPa",
+        "solar": "W/m²",
+        "rain": "mm",
+        "wind": "km/h",
+        "pressure": "hPa"
+      },
+      "timezone": "Europe/Madrid",
+      "temporal_resolution": [
+        "daily",
+        "30min"
+      ],
+      "missing_data_policy": "Mantener NaN/null explícito; prohibida la interpolación.",
+      "sha256": {
+        "GD-001_normal_days_2026_04_daily.csv": "c6c964ddff496ffd9718ba74129f4da8d4d1a4dfeb8d5707bd08cfdd224820c3",
+        "GD-001_normal_days_2026_04_30min.csv": "ced2651f939e6b51b0e5b88a9f26734e68a24ca65d05aece8873fd55fb34f5df"
+      }
+    },
+    {
+      "id": "GD-002",
+      "description": "Ola de calor extrema en calma (42,1 °C el 2024-08-11 14:30) con formato decimal español.",
+      "files": [
+        "GD-002_heatwave_2024_08_daily.csv",
+        "GD-002_heatwave_2024_08_30min.csv"
+      ],
+      "source_origin": ".cache/meteoriotuerto/2024/data/riotuerto_2024_diario.csv & riotuerto_2024_30min.csv",
+      "extraction_date": "2026-12-12",
+      "period": "2024-08-09 a 2024-08-13",
+      "format": "Ecowitt CSV 2-header UTF-8 (daily español 31 cols con coma decimal; 30min inglés 25 cols)",
+      "units": {
+        "temp": "°C",
+        "humidity": "%",
+        "solar": "W/m²",
+        "rain": "mm",
+        "wind": "km/h",
+        "pressure": "hPa"
+      },
+      "timezone": "CET fijo (UTC+1)",
+      "temporal_resolution": [
+        "daily",
+        "30min"
+      ],
+      "missing_data_policy": "Excluir columnas interiores (Interior:*); deduplicar doble concatenación en 30min por UTC.",
+      "sha256": {
+        "GD-002_heatwave_2024_08_daily.csv": "c17772b979decc6ebff446ae1a082437eb0a8a15c639263b66f2967df3390c4c",
+        "GD-002_heatwave_2024_08_30min.csv": "f3ce0d6677250fe14e15f5eb90d970eedcdb679caac7ec0bf14346cb03bafdfe"
+      }
+    },
+    {
+      "id": "GD-003",
+      "description": "Helada severa e inversión térmica nocturna (-3,1 °C el 2024-01-20).",
+      "files": [
+        "GD-003_frost_inversion_2024_01_daily.csv"
+      ],
+      "source_origin": ".cache/meteoriotuerto/2024/data/riotuerto_2024_diario.csv",
+      "extraction_date": "2026-12-12",
+      "period": "2024-01-18 a 2024-01-22",
+      "format": "Ecowitt CSV 2-header UTF-8 español (31 cols, coma decimal)",
+      "units": {
+        "temp": "°C",
+        "humidity": "%",
+        "solar": "W/m²",
+        "rain": "mm",
+        "wind": "km/h",
+        "pressure": "hPa"
+      },
+      "timezone": "CET fijo (UTC+1)",
+      "temporal_resolution": [
+        "daily"
+      ],
+      "missing_data_policy": "Mantener NaN/null explícito; excluir columnas Interior:*.",
+      "sha256": {
+        "GD-003_frost_inversion_2024_01_daily.csv": "488c8ec17a896d2d5aa0200024e57e1efa6b29f0b867fce8d90082f9f49d5121"
+      }
+    },
+    {
+      "id": "GD-004",
+      "description": "Temporal atlántico Fien (125,9 mm el 2023-01-16) y tormenta convectiva intensa (145,2 mm/h el 2025-06-10).",
+      "files": [
+        "GD-004_intense_rain_2023_01_daily.csv",
+        "GD-004b_storm_2025_06_10_30min.csv"
+      ],
+      "source_origin": ".cache/meteoriotuerto/2023/data/riotuerto_2023_daily.csv & 2025/data/riotuerto_2025_30min.csv",
+      "extraction_date": "2026-12-12",
+      "period": "2023-01-11 a 2023-01-21; 2025-06-10",
+      "format": "Ecowitt CSV 2-header UTF-8 (25 cols en 2023; 28 cols en 2025)",
+      "units": {
+        "temp": "°C",
+        "humidity": "%",
+        "rain": "mm",
+        "rain_rate": "mm/h",
+        "wind": "km/h",
+        "pressure": "hPa"
+      },
+      "timezone": "CET fijo (2023) / Europe/Madrid (2025)",
+      "temporal_resolution": [
+        "daily",
+        "30min"
+      ],
+      "missing_data_policy": "Mantener NaN/null explícito.",
+      "sha256": {
+        "GD-004_intense_rain_2023_01_daily.csv": "b802d1fa0e7ea968883810e535888b252873dac502a109618b34f64169d48815",
+        "GD-004b_storm_2025_06_10_30min.csv": "946454413d532b5446893befe0d0592abb87b0f0b1ad7147241c0871dc608961"
+      }
+    },
+    {
+      "id": "GD-005",
+      "description": "Periodo seco de mayo-junio 2026 y frontera mensual para verificación lunar.",
+      "files": [
+        "GD-005_dry_spell_2026_05_06_daily.csv"
+      ],
+      "source_origin": ".cache/meteoriotuerto/2026/data/riotuerto_2026_daily.csv",
+      "extraction_date": "2026-12-12",
+      "period": "2026-05-17 a 2026-06-03",
+      "format": "Ecowitt CSV 2-header UTF-8 (28 cols)",
+      "units": {
+        "temp": "°C",
+        "humidity": "%",
+        "vpd": "kPa",
+        "rain": "mm",
+        "wind": "km/h",
+        "pressure": "hPa"
+      },
+      "timezone": "Europe/Madrid",
+      "temporal_resolution": [
+        "daily"
+      ],
+      "missing_data_policy": "Mantener NaN/null explícito.",
+      "sha256": {
+        "GD-005_dry_spell_2026_05_06_daily.csv": "2e8aaf5aa956669b7d1d341d8c1f030e2610e16ac6cad25149b5800725b9c887"
+      }
+    },
+    {
+      "id": "GD-006",
+      "description": "Episodios clave de barometría (offset +25,4 hPa, máximo 2023-02-05, mínimo 2026-02-05), viento Karlotta (97,2 km/h) y Foehn (2025-06-11), separados por año/esquema.",
+      "files": [
+        "GD-006a_2022_01_28_daily.csv",
+        "GD-006b_2023_02_05_daily.csv",
+        "GD-006b_2023_02_05_30min.csv",
+        "GD-006c_2024_02_karlotta_daily.csv",
+        "GD-006c_2024_02_karlotta_30min.csv",
+        "GD-006d_2025_06_11_foehn_daily.csv",
+        "GD-006d_2025_06_11_foehn_30min.csv",
+        "GD-006e_2026_02_05_pressure_daily.csv",
+        "GD-006e_2026_02_05_pressure_30min.csv"
+      ],
+      "source_origin": ".cache/meteoriotuerto/{2022,2023,2024,2025,2026}/data/*.csv",
+      "extraction_date": "2026-12-12",
+      "period": "2022-01-28; 2023-02-05; 2024-02-07..09; 2025-06-11; 2026-02-05",
+      "format": "Ecowitt CSV 2-header UTF-8 (25/28/31 cols por año)",
+      "units": {
+        "temp": "°C",
+        "humidity": "%",
+        "rain": "mm",
+        "wind": "km/h",
+        "pressure": "hPa"
+      },
+      "timezone": "CET fijo (2022–2024) / Europe/Madrid (2025–2026)",
+      "temporal_resolution": [
+        "daily",
+        "30min"
+      ],
+      "missing_data_policy": "Reconstrucción física SLP desde Pressure::Absolute (115 m); mantener NaN sin interpolación.",
+      "sha256": {
+        "GD-006a_2022_01_28_daily.csv": "29a3f70b445170ef4c47e0606be5270e4c8caa0a1d708596220e6bf0cbdaf3bd",
+        "GD-006b_2023_02_05_daily.csv": "a87f3927117c0e5a2f4b4549a69111389cf44ef780b0d371b7b77851d76468ff",
+        "GD-006b_2023_02_05_30min.csv": "8b1ab9bce47cd47870e27f8c3997211622060e1c654012687c58f55f492e11f2",
+        "GD-006c_2024_02_karlotta_daily.csv": "258d59a4ef04944a6aa527db6c69e240e92de55e14a7e68612b00fa59e6247ed",
+        "GD-006c_2024_02_karlotta_30min.csv": "109ce421cbe565754e36362204a97a8006bb3bdb6133d7346507ddd3611a7f03",
+        "GD-006d_2025_06_11_foehn_daily.csv": "abf7893d1235c01d9ac0b3fc40c8f7988d6be5e0873a1e8de3c40ff9563c4564",
+        "GD-006d_2025_06_11_foehn_30min.csv": "c4f76319bcdc28c19870616b7f890df5d8c416cbc4fafe8a53e18629f4cb7d83",
+        "GD-006e_2026_02_05_pressure_daily.csv": "771f6e18af2971be02146e739bc4780e4f9a07305948dbc332103ce1f7d17bbe",
+        "GD-006e_2026_02_05_pressure_30min.csv": "5067e3603dcdbab8d3527b21e9ce98e347497ef308a24c14613d3c7d1d742378"
+      }
+    },
+    {
+      "id": "GD-007",
+      "description": "Frontera interanual DJF 2023-2024 y año bisiesto 2024 (2024-02-29 con 16,8 mm).",
+      "files": [
+        "GD-007_year_leap_boundaries_2023_12_daily.csv",
+        "GD-007_year_leap_boundaries_2024_01_03_daily.csv"
+      ],
+      "source_origin": ".cache/meteoriotuerto/2023/data/riotuerto_2023_daily.csv & 2024/data/riotuerto_2024_diario.csv",
+      "extraction_date": "2026-12-12",
+      "period": "2023-12-01 a 2024-03-02",
+      "format": "Ecowitt CSV 2-header UTF-8 (25 cols 2023; 31 cols español 2024)",
+      "units": {
+        "temp": "°C",
+        "humidity": "%",
+        "rain": "mm",
+        "wind": "km/h",
+        "pressure": "hPa"
+      },
+      "timezone": "CET fijo (UTC+1)",
+      "temporal_resolution": [
+        "daily"
+      ],
+      "missing_data_policy": "Mantener NaN/null explícito.",
+      "sha256": {
+        "GD-007_year_leap_boundaries_2023_12_daily.csv": "bbdcfb09263edd8c658f56a4f00527ad9697b2390213d5c3f2b9df89793a5920",
+        "GD-007_year_leap_boundaries_2024_01_03_daily.csv": "ffad4760e281b72ffdb6901a2710db4c1b731f7277ed44b3f288d9011df4c695"
+      }
+    },
+    {
+      "id": "GD-008",
+      "description": "Transiciones DST Europe/Madrid en 2025: salto de marzo (46 tramos) y repliegue de octubre (50 tramos con 02:00/02:30 CEST y CET).",
+      "files": [
+        "GD-008_dst_transitions_2025_30min.csv"
+      ],
+      "source_origin": ".cache/meteoriotuerto/2025/data/riotuerto_2025_30min.csv",
+      "extraction_date": "2026-12-12",
+      "period": "2025-03-29 a 2025-03-31 y 2025-10-25 a 2025-10-27",
+      "format": "Ecowitt CSV 2-header UTF-8 (28 cols)",
+      "units": {
+        "temp": "°C",
+        "humidity": "%",
+        "vpd": "kPa",
+        "solar": "W/m²",
+        "rain": "mm",
+        "wind": "km/h",
+        "pressure": "hPa"
+      },
+      "timezone": "Europe/Madrid",
+      "temporal_resolution": [
+        "30min"
+      ],
+      "missing_data_policy": "Desambiguar fold=0/fold=1 por orden de aparición preservando los 50 tramos de octubre.",
+      "sha256": {
+        "GD-008_dst_transitions_2025_30min.csv": "b6afe3b732bb1ac915d580427c449f79df10b6a9cfbd95c6f0bf859bbdfc98fb"
+      }
+    },
+    {
+      "id": "GD-009",
+      "description": "Casos de calidad de datos: bloques 4 h y picos solares 2023, hueco <80 % OMM sep-oct 2023, paquete RF 2024-05-31 y 2025-11-20 sin temp (eto=null) con VPD en Pa.",
+      "files": [
+        "GD-009a_2023_gaps_solar_daily.csv",
+        "GD-009a_2023_gaps_solar_30min.csv",
+        "GD-009b_2024_05_31_rf_daily.csv",
+        "GD-009b_2024_05_31_rf_30min.csv",
+        "GD-009c_2025_11_20_daily.csv",
+        "GD-009c_2025_11_20_30min.csv"
+      ],
+      "source_origin": ".cache/meteoriotuerto/{2023,2024,2025}/data/*.csv",
+      "extraction_date": "2026-12-12",
+      "period": "2023-01-01..07, 2023-03-26, 2023-09-20..10-20; 2024-05-31; 2025-11-18..24",
+      "format": "Ecowitt CSV 2-header UTF-8",
+      "units": {
+        "temp": "°C",
+        "humidity": "%",
+        "vpd": "kPa (normalizado desde Pa si >15)",
+        "solar": "W/m²",
+        "rain": "mm",
+        "pressure": "hPa"
+      },
+      "timezone": "CET fijo (2023–2024) / Europe/Madrid (2025)",
+      "temporal_resolution": [
+        "daily",
+        "30min"
+      ],
+      "missing_data_policy": "Anular picos solares fuera de cota TOA y paquete RF 2024-05-31 04:30; mantener huecos sin interpolación.",
+      "sha256": {
+        "GD-009a_2023_gaps_solar_daily.csv": "0006852fdcab85bf0aa6f2228327910e1407d194b5133eb9657b6ae5dcb3674d",
+        "GD-009a_2023_gaps_solar_30min.csv": "10ce38b410b3d8df991294b5a9f31bb46fbe4a88532d00c1d43277459b40306b",
+        "GD-009b_2024_05_31_rf_daily.csv": "50b8bc306ea8e54b9b2d0731a93c479df7815a5131e56c425ef0f26cd0de55df",
+        "GD-009b_2024_05_31_rf_30min.csv": "732f55bc4254edbb716ef9c5140b7b66884d5eb8a337e8c38d1192f75ac4ef7c",
+        "GD-009c_2025_11_20_daily.csv": "f810d5284cb1d71f1a01ec5585018c77646ad84f46912b218019e34c56a9d151",
+        "GD-009c_2025_11_20_30min.csv": "43652f005602e51d13450ad0b41971147c8dc193c82f7af694d0c980687e5f4a"
+      }
+    },
+    {
+      "id": "GD-010",
+      "description": "Casos sintéticos controlados para validación analítica exacta de fórmulas y límites.",
+      "files": [
+        "GD-010_synthetic_controlled.json"
+      ],
+      "source_origin": "Generado de forma independiente por Agente 6",
+      "extraction_date": "2026-12-12",
+      "period": "Casos unitarios 2024–2026",
+      "format": "JSON UTF-8",
+      "units": {
+        "temp": "°C",
+        "eto": "mm",
+        "pressure": "hPa",
+        "wind": "km/h",
+        "direction": "°",
+        "rain": "mm"
+      },
+      "timezone": "Europe/Madrid / UTC",
+      "temporal_resolution": [
+        "synthetic"
+      ],
+      "missing_data_policy": "NaN/null explícito corta rachas.",
+      "sha256": {
+        "GD-010_synthetic_controlled.json": "2e5d91269ebadf7ff9b5322e075eccb6ca03dc11352f91eff85dcd57a325c203"
+      }
+    }
+  ]
+}

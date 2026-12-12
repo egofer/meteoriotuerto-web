@@ -1,0 +1,5 @@
+Time,Exterior,,,,,,,,Interior,,,,,,Radición solar y UVI,,Precipitaciones,,,,,,,Viento,,,Presión,,,
+,Temperature(℃),Temperature Low(℃),Temperature High(℃),Feels Like(℃),Dew Point(℃),Humidity(%),Humidity Low(%),Humidity High(%),Temperature(℃),Temperature Low(℃),Temperature High(℃),Humidity(%),Humidity Low(%),Humidity High(%),Solar(W/m²),UVI,Rain Rate(mm/hr),Daily(mm),Event(mm),Hourly(mm),Weekly(mm),Monthly(mm),Yearly(mm),Wind Speed(km/h),Wind Gust(km/h),Wind Direction(º),Relative(hPa),Relative Low(hPa),Relative High(hPa),Absolute(hPa)
+2024-02-07 01:00,"11,9","3,1","18,4","11,9","7,0",75,47,99,"14,0","13,1","15,7",63,60,65,"509,6",4,"0,0","0,0","0,0","0,0","0,3","0,9","6000,0","5,3","40,4",181,"1016,0","1011,9","1020,9","1005,3"
+2024-02-08 01:00,"16,4","14,2","18,0","16,4","6,9",54,37,64,"14,1","13,8","15,2",62,59,64,"206,9",14,"1,8","0,3","0,3","0,0","0,6","1,2","6000,0","20,2","97,2",218,"1014,7","1003,6","1021,5","988,5"
+2024-02-09 01:00,"14,8","9,3","17,6","14,8","9,0",70,49,99,"14,9","14,1","16,7",60,55,62,"303,6",2,"47,4","40,6","42,2","1,6","42,8","43,4","6000,0","9,1","51,5",212,"1018,0","1015,8","1021,2","975,3"

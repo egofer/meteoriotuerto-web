@@ -1,0 +1,50 @@
+name: Pruebas de regresión y Golden Dataset
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  regression_tests:
+    name: Validación independiente, Golden Dataset y regresión (Python + Node.js)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clonar repositorio
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configurar Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Instalar dependencias Python
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Verificar sintaxis JavaScript (app.js y sw.js)
+        run: |
+          node -c src/js/app.js
+          node -c sw.js
+
+      - name: Validar integridad de los 12 archivos JSON (validate_data.py)
+        run: python3 scripts/validate_data.py
+
+      - name: Verificar Golden Dataset independiente (--verify)
+        run: python3 tests/golden/compute_golden_references.py --verify
+
+      - name: Ejecutar suite completa de pruebas unitarias y regresión
+        run: python3 -m unittest discover -s tests -v

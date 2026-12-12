@@ -1,0 +1,3 @@
+Time,Exterior,,,,,,,,Interior,,,,,,Radición solar y UVI,,Precipitaciones,,,,,,,Viento,,,Presión,,,
+,Temperature(℃),Temperature Low(℃),Temperature High(℃),Feels Like(℃),Dew Point(℃),Humidity(%),Humidity Low(%),Humidity High(%),Temperature(℃),Temperature Low(℃),Temperature High(℃),Humidity(%),Humidity Low(%),Humidity High(%),Solar(W/m²),UVI,Rain Rate(mm/hr),Daily(mm),Event(mm),Hourly(mm),Weekly(mm),Monthly(mm),Yearly(mm),Wind Speed(km/h),Wind Gust(km/h),Wind Direction(º),Relative(hPa),Relative Low(hPa),Relative High(hPa),Absolute(hPa)
+2024-05-31 01:00,"13,9","10,3","18,0","13,8","11,2",86,1,99,"19,5","18,7","21,2",64,58,67,"1655,2",15,"1,8","0,3","0,3","0,0","15,0","0,0","6000,0","1,2","11,1",168,"1020,5","1019,6","1021,4","1008,3"
