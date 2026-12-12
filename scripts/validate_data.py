@@ -133,6 +133,33 @@ def validate_directory(data_dir: Path) -> List[str]:
             if rain is not None and rain < 0:
                 errors.append(f"[{year} {d_str}] Lluvia negativa: {rain}")
 
+            hmin = ds["humidity_min"][i]
+            hmean = ds["humidity_mean"][i]
+            hmax = ds["humidity_max"][i]
+            for h_lbl, h_val in [("humidity_min", hmin), ("humidity_mean", hmean), ("humidity_max", hmax)]:
+                if h_val is not None and not (-0.5 <= h_val <= 100.5):
+                    errors.append(f"[{year} {d_str}] Humedad {h_lbl} fuera de rango [0, 100]: {h_val}")
+            if hmin is not None and hmean is not None and hmin - 0.5 > hmean:
+                errors.append(f"[{year} {d_str}] Invariante higrométrico violado: Hmin ({hmin}) > Hmean ({hmean})")
+            if hmean is not None and hmax is not None and hmean > hmax + 0.5:
+                errors.append(f"[{year} {d_str}] Invariante higrométrico violado: Hmean ({hmean}) > Hmax ({hmax})")
+            if hmin is not None and hmax is not None and hmin - 0.5 > hmax:
+                errors.append(f"[{year} {d_str}] Invariante higrométrico violado: Hmin ({hmin}) > Hmax ({hmax})")
+
+            pmin = ds["pressure_rel_min"][i]
+            pmean = ds["pressure_rel"][i]
+            pmax = ds["pressure_rel_max"][i]
+            if pmin is not None and not (950.0 <= pmin - 0.2):
+                errors.append(f"[{year} {d_str}] Presión mínima fuera de rango físico (>=950 hPa): {pmin}")
+            if pmax is not None and pmax > 1050.0:
+                errors.append(f"[{year} {d_str}] Presión máxima fuera de rango físico (<=1050 hPa): {pmax}")
+            if pmin is not None and pmean is not None and pmin - 0.2 > pmean:
+                errors.append(f"[{year} {d_str}] Invariante barométrico violado: Pmin ({pmin}) > Pmean ({pmean})")
+            if pmean is not None and pmax is not None and pmean > pmax + 0.2:
+                errors.append(f"[{year} {d_str}] Invariante barométrico violado: Pmean ({pmean}) > Pmax ({pmax})")
+            if pmin is not None and pmax is not None and pmin - 0.2 > pmax:
+                errors.append(f"[{year} {d_str}] Invariante barométrico violado: Pmin ({pmin}) > Pmax ({pmax})")
+
         # Validar climatología estacional OMM (EVO-019 / EVO-C)
         seasons = alm.get("seasons", [])
         if len(seasons) != 4:
@@ -166,6 +193,15 @@ def validate_directory(data_dir: Path) -> List[str]:
             if req_ds_key not in ds:
                 errors.append(f"[{year}] Falta '{req_ds_key}' en daily_series (EVO-A)")
 
+        wb_acc_vals = [v for v in ds.get("water_balance_accum", []) if v is not None]
+        if not wb_acc_vals:
+            errors.append(f"[{year}] 'daily_series.water_balance_accum' no contiene valores no nulos.")
+        elif wb and wb.get("water_balance_mm") is not None and abs(wb_acc_vals[-1] - wb["water_balance_mm"]) > 0.5:
+            errors.append(
+                f"[{year}] Balance hídrico acumulado final ({wb_acc_vals[-1]}) difiere de "
+                f"stats.water_balance.water_balance_mm ({wb['water_balance_mm']}) en > 0.5 mm"
+            )
+
     comp = loaded.get("comparisons.json", {})
     sc = comp.get("seasonal_comparison", {})
     if not sc:
@@ -191,8 +227,30 @@ def validate_directory(data_dir: Path) -> List[str]:
     if not q5:
         errors.append("comparisons.json carece del objeto 'quinquennium_2022_2026' (EVO-040).")
     else:
-        if len(q5.get("monthly_normals", [])) != 12:
-            errors.append(f"Faltan meses en quinquennium_2022_2026: {len(q5.get('monthly_normals', []))} != 12.")
+        m_normals = q5.get("monthly_normals", [])
+        if len(m_normals) != 12:
+            errors.append(f"Faltan meses en quinquennium_2022_2026: {len(m_normals)} != 12.")
+        else:
+            if [m.get("month") for m in m_normals] != list(range(1, 13)):
+                errors.append("Los meses de quinquennium_2022_2026.monthly_normals no cubren 1..12 en orden.")
+            for m_norm in m_normals:
+                m_num = m_norm.get("month")
+                for vy in m_norm.get("valid_years", []):
+                    vy_alm = loaded.get(f"almanac_{vy}.json")
+                    if not vy_alm:
+                        errors.append(f"quinquennium_2022_2026 mes {m_num} referencia año inexistente: {vy}")
+                        continue
+                    m_matches = [m_obj for m_obj in vy_alm.get("monthly", []) if m_obj.get("month") == m_num]
+                    if not m_matches:
+                        errors.append(f"quinquennium_2022_2026 mes {m_num} ausente en almanac_{vy}.json")
+                        continue
+                    cal_d = m_matches[0].get("calendar_days", 0)
+                    val_d = m_matches[0].get("valid_days", 0)
+                    if cal_d <= 0 or (val_d / cal_d) < 0.80:
+                        errors.append(
+                            f"quinquennium_2022_2026 mes {m_num}: año {vy} incluido en valid_years "
+                            f"con cobertura {val_d}/{cal_d} (< 80 %)"
+                        )
         ann = q5.get("annual_summary", {})
         if "temp_mean" not in ann or "rain_total_mm" not in ann or "records_lustrum" not in ann:
             errors.append("annual_summary incompleto en quinquennium_2022_2026.")

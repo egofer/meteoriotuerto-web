@@ -21,9 +21,10 @@ import shutil
 import sys
 import tempfile
 import urllib.request
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
+from zoneinfo import ZoneInfo
 
 import numpy as np
 import pandas as pd
@@ -91,23 +92,25 @@ WIND_SECTORS_16 = [
 ]
 
 BEAUFORT_SCALE = [
-    (0, 1.0, "F0 · Calma (<1 km/h)"),
-    (1, 5.0, "F1 · Ventolina (1–5 km/h)"),
-    (2, 11.0, "F2 · Flojito (6–11 km/h)"),
-    (3, 19.0, "F3 · Flojo (12–19 km/h)"),
-    (4, 28.0, "F4 · Bonancible (20–28 km/h)"),
-    (5, 38.0, "F5 · Fresquito (29–38 km/h)"),
-    (6, 49.0, "F6 · Fresco (39–49 km/h)"),
-    (7, 61.0, "F7 · Frescachón (50–61 km/h)"),
-    (8, 74.0, "F8 · Temporal (62–74 km/h)"),
-    (9, 88.0, "F9 · Temporal fuerte (75–88 km/h)"),
-    (10, 102.0, "F10 · Temporal duro (89–102 km/h)"),
-    (11, 999.0, "F11+ · Temporal muy duro (>102 km/h)"),
+    (0, 1.0, "F0 · Calma (<1,0 km/h)"),
+    (1, 6.0, "F1 · Ventolina (1,0–5,9 km/h)"),
+    (2, 12.0, "F2 · Flojito (6,0–11,9 km/h)"),
+    (3, 20.0, "F3 · Flojo (12,0–19,9 km/h)"),
+    (4, 29.0, "F4 · Bonancible (20,0–28,9 km/h)"),
+    (5, 39.0, "F5 · Fresquito (29,0–38,9 km/h)"),
+    (6, 50.0, "F6 · Fresco (39,0–49,9 km/h)"),
+    (7, 62.0, "F7 · Frescachón (50,0–61,9 km/h)"),
+    (8, 75.0, "F8 · Temporal (62,0–74,9 km/h)"),
+    (9, 89.0, "F9 · Temporal fuerte (75,0–88,9 km/h)"),
+    (10, 103.0, "F10 · Temporal duro (89,0–102,9 km/h)"),
+    (11, 118.0, "F11 · Temporal muy duro (103,0–117,9 km/h)"),
+    (12, float("inf"), "F12 · Huracán (≥118,0 km/h)"),
 ]
 
 # Constante solar extraterrestre (W/m²) y umbral OMM de insolación directa (120 W/m²)
 SOLAR_CONSTANT_MAX_WM2 = 1361.0
 WMO_SUNSHINE_THRESHOLD_WM2 = 120.0
+TZ_MADRID = ZoneInfo("Europe/Madrid")
 
 RAW_GITHUB_BASE = "https://raw.githubusercontent.com/egofer/meteoriotuerto/main"
 
@@ -147,7 +150,7 @@ EDITORIAL_CHRONICLES: Dict[int, Dict[str, Any]] = {
         ),
         "episodes": [
             {"date": "2022-01-09", "type": "lluvia", "title": "Temporal invernal de enero", "value": "67,1 mm", "description": "Día más lluvioso del año durante un episodio persistente del noroeste que dejó 206,2 mm en enero."},
-            {"date": "2022-01-23", "type": "frio", "title": "Mínima absoluta anual e inversiones térmicas", "value": "-2,1 °C", "description": "Madrugada más fría de un año que contabilizó 20 jornadas de helada ( récord de la serie observada)."},
+            {"date": "2022-01-23", "type": "frio", "title": "Mínima absoluta anual e inversiones térmicas", "value": "-2,1 °C", "description": "Madrugada más fría de un año que contabilizó 20 jornadas de helada (récord de la serie observada)."},
             {"date": "2022-07-17", "type": "calor", "title": "Pico de calor estival en julio", "value": "39,4 °C", "description": "Techo térmico anual asociado a entrada de aire cálido subtropical y viento sur."},
             {"date": "2022-09-11", "type": "amplitud", "title": "Gran oscilación térmica de septiembre", "value": "24,4 °C", "description": "Diferencia de 24,4 °C entre la mínima matinal y la máxima diurna."},
             {"date": "2022-12-31", "type": "viento", "title": "Despedida de año con temporal del sur", "value": "73,4 km/h", "description": "Racha máxima anual registrada en la última jornada del año."},
@@ -264,33 +267,16 @@ EDITORIAL_CHRONICLES: Dict[int, Dict[str, Any]] = {
         ),
     },
     2026: {
-        "character": "Provisional (año en curso: registro consolidado hasta noviembre)",
-        "headline": "Avance provisional del año en curso: verano cálido, 4 noches tropicales y 1580,8 mm",
+        "character": "Provisional (año en curso)",
+        "headline": "Avance provisional del año en curso",
         "synoptic_summary": (
             "AVISO DE PROVISIONALIDAD: Los datos de 2026 corresponden al periodo observado desde el 1 de enero hasta "
-            "el último cierre consolidado del año en curso. La temperatura media y el acumulado pluviométrico evolucionan "
-            "diariamente a medida que avanza el trimestre otoñal e invernal."
+            "el último cierre consolidado del año en curso."
         ),
-        "thermal_notes": (
-            "En lo que va de año se han registrado 31 días con temperaturas de al menos 30 °C, 11 días de ≥35 °C "
-            "y un pico temprano de 41,3 °C el 24 de junio. Asimismo, se han contabilizado 4 noches tropicales (mínima ≥20 °C) "
-            "y solo 2 días de helada en invierno (-1,4 °C el 4 de enero)."
-        ),
-        "rain_notes": (
-            "Marzo ha sido hasta la fecha el mes más húmedo (302,0 mm), mientras que el 7 de octubre se recogieron "
-            "83,8 mm en un solo día."
-        ),
-        "wind_notes": (
-            "La racha máxima provisional del año es de 73,4 km/h, registrada el 21 de enero."
-        ),
-        "episodes": [
-            {"date": "2026-01-04", "type": "frio", "title": "Mínima invernal provisional", "value": "-1,4 °C", "description": "Registro más bajo en lo que va de año 2026."},
-            {"date": "2026-01-21", "type": "viento", "title": "Temporal invernal de enero", "value": "73,4 km/h", "description": "Racha máxima registrada en el avance anual de 2026."},
-            {"date": "2026-03-31", "type": "lluvia", "title": "Marzo muy lluvioso", "value": "302,0 mm/mes", "description": "Mes con mayor precipitación acumulada en el avance anual."},
-            {"date": "2026-06-24", "type": "calor", "title": "Episodio extremo de calor en junio", "value": "41,3 °C", "description": "Segundo registro más alto de toda la serie histórica de la estación, alcanzado a finales de junio."},
-            {"date": "2026-08-12", "type": "eclipse", "title": "Eclipse solar total en Cantabria", "value": "2,9 W/m² · Calma", "description": "Totalidad a las 20:27 h CEST (1 min 04 s): caída radiativa del -94 % y desplome súbito del viento de 2,6 a 0,6 km/h."},
-            {"date": "2026-10-07", "type": "lluvia", "title": "Lluvia torrencial otoñal", "value": "83,8 mm", "description": "Segundo mayor registro diario de precipitación de toda la serie tras el 16 de enero de 2023."},
-        ],
+        "thermal_notes": "Resumen térmico provisional calculado dinámicamente tras el último cierre consolidado.",
+        "rain_notes": "Resumen pluviométrico provisional calculado dinámicamente tras el último cierre consolidado.",
+        "wind_notes": "Resumen eólico provisional calculado dinámicamente tras el último cierre consolidado.",
+        "episodes": [],
         "data_note": (
             "Año en curso con actualización diaria automatizada. No debe compararse directamente "
             "en términos absolutos anuales con los años cerrados (2022–2025) hasta finalizar diciembre."
@@ -425,12 +411,74 @@ def parse_ecowitt_csv(csv_path: Path) -> Tuple[pd.DataFrame, List[str]]:
         if canon_col == "timestamp_str":
             continue
         s = df_raw[orig_col].astype(str).str.strip().str.replace(",", ".", regex=False)
-        s = s.replace({"-": np.nan, "--": np.nan, "nan": np.nan, "None": np.nan, "": np.nan})
+        s = s.where(~s.isin(["-", "--", "nan", "None", ""]), np.nan)
         out[canon_col] = pd.to_numeric(s, errors="coerce")
+
+    # Ecowitt exportó VPD(kPa) en Pa desde ago-2025 hasta dic-2025; normalizar a kPa
+    if "vpd" in out.columns:
+        mask_pa = out["vpd"] > 15.0
+        if mask_pa.any():
+            out.loc[mask_pa, "vpd"] = out.loc[mask_pa, "vpd"] / 1000.0
 
     out["dt"] = pd.to_datetime(out["timestamp_str"], errors="coerce")
     out["date"] = out["dt"].dt.strftime("%Y-%m-%d")
     return out, raw_cols
+
+
+def compute_slp_hpa(
+    p_abs: pd.Series, temp_c: pd.Series, altitude_m: float = 115.0
+) -> pd.Series:
+    """
+    Reduce la presión atmosférica absoluta de la estación a presión al nivel del mar (SLP, hPa)
+    mediante la ecuación hipsométrica estándar con gradiente térmico vertical (0,0065 °C/m).
+    """
+    t_fill = temp_c.fillna(14.5)
+    lapse = 0.0065 * altitude_m
+    return p_abs * ((1.0 - lapse / (t_fill + 273.15 + lapse)) ** (-5.257))
+
+
+def enrich_daily_slp_extremes(
+    df_daily: pd.DataFrame, df_30: Optional[pd.DataFrame]
+) -> pd.DataFrame:
+    """
+    Deriva `pressure_rel_min` y `pressure_rel_max` diarios físicos combinando la SLP diaria
+    con los extremos intradiarios de `df_30` cuando existe serie semihoraria.
+    """
+    out = df_daily.copy()
+    if df_30 is not None and not df_30.empty and "pressure_rel" in df_30.columns:
+        p30_stats = df_30.groupby("date")["pressure_rel"].agg(["min", "max"])
+        p30_min = out["date"].map(p30_stats["min"]).fillna(out["pressure_rel"])
+        p30_max = out["date"].map(p30_stats["max"]).fillna(out["pressure_rel"])
+        out["pressure_rel_min"] = np.minimum(out["pressure_rel"], p30_min)
+        out["pressure_rel_max"] = np.maximum(out["pressure_rel"], p30_max)
+    else:
+        out["pressure_rel_min"] = out["pressure_rel"]
+        out["pressure_rel_max"] = out["pressure_rel"]
+    return out
+
+
+def compute_daily_noon_toa_wm2(
+    dt_series: pd.Series, lat_deg: float = 43.341
+) -> pd.Series:
+    """
+    Estima la irradiancia solar extraterrestre teórica al mediodía solar (W/m²)
+    para la latitud indicada y cada fecha de la serie temporal.
+    """
+    j = dt_series.dt.dayofyear
+    dr = 1.0 + 0.033 * np.cos(2 * math.pi * j / 365.0)
+    delta = 0.409 * np.sin(2 * math.pi * j / 365.0 - 1.39)
+    cz = np.maximum(0.0, np.cos(math.radians(lat_deg) - delta))
+    return SOLAR_CONSTANT_MAX_WM2 * dr * cz
+
+
+def _spurious_solar_mask(df: pd.DataFrame, lat_deg: float) -> Tuple[pd.Series, pd.Series]:
+    toa_noon = compute_daily_noon_toa_wm2(df["dt"], lat_deg=lat_deg)
+    mask = (
+        (df["solar"] > SOLAR_CONSTANT_MAX_WM2)
+        | (df["solar"] > 1.50 * toa_noon)
+        | ((df["uvi_raw"] > 12) & (df["solar"] > 1.25 * toa_noon))
+    )
+    return mask, toa_noon
 
 
 def load_and_clean_daily(base_dir: Path, year: int) -> Tuple[pd.DataFrame, List[str]]:
@@ -446,18 +494,38 @@ def load_and_clean_daily(base_dir: Path, year: int) -> Tuple[pd.DataFrame, List[
     df = df[df["dt"].dt.year == year].copy()
     df = df.drop_duplicates(subset=["date"], keep="last").sort_values("date").reset_index(drop=True)
 
+    # Reconstrucción física de presión barométrica reducida al nivel del mar (SLP) desde Pressure::Absolute
+    altitude_m = float(STATION_META["location"]["altitude_msnm"])
+    df["pressure_rel_raw"] = df["pressure_rel"]
+    df["pressure_rel_min_raw"] = df["pressure_rel_min"]
+    df["pressure_rel_max_raw"] = df["pressure_rel_max"]
+    df["pressure_rel"] = compute_slp_hpa(df["pressure_abs"], df["temp_mean"], altitude_m)
+    df["pressure_rel_min"] = df["pressure_rel"]
+    df["pressure_rel_max"] = df["pressure_rel"]
+
+    valid_p = df["pressure_rel_raw"].notna() & df["pressure_abs"].notna() & df["pressure_rel"].notna()
+    n_below_abs = int(((df["pressure_rel_raw"] < df["pressure_abs"]) & valid_p).sum())
+    n_diff_5 = int((((df["pressure_rel_raw"] - df["pressure_rel"]).abs() > 5.0) & valid_p).sum())
+    anomalies_logged.append(
+        f"Barometría: {n_below_abs} días con pressure_rel_raw < pressure_abs y {n_diff_5} días con "
+        f"|pressure_rel_raw - pressure_rel| > 5.0 hPa; se reconstruyó pressure_rel como SLP física desde "
+        f"Pressure::Absolute(hPa) ({altitude_m:.0f} m s. n. m.)."
+    )
+
     # Control de calidad físico sobre radiación/UVI e humedad en la tabla diaria
     # Ejemplo verificado: el 2024-05-31 en 2024_diario.csv la Tmin fue corregida a 10,3 °C,
     # pero quedaron humidity_min=1.0 %, solar=1655.2 W/m² y uvi=15.0 procedentes del paquete RF corrupto de las 04:30.
     df["solar_raw"] = df["solar"]
     df["uvi_raw"] = df["uvi"]
 
-    bad_solar = df["solar"] > SOLAR_CONSTANT_MAX_WM2
+    station_lat = float(STATION_META["location"]["latitude"])
+    bad_solar, toa_noon = _spurious_solar_mask(df, station_lat)
     if bad_solar.any():
-        for _, r in df[bad_solar].iterrows():
+        for idx_s, r in df[bad_solar].iterrows():
             anomalies_logged.append(
-                f"{r['date']}: Radiación diaria máxima bruta {r['solar']:.1f} W/m² supera la constante solar "
-                f"({SOLAR_CONSTANT_MAX_WM2:.0f} W/m²); marcada como pico espurio/efecto borde de nube."
+                f"{r['date']}: Radiación diaria máxima bruta {r['solar']:.1f} W/m² supera la cota física "
+                f"(constante solar {SOLAR_CONSTANT_MAX_WM2:.0f} W/m² o envolvente cenital TOA={toa_noon.loc[idx_s]:.1f} W/m²); "
+                f"marcada como pico espurio."
             )
         df.loc[bad_solar, "solar"] = np.nan
 
@@ -470,16 +538,65 @@ def load_and_clean_daily(base_dir: Path, year: int) -> Tuple[pd.DataFrame, List[
             )
         df.loc[bad_uvi, "uvi"] = np.nan
 
-    if year == 2024:
-        mask_may31 = (df["date"] == "2024-05-31") & (df["humidity_min"] <= 5)
-        if mask_may31.any():
-            anomalies_logged.append(
-                "2024-05-31: Humedad mínima de 1 % asociada al paquete RF corrupto de las 04:30; "
-                "ajustada al mínimo real del resto de la jornada (88 %)."
-            )
-            df.loc[mask_may31, "humidity_min"] = 88.0
-
     return df, anomalies_logged
+
+
+def reconcile_daily_with_30min(
+    year: int,
+    df_daily: pd.DataFrame,
+    df_30: Optional[pd.DataFrame],
+    anomalies_logged: List[str],
+) -> pd.DataFrame:
+    """
+    Reconcilia variables diarias afectadas por paquetes RF corruptos utilizando los
+    tramos válidos de la serie semihoraria (`30min`).
+    """
+    if df_30 is None or df_30.empty:
+        return df_daily
+
+    out = df_daily.copy()
+    if year == 2024:
+        may31_mask = out["date"] == "2024-05-31"
+        sub_30 = df_30[df_30["date"] == "2024-05-31"]
+        has_rf_gap = not sub_30.empty and bool(sub_30["humidity_min"].isna().any())
+        has_low_hmin = bool((out.loc[may31_mask, "humidity_min"] <= 5).any()) if may31_mask.any() else False
+        if may31_mask.any() and (has_low_hmin or has_rf_gap):
+            valid_hmin = sub_30["humidity_min"].dropna()
+            valid_hmean = sub_30["humidity_mean"].dropna()
+            if not valid_hmin.empty and not valid_hmean.empty:
+                real_hmin = round(float(valid_hmin.min()), 0)
+                real_hmean = round(float(valid_hmean.mean()), 1)
+                n_valid = int(len(valid_hmean))
+                out.loc[may31_mask, "humidity_min"] = real_hmin
+                out.loc[may31_mask, "humidity_mean"] = real_hmean
+                anomalies_logged.append(
+                    f"2024-05-31: Humedad mínima de 1 % asociada al paquete RF corrupto de las 04:30; "
+                    f"recalculada desde los {n_valid} tramos válidos de 2024_30min.csv "
+                    f"(humidity_min={real_hmin:.0f} %, humidity_mean={real_hmean:.1f} %)."
+                )
+    return out
+
+
+def _localize_madrid_ts(dt_naive: Any, occ: int) -> Any:
+    """
+    Localiza un timestamp naive en Europe/Madrid desambiguando el repliegue DST
+    de octubre mediante el orden de aparición (`occ == 0` -> CEST fold=0,
+    `occ >= 1` -> CET fold=1) y manejando eventuales horas inexistentes de marzo.
+    """
+    if pd.isna(dt_naive):
+        return pd.NaT
+    py_dt = dt_naive.to_pydatetime() if hasattr(dt_naive, "to_pydatetime") else dt_naive
+    fold = 0 if int(occ) == 0 else 1
+    dt_tz = py_dt.replace(tzinfo=TZ_MADRID, fold=fold)
+    dt_utc = dt_tz.astimezone(timezone.utc)
+    if dt_utc.astimezone(TZ_MADRID).replace(tzinfo=None) != py_dt.replace(tzinfo=None):
+        return (
+            pd.Timestamp(py_dt)
+            .tz_localize(TZ_MADRID, nonexistent="shift_forward")
+            .tz_convert("UTC")
+            .to_pydatetime()
+        )
+    return dt_utc
 
 
 def load_and_clean_30min(base_dir: Path, year: int) -> Tuple[Optional[pd.DataFrame], Dict[str, Any]]:
@@ -498,6 +615,9 @@ def load_and_clean_30min(base_dir: Path, year: int) -> Tuple[Optional[pd.DataFra
             "out_of_year_removed": 0,
             "embedded_daily_removed": 0,
             "glitches_filtered": [],
+            "last_day_date": None,
+            "last_day_30min_records": 0,
+            "last_day_is_partial": False,
         }
 
     csv_path = base_dir / rel
@@ -520,14 +640,24 @@ def load_and_clean_30min(base_dir: Path, year: int) -> Tuple[Optional[pd.DataFra
     out_of_year_removed = int((~in_year_mask).sum())
     df = df[in_year_mask].copy()
 
-    # Eliminar duplicados de timestamp conservando el registro con mayor número de variables válidas
+    # Desambiguar marca temporal en UTC respetando el régimen horario real de cada año:
+    # - <= 2024: régimen CET fijo (UTC+1, Etc/GMT-1)
+    # - >= 2025: régimen Europe/Madrid (CET/CEST) preservando las 2 h de repliegue de octubre
+    if year <= 2024:
+        df["dt_utc"] = pd.to_datetime(df["dt"]).dt.tz_localize("Etc/GMT-1").dt.tz_convert("UTC")
+    else:
+        occ = df.groupby("dt").cumcount()
+        localized_utc = [_localize_madrid_ts(dt_val, o) for dt_val, o in zip(df["dt"], occ)]
+        df["dt_utc"] = pd.to_datetime(localized_utc, utc=True)
+
+    # Eliminar duplicados reales en UTC conservando el registro con mayor número de variables válidas
     before_dedup = len(df)
     df["_valid_count"] = df.notna().sum(axis=1)
     df = (
-        df.sort_values(["dt", "_valid_count"])
-        .drop_duplicates(subset=["dt"], keep="last")
+        df.sort_values(["dt_utc", "_valid_count"])
+        .drop_duplicates(subset=["dt_utc"], keep="last")
         .drop(columns=["_valid_count"])
-        .sort_values("dt")
+        .sort_values("dt_utc")
         .reset_index(drop=True)
     )
     duplicates_removed = before_dedup - len(df)
@@ -547,15 +677,48 @@ def load_and_clean_30min(base_dir: Path, year: int) -> Tuple[Optional[pd.DataFra
             )
         cols_to_null = [
             c for c in df.columns
-            if c not in ("timestamp_str", "dt", "date", "pressure_rel", "pressure_rel_min", "pressure_rel_max", "pressure_abs")
+            if c not in ("timestamp_str", "dt", "dt_utc", "date", "pressure_rel", "pressure_rel_min", "pressure_rel_max", "pressure_abs")
         ]
         df.loc[glitch_mask, cols_to_null] = np.nan
 
-    # 2. Picos de UVI > 12 o Solar > 1361 W/m²
+    # 2. Picos de UVI > 12 o radiación solar por encima de la constante solar / envolvente cenital TOA
     df["solar_raw"] = df["solar"]
     df["uvi_raw"] = df["uvi"]
-    df.loc[df["solar"] > SOLAR_CONSTANT_MAX_WM2, "solar"] = np.nan
+    station_lat = float(STATION_META["location"]["latitude"])
+    bad_solar_30, toa_noon_30 = _spurious_solar_mask(df, station_lat)
+    if bad_solar_30.any():
+        for idx_s, r in df[bad_solar_30].iterrows():
+            glitches_filtered.append(
+                f"{r['timestamp_str']}: Pico solar espurio ({r['solar']:.1f} W/m², UVI={r['uvi_raw']}) "
+                f"supera la cota física (TOA mediodía={toa_noon_30.loc[idx_s]:.1f} W/m²); anulado."
+            )
+        df.loc[bad_solar_30, "solar"] = np.nan
     df.loc[df["uvi"] > 12, "uvi"] = np.nan
+
+    # 3. Reconstrucción física de SLP desde Pressure::Absolute(hPa)
+    df["pressure_rel_raw"] = df["pressure_rel"]
+    df["pressure_rel"] = compute_slp_hpa(
+        df["pressure_abs"],
+        df["temp_mean"],
+        float(STATION_META["location"]["altitude_msnm"]),
+    )
+
+    if not df.empty:
+        last_day_date = str(df["date"].max())
+        last_day_30min_records = int((df["date"] == last_day_date).sum())
+        if year <= 2024:
+            expected_slots = 48
+        else:
+            last_d = datetime.strptime(last_day_date, "%Y-%m-%d").date()
+            next_d = last_d + timedelta(days=1)
+            start_utc = datetime(last_d.year, last_d.month, last_d.day, 0, 0, tzinfo=TZ_MADRID).astimezone(timezone.utc)
+            end_utc = datetime(next_d.year, next_d.month, next_d.day, 0, 0, tzinfo=TZ_MADRID).astimezone(timezone.utc)
+            expected_slots = int(round(((end_utc - start_utc).total_seconds() / 3600.0) * 2))
+        last_day_is_partial = bool(last_day_30min_records < expected_slots)
+    else:
+        last_day_date = None
+        last_day_30min_records = 0
+        last_day_is_partial = False
 
     meta_30 = {
         "available": True,
@@ -565,6 +728,9 @@ def load_and_clean_30min(base_dir: Path, year: int) -> Tuple[Optional[pd.DataFra
         "out_of_year_removed": out_of_year_removed,
         "embedded_daily_removed": embedded_daily_removed,
         "glitches_filtered": glitches_filtered,
+        "last_day_date": last_day_date,
+        "last_day_30min_records": last_day_30min_records,
+        "last_day_is_partial": last_day_is_partial,
     }
     return df, meta_30
 
@@ -582,10 +748,11 @@ def deg_to_sector16(deg: float) -> Optional[str]:
 def speed_to_beaufort(speed_kmh: float) -> Optional[int]:
     if pd.isna(speed_kmh):
         return None
+    val = float(speed_kmh)
     for force, limit, _ in BEAUFORT_SCALE:
-        if float(speed_kmh) <= limit:
+        if val < limit:
             return force
-    return 11
+    return 12
 
 
 def compute_spells(df_daily: pd.DataFrame, threshold_mm: float = 0.2) -> Dict[str, Any]:
@@ -702,11 +869,18 @@ def find_exact_time_in_30min(
     return dt_val.strftime("%H:%M") if pd.notna(dt_val) else None
 
 
-def compute_wind_analysis(df_daily: pd.DataFrame, df_30: Optional[pd.DataFrame]) -> Dict[str, Any]:
+def compute_wind_analysis(
+    df_daily: pd.DataFrame,
+    df_30: Optional[pd.DataFrame],
+    year: Optional[int] = None,
+    prev_df_daily: Optional[pd.DataFrame] = None,
+    prev_df_30: Optional[pd.DataFrame] = None,
+) -> Dict[str, Any]:
     """
     Calcula la rosa de los vientos (16 sectores), desglose estacional (DJF, MAM, JJA, SON),
     desglose mensual y la distribución de Beaufort.
     Utiliza la serie de 30 min cuando está disponible (y la diaria como respaldo).
+    Para invierno (DJF) con año > 2022 enlaza diciembre de año-1 con enero-febrero de año.
     """
     source_df = df_30 if (df_30 is not None and not df_30.empty) else df_daily
     source_type = "30min" if (df_30 is not None and not df_30.empty) else "daily"
@@ -717,6 +891,12 @@ def compute_wind_analysis(df_daily: pd.DataFrame, df_30: Optional[pd.DataFrame])
         valid_dir["month"] = valid_dir["dt"].dt.month
     else:
         valid_dir["month"] = pd.to_datetime(valid_dir["date"]).dt.month
+
+    df_d_work = df_daily.copy()
+    if "dt" in df_d_work.columns:
+        df_d_work["month"] = df_d_work["dt"].dt.month
+    else:
+        df_d_work["month"] = pd.to_datetime(df_d_work["date"]).dt.month
 
     total_obs = len(valid_dir)
 
@@ -741,7 +921,7 @@ def compute_wind_analysis(df_daily: pd.DataFrame, df_30: Optional[pd.DataFrame])
 
     annual_rose, annual_predominant, annual_total = _calc_rose(valid_dir)
 
-    # Desglose por estaciones (OMM: DJF, MAM, JJA, SON)
+    # Desglose por estaciones (OMM: DJF continuo, MAM, JJA, SON)
     seasons_def = {
         "winter": {"name": "Invierno", "code": "DJF", "icon": "❄️", "months": [12, 1, 2]},
         "spring": {"name": "Primavera", "code": "MAM", "icon": "🌸", "months": [3, 4, 5]},
@@ -749,16 +929,88 @@ def compute_wind_analysis(df_daily: pd.DataFrame, df_30: Optional[pd.DataFrame])
         "autumn": {"name": "Otoño", "code": "SON", "icon": "🍂", "months": [9, 10, 11]},
     }
     seasons_data: Dict[str, Any] = {}
+    rose_cols = [c for c in ["wind_dir", "wind_speed", "wind_gust", "sector", "month"] if c in valid_dir.columns]
     for s_id, s_meta in seasons_def.items():
-        s_df = valid_dir[valid_dir["month"].isin(s_meta["months"])]
+        if s_id == "winter":
+            if year == 2022:
+                s_df = valid_dir[valid_dir["month"].isin([1, 2])]
+                s_daily = df_d_work[df_d_work["month"].isin([1, 2])]
+                months_label = "Enero – Febrero 2022"
+            elif year is not None and year > 2022:
+                months_label = f"Dic {year - 1} – Feb {year}"
+                cur_jf = valid_dir[valid_dir["month"].isin([1, 2])]
+                prev_src = prev_df_30 if (prev_df_30 is not None and not prev_df_30.empty) else prev_df_daily
+                if prev_src is not None and not prev_src.empty:
+                    prev_v = prev_src.dropna(subset=["wind_dir"]).copy()
+                    prev_v["month"] = (
+                        prev_v["dt"].dt.month if "dt" in prev_v.columns
+                        else pd.to_datetime(prev_v["date"]).dt.month
+                    )
+                    prev_dec = prev_v[prev_v["month"] == 12].copy()
+                    if not prev_dec.empty:
+                        prev_dec["sector"] = prev_dec["wind_dir"].apply(deg_to_sector16)
+                    if prev_dec.empty:
+                        s_df = cur_jf
+                    elif cur_jf.empty:
+                        s_df = prev_dec
+                    else:
+                        s_df = pd.concat([prev_dec[rose_cols], cur_jf[rose_cols]], ignore_index=True)
+                else:
+                    s_df = cur_jf
+
+                cur_jf_d = df_d_work[df_d_work["month"].isin([1, 2])]
+                if prev_df_daily is not None and not prev_df_daily.empty:
+                    prev_d = prev_df_daily.copy()
+                    prev_d_m = (
+                        prev_d["dt"].dt.month if "dt" in prev_d.columns
+                        else pd.to_datetime(prev_d["date"]).dt.month
+                    )
+                    prev_dec_d = prev_d[prev_d_m == 12]
+                    if prev_dec_d.empty:
+                        s_daily = cur_jf_d
+                    elif cur_jf_d.empty:
+                        s_daily = prev_dec_d
+                    else:
+                        d_cols = [c for c in ["wind_speed", "wind_gust"] if c in cur_jf_d.columns and c in prev_dec_d.columns]
+                        s_daily = pd.concat([prev_dec_d[d_cols], cur_jf_d[d_cols]], ignore_index=True)
+                else:
+                    s_daily = cur_jf_d
+            else:
+                s_df = valid_dir[valid_dir["month"].isin(s_meta["months"])]
+                s_daily = df_d_work[df_d_work["month"].isin(s_meta["months"])]
+                months_label = "DJF"
+        else:
+            s_df = valid_dir[valid_dir["month"].isin(s_meta["months"])]
+            s_daily = df_d_work[df_d_work["month"].isin(s_meta["months"])]
+            y_suffix = f" {year}" if year is not None else ""
+            if s_id == "spring":
+                months_label = f"Mar – May{y_suffix}"
+            elif s_id == "summer":
+                months_label = f"Jun – Ago{y_suffix}"
+            else:
+                months_label = f"Sep – Nov{y_suffix}"
+
         s_rose, s_pred, s_total = _calc_rose(s_df)
+        s_mean_spd = (
+            safe_round(s_daily["wind_speed"].mean(), 1)
+            if (not s_daily.empty and "wind_speed" in s_daily.columns and s_daily["wind_speed"].notna().any())
+            else None
+        )
+        s_max_gust = (
+            safe_round(s_daily["wind_gust"].max(), 1)
+            if (not s_daily.empty and "wind_gust" in s_daily.columns and s_daily["wind_gust"].notna().any())
+            else None
+        )
         seasons_data[s_id] = {
             "id": s_id,
             "name": s_meta["name"],
             "code": s_meta["code"],
             "icon": s_meta["icon"],
+            "months_label": months_label,
             "total_obs": s_total,
             "predominant_sector": s_pred,
+            "mean_speed_kmh": s_mean_spd,
+            "max_gust_kmh": s_max_gust,
             "rose_16": s_rose,
         }
 
@@ -834,10 +1086,34 @@ def compute_foehn_analysis(
         cnts = sub_s.groupby("date").size()
         south_30_dates = set(cnts[cnts >= 4].index)
 
-        # Calcular saltos térmicos intradiarios en ventanas de 3 horas (6 intervalos de 30 min)
-        df_30_sorted = df_30.sort_values("dt").copy()
-        df_30_sorted["jump_3h_c"] = df_30_sorted["temp_mean"].diff(6)
-        df_30_sorted["hum_drop_3h_pct"] = df_30_sorted["humidity_mean"].diff(6)
+        # Calcular saltos térmicos intradiarios en ventana temporal exacta de 3 horas (t - 3h)
+        time_col = "dt_utc" if "dt_utc" in df_30.columns else "dt"
+        df_30_sorted = df_30.sort_values(time_col).copy()
+        obs_map: Dict[Any, Tuple[Any, Any]] = {}
+        for ts_val, t_val, h_val in zip(
+            df_30_sorted[time_col], df_30_sorted["temp_mean"], df_30_sorted["humidity_mean"]
+        ):
+            if pd.notna(ts_val):
+                obs_map[ts_val] = (t_val, h_val)
+
+        three_hours = pd.Timedelta(hours=3)
+        jumps_3h: List[float] = []
+        hum_drops_3h: List[float] = []
+        for ts_val, t_val, h_val in zip(
+            df_30_sorted[time_col], df_30_sorted["temp_mean"], df_30_sorted["humidity_mean"]
+        ):
+            prev_obs = obs_map.get(ts_val - three_hours) if pd.notna(ts_val) else None
+            if prev_obs is not None and pd.notna(t_val) and pd.notna(prev_obs[0]):
+                jumps_3h.append(float(t_val) - float(prev_obs[0]))
+            else:
+                jumps_3h.append(np.nan)
+            if prev_obs is not None and pd.notna(h_val) and pd.notna(prev_obs[1]):
+                hum_drops_3h.append(float(h_val) - float(prev_obs[1]))
+            else:
+                hum_drops_3h.append(np.nan)
+
+        df_30_sorted["jump_3h_c"] = jumps_3h
+        df_30_sorted["hum_drop_3h_pct"] = hum_drops_3h
 
         for d_str, grp in df_30_sorted.groupby("date"):
             valid_j = grp.dropna(subset=["jump_3h_c"])
@@ -959,6 +1235,8 @@ def compute_year_almanac(
     df_30: Optional[pd.DataFrame],
     anomalies_daily: List[str],
     meta_30: Dict[str, Any],
+    prev_df_daily: Optional[pd.DataFrame] = None,
+    prev_df_30: Optional[pd.DataFrame] = None,
 ) -> Dict[str, Any]:
     """
     Construye el objeto completo del almanaque anual para el año indicado.
@@ -967,7 +1245,7 @@ def compute_year_almanac(
     calendar_days = 366 if is_leap else 365
     is_provisional = year in STATION_META["hardware"]["provisional_years"]
 
-    df_d = df_daily.copy()
+    df_d = enrich_daily_slp_extremes(df_daily, df_30)
     df_d["month"] = df_d["dt"].dt.month
     df_d["amp"] = df_d["temp_max"] - df_d["temp_min"]
 
@@ -983,7 +1261,12 @@ def compute_year_almanac(
     ]
 
     valid_temp_days = int(df_d["temp_mean"].notna().sum())
-    observed_span_days = len(df_d) if is_provisional else calendar_days
+    valid_rain_days = int(df_d["rain_daily"].notna().sum())
+    observed_span_days = (
+        int((pd.to_datetime(df_d["date"].max()) - pd.Timestamp(f"{year}-01-01")).days + 1)
+        if is_provisional
+        else calendar_days
+    )
     coverage_pct = round((valid_temp_days / observed_span_days) * 100.0, 1)
 
     # Extremos térmicos
@@ -1071,7 +1354,7 @@ def compute_year_almanac(
     rain_days_1 = int((df_d["rain_daily"] >= 1.0).sum())
     rain_days_10 = int((df_d["rain_daily"] >= 10.0).sum())
     rain_days_30 = int((df_d["rain_daily"] >= 30.0).sum())
-    rain_pct_days = round((rain_days_02 / valid_temp_days) * 100.0, 1) if valid_temp_days > 0 else 0.0
+    rain_pct_days = round((rain_days_02 / valid_rain_days) * 100.0, 1) if valid_rain_days > 0 else 0.0
 
     idx_rain_max = df_d["rain_daily"].idxmax()
     rain_max_day = safe_round(df_d.loc[idx_rain_max, "rain_daily"], 1)
@@ -1113,7 +1396,13 @@ def compute_year_almanac(
     gust_time = find_exact_time_in_30min(df_30, gust_date, "wind_gust", "max")
     wind_days_40 = int((df_d["wind_gust"] >= 40.0).sum())
     wind_days_60 = int((df_d["wind_gust"] >= 60.0).sum())
-    wind_analysis = compute_wind_analysis(df_d, df_30)
+    wind_analysis = compute_wind_analysis(
+        df_d,
+        df_30,
+        year=year,
+        prev_df_daily=prev_df_daily,
+        prev_df_30=prev_df_30,
+    )
     foehn_analysis = compute_foehn_analysis(df_d, df_30, year)
     foehn_dates_set = set(foehn_analysis["foehn_dates"])
     df_d["foehn_flag"] = df_d["date"].astype(str).isin(foehn_dates_set).astype(int)
@@ -1149,7 +1438,21 @@ def compute_year_almanac(
     uvi_max_raw = int(df_d["uvi_raw"].max()) if df_d["uvi_raw"].notna().any() else None
 
     if df_30 is not None and not df_30.empty and "solar" in df_30.columns:
-        sunshine_hours_est = round(float((df_30["solar"] >= WMO_SUNSHINE_THRESHOLD_WM2).sum()) * 0.5, 1)
+        time_col = "dt_utc" if "dt_utc" in df_30.columns else "dt"
+        df_sun = df_30.sort_values(time_col).copy()
+        t_series = df_sun[time_col]
+        prev_h = t_series.diff().dt.total_seconds() / 3600.0
+        next_h = (-t_series.diff(-1)).dt.total_seconds() / 3600.0
+        is_4h_block = (
+            (df_sun["dt"].dt.minute == 0)
+            & ((df_sun["dt"].dt.hour % 4) == 1)
+            & ((prev_h == 4.0) | (next_h == 4.0))
+            & (prev_h.isna() | (prev_h >= 4.0))
+            & (next_h.isna() | (next_h >= 4.0))
+        )
+        sun_weights = np.where(is_4h_block, 4.0, 0.5)
+        sun_mask = (df_sun["solar"] >= WMO_SUNSHINE_THRESHOLD_WM2).to_numpy()
+        sunshine_hours_est = round(float(sun_weights[sun_mask].sum()), 1)
     else:
         sunshine_hours_est = None
 
@@ -1293,8 +1596,8 @@ def compute_year_almanac(
             eto_accum_list.append(round(eto_running, 1))
         else:
             eto_accum_list.append(None)
-        if r_v is not None and e_v is not None:
-            wb_running += (r_v - e_v)
+        if r_v is not None or e_v is not None:
+            wb_running += (r_v if r_v is not None else 0.0) - (e_v if e_v is not None else 0.0)
             wb_accum_list.append(round(wb_running, 1))
         else:
             wb_accum_list.append(None)
@@ -1344,9 +1647,10 @@ def compute_year_almanac(
         "driest_balance_month_mm": driest_balance_m_mm,
         "wettest_balance_month": wettest_balance_m,
         "wettest_balance_month_mm": wettest_balance_m_mm,
-        "methodology": "FAO-56 Penman-Monteith / Hargreaves-Samani (Lat 43.341° N)",
+        "methodology": "FAO-56 Hargreaves-Samani (Lat 43.341° N)",
     }
 
+    eclipse_obs = build_eclipse_observation(year, df_30)
     editorial = dict(EDITORIAL_CHRONICLES.get(year, {}))
     if is_provisional:
         last_obs_iso = str(df_d["date"].max())
@@ -1357,6 +1661,8 @@ def compute_year_almanac(
         t_mean_val = safe_round(df_d["temp_mean"].mean(), 1)
         wet_m_name = MONTH_NAMES_ES[wettest_m_idx - 1]
         wet_m_mm = safe_round(monthly_rain.loc[wettest_m_idx], 1)
+        wet_m_dates = df_d[df_d["month"] == wettest_m_idx]["date"]
+        wet_m_date = str(wet_m_dates.max()) if not wet_m_dates.empty else f"{year}-{wettest_m_idx:02d}-01"
         fmt_es = lambda v: str(v).replace(".", ",")
         editorial["character"] = f"Provisional (año en curso: registro consolidado hasta {obs_m_name})"
         editorial["headline"] = (
@@ -1370,7 +1676,7 @@ def compute_year_almanac(
         )
         editorial["thermal_notes"] = (
             f"Hasta el {obs_d} de {obs_m_name} se han registrado {hot_days_30} días con temperaturas de al menos 30 °C, "
-            f"{intense_heat_35} días de ≥35 °C y un pico temprano de {fmt_es(tmax_abs)} °C ({tmax_date}). Asimismo, se han "
+            f"{intense_heat_35} días de ≥35 °C y un pico de {fmt_es(tmax_abs)} °C ({tmax_date}). Asimismo, se han "
             f"contabilizado {tropical_nights_20} noches tropicales (mínima ≥20 °C) y {frost_days} días de helada "
             f"(mínima de {fmt_es(tmin_abs)} °C el {tmin_date})."
         )
@@ -1382,6 +1688,62 @@ def compute_year_almanac(
             f"La racha máxima provisional del año es de {fmt_es(gust_max)} km/h ({gust_date}), acumulando {wind_days_40} "
             f"jornadas con rachas iguales o superiores a 40 km/h."
         )
+        provisional_episodes: List[Dict[str, Any]] = [
+            {
+                "date": tmin_date,
+                "type": "frio",
+                "title": f"Mínima invernal provisional de {year}",
+                "value": f"{fmt_es(tmin_abs)} °C",
+                "description": f"Registro térmico más bajo observado en {year} hasta el {obs_date_short} ({frost_days} días de helada).",
+            },
+            {
+                "date": gust_date,
+                "type": "viento",
+                "title": f"Racha máxima provisional de {year}",
+                "value": f"{fmt_es(gust_max)} km/h",
+                "description": f"Mayor golpe de viento registrado hasta el {obs_date_short} ({wind_days_40} jornadas ≥40 km/h).",
+            },
+            {
+                "date": wet_m_date,
+                "type": "lluvia",
+                "title": f"{wet_m_name} como mes más húmedo",
+                "value": f"{fmt_es(wet_m_mm)} mm/mes",
+                "description": f"Mes con mayor precipitación acumulada en el avance anual hasta el {obs_date_short}.",
+            },
+            {
+                "date": tmax_date,
+                "type": "calor",
+                "title": f"Máxima absoluta provisional de {year}",
+                "value": f"{fmt_es(tmax_abs)} °C",
+                "description": f"Techo térmico observado hasta el {obs_date_short} ({hot_days_30} días ≥30 °C y {intense_heat_35} días ≥35 °C).",
+            },
+            {
+                "date": rain_max_date,
+                "type": "lluvia",
+                "title": "Máxima lluvia en 24 horas",
+                "value": f"{fmt_es(rain_max_day)} mm",
+                "description": f"Mayor acumulado diario registrado en {year} hasta el {obs_date_short}.",
+            },
+        ]
+        eclipse_meta = ECLIPSE_EVENTS_META.get(year)
+        if eclipse_meta and eclipse_meta.get("date", "") <= last_obs_iso:
+            eclipse_val = eclipse_meta.get("eclipse_type", "")
+            if eclipse_meta.get("highlights"):
+                eclipse_val = eclipse_meta["highlights"][0].get("value", eclipse_val)
+            if eclipse_obs and eclipse_obs.get("intraday_30min"):
+                peak_recs = [r for r in eclipse_obs["intraday_30min"] if r.get("is_peak") and r.get("solar_wm2") is not None]
+                if peak_recs:
+                    min_sol = min(r["solar_wm2"] for r in peak_recs)
+                    eclipse_val = f"{fmt_es(min_sol)} W/m²"
+            provisional_episodes.append({
+                "date": eclipse_meta["date"],
+                "type": "eclipse",
+                "title": eclipse_meta.get("title", f"Eclipse solar ({eclipse_meta['date']})"),
+                "value": eclipse_val,
+                "description": eclipse_meta.get("physical_summary", ""),
+            })
+        provisional_episodes.sort(key=lambda ep: ep["date"])
+        editorial["episodes"] = provisional_episodes
         editorial["data_note"] = (
             f"Año en curso (datos consolidados desde el 01/01/{year} hasta el {obs_date_short}). No debe compararse directamente "
             f"en términos absolutos anuales con los años cerrados (2022–2025) hasta finalizar diciembre."
@@ -1395,6 +1757,7 @@ def compute_year_almanac(
             "calendar_days": calendar_days,
             "observed_span_days": observed_span_days,
             "valid_days": valid_temp_days,
+            "valid_rain_days": valid_rain_days,
             "missing_days": observed_span_days - valid_temp_days,
             "coverage_pct": coverage_pct,
             "has_30min_series": bool(meta_30["available"]),
@@ -1497,7 +1860,7 @@ def compute_year_almanac(
         },
         "wind_analysis": wind_analysis,
         "foehn_analysis": foehn_analysis,
-        "eclipse_observation": build_eclipse_observation(year, df_30),
+        "eclipse_observation": eclipse_obs,
         "monthly": monthly_list,
         "daily_series": daily_series,
     }
@@ -1728,7 +2091,8 @@ def compute_seasonal_climatology(
                 sub = df_all[(df_all["year"] == y) & (df_all["month"].isin([9, 10, 11]))].copy()
                 months_label = f"Sep – Nov {y}"
                 expected_days = 91
-                if y in provisional_years:
+                max_date_str = str(df_all[df_all["year"] == y]["date"].max())
+                if y in provisional_years and max_date_str < f"{y}-11-30":
                     is_prov = True
                     last_m_in_sub = int(sub["month"].max()) if not sub.empty else 10
                     last_m_label = MONTH_NAMES_ES[last_m_in_sub - 1].lower()
@@ -1793,7 +2157,7 @@ def compute_seasonal_climatology(
                 "season_icon": s_icon,
                 "months_label": months_label,
                 "is_provisional": is_prov,
-                "is_complete": not is_prov,
+                "is_complete": (not is_prov) and (cov_pct >= 80.0),
                 "observed_days": obs_days,
                 "expected_days": expected_days,
                 "coverage_pct": cov_pct,
@@ -1811,6 +2175,7 @@ def compute_seasonal_climatology(
                 "rain_days_30": r_days_30,
                 "max_daily_rain_mm": r_max_day,
                 "max_daily_rain_date": r_max_date,
+                "wind_speed_mean": w_mean,
                 "wind_speed_mean_kmh": w_mean,
                 "wind_gust_max_kmh": w_gust_max,
                 "wind_gust_max_date": w_gust_date,
@@ -1824,11 +2189,17 @@ def compute_seasonal_climatology(
                 "gdd_10_0": gdd_10_0,
             })
 
-    # Referencia canónica por estación (promedio 2022–2025)
+    # Referencia canónica por estación (promedio 2022–2025 con cobertura OMM >= 80 %)
     baseline_seasons: Dict[str, Dict[str, Any]] = {}
     for s_def in SEASONS_META:
         s_id = s_def["id"]
-        s_ref_rows = [r for r in seasonal_rows if r["season_id"] == s_id and r["year"] in complete_years and not r["is_provisional"]]
+        s_ref_rows = [
+            r for r in seasonal_rows
+            if r["season_id"] == s_id
+            and r["year"] in complete_years
+            and not r["is_provisional"]
+            and r["coverage_pct"] >= 80.0
+        ]
         baseline_seasons[s_id] = {
             "season_id": s_id,
             "season_code": s_def["code"],
@@ -2181,9 +2552,53 @@ def compute_extreme_episodes_catalog(
     }
 
 
+def _compute_records_lustrum_from_almanacs(
+    almanacs: Dict[int, Dict[str, Any]], years: List[int]
+) -> Dict[str, Any]:
+    """Calcula dinámicamente los récords del quinquenio a partir de los almanaques anuales."""
+    def _best(extractor, find_min: bool = False) -> Tuple[Optional[float], Optional[str]]:
+        candidates: List[Tuple[float, str]] = []
+        for y in sorted(years):
+            if y not in almanacs:
+                continue
+            val, dt_str = extractor(almanacs[y])
+            if val is not None and dt_str:
+                candidates.append((float(val), str(dt_str)))
+        if not candidates:
+            return None, None
+        key_fn = (lambda item: (item[0], item[1])) if find_min else (lambda item: (-item[0], item[1]))
+        best_val, best_date = min(candidates, key=key_fn)
+        return round(best_val, 1), best_date
+
+    tmax_v, tmax_d = _best(lambda a: (a["stats"]["temperature"].get("max_abs"), a["stats"]["temperature"].get("max_abs_date")))
+    tmin_v, tmin_d = _best(lambda a: (a["stats"]["temperature"].get("min_abs"), a["stats"]["temperature"].get("min_abs_date")), find_min=True)
+    rain_v, rain_d = _best(lambda a: (a["stats"]["precipitation"].get("max_daily_mm"), a["stats"]["precipitation"].get("max_daily_date")))
+    gust_v, gust_d = _best(lambda a: (a["stats"]["wind"].get("max_gust_kmh"), a["stats"]["wind"].get("max_gust_date")))
+    amp_v, amp_d = _best(lambda a: (a["stats"]["temperature"].get("max_daily_amplitude"), a["stats"]["temperature"].get("max_daily_amplitude_date")))
+    rr_v, rr_d = _best(lambda a: (a["stats"]["precipitation"].get("max_rain_rate_mm_h"), a["stats"]["precipitation"].get("max_rain_rate_date")))
+
+    return {
+        "temp_max_abs": {"value": tmax_v, "date": tmax_d, "label": "Máxima absoluta del quinquenio"},
+        "temp_min_abs": {"value": tmin_v, "date": tmin_d, "label": "Mínima absoluta del quinquenio"},
+        "rain_max_daily": {
+            "value": rain_v,
+            "date": rain_d,
+            "label": "Mayor precipitación diaria (Borrasca Fien)" if rain_d == "2023-01-16" else "Mayor precipitación diaria del quinquenio",
+        },
+        "wind_gust_max": {
+            "value": gust_v,
+            "date": gust_d,
+            "label": "Racha máxima absoluta (Vendaval Karlotta)" if gust_d == "2024-02-08" else "Racha máxima absoluta del quinquenio",
+        },
+        "max_daily_amplitude": {"value": amp_v, "date": amp_d, "label": "Mayor oscilación térmica en 24 h"},
+        "rain_rate_max": {"value": rr_v, "date": rr_d, "label": "Máxima intensidad de lluvia instantánea"},
+    }
+
+
 def compute_quinquennium_normals(
     almanacs: Dict[int, Dict[str, Any]],
     years: List[int],
+    records_lustrum_data: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """
     EVO-040: Calcula las normales climatológicas provisionales del Primer Quinquenio (2022–2026)
@@ -2196,17 +2611,18 @@ def compute_quinquennium_normals(
         m_name = MONTH_NAMES_ES[m_idx]
         m_short = MONTH_SHORT_ES[m_idx]
 
-        valid_years = [
-            y for y in sorted(years)
-            if y in almanacs
-            and m_idx < len(almanacs[y]["monthly"])
-            and almanacs[y]["monthly"][m_idx]["temp_mean"] is not None
-            and (
-                not almanacs[y].get("is_provisional", False)
-                or almanacs[y]["monthly"][m_idx].get("valid_days", 0)
-                >= int(almanacs[y]["monthly"][m_idx].get("calendar_days", 30) * 0.8)
-            )
-        ]
+        valid_years = []
+        for y in sorted(years):
+            if y not in almanacs or m_idx >= len(almanacs[y]["monthly"]):
+                continue
+            m_obj = almanacs[y]["monthly"][m_idx]
+            cal_days = m_obj.get("calendar_days", 30)
+            if (
+                m_obj.get("temp_mean") is not None
+                and cal_days > 0
+                and (m_obj.get("valid_days", 0) / cal_days) >= 0.80
+            ):
+                valid_years.append(y)
 
         if not valid_years:
             continue
@@ -2312,18 +2728,30 @@ def compute_quinquennium_normals(
         "summer_water_balance_mm": round(float(np.sum([
             m["water_balance_mm"] for m in monthly_normals if m["month"] in (6, 7, 8) and m["water_balance_mm"] is not None
         ])), 1),
-        "records_lustrum": {
-            "temp_max_abs": {"value": 42.1, "date": "2024-08-11", "label": "Máxima absoluta del quinquenio"},
-            "temp_min_abs": {"value": -3.1, "date": "2024-01-20", "label": "Mínima absoluta del quinquenio"},
-            "rain_max_daily": {"value": 125.9, "date": "2023-01-16", "label": "Mayor precipitación diaria (Borrasca Fien)"},
-            "wind_gust_max": {"value": 97.2, "date": "2024-02-08", "label": "Racha máxima absoluta (Vendaval Karlotta)"},
-            "max_daily_amplitude": {"value": 25.2, "date": "2026-07-06", "label": "Mayor oscilación térmica en 24 h"},
-            "rain_rate_max": {"value": 145.2, "date": "2025-06-10", "label": "Máxima intensidad de lluvia instantánea"}
-        }
+        "records_lustrum": (
+            records_lustrum_data
+            if records_lustrum_data is not None
+            else _compute_records_lustrum_from_almanacs(almanacs, years)
+        )
     }
 
-    m5_months = [m["name"].lower() for m in monthly_normals if m["sample_years_count"] == 5]
-    last_m5 = m5_months[-1] if m5_months else "octubre"
+    excluded_months: List[str] = []
+    for y in sorted(years):
+        if y not in almanacs:
+            continue
+        for m_obj in almanacs[y]["monthly"]:
+            cal_days = m_obj.get("calendar_days", 30)
+            v_days = m_obj.get("valid_days", 0)
+            if m_obj.get("temp_mean") is None or cal_days <= 0 or (v_days / cal_days) < 0.80:
+                pct_val = round((v_days / cal_days) * 100.0, 1) if cal_days > 0 else 0.0
+                pct_str = f"{pct_val:.1f}".replace(".", ",")
+                excluded_months.append(f"{m_obj['name'].lower()} {y} ({v_days}/{cal_days}; {pct_str} %)")
+
+    excl_clause = (
+        f" Quedan excluidos por cobertura insuficiente: {', '.join(excluded_months)}."
+        if excluded_months
+        else ""
+    )
 
     return {
         "period": "2022–2026",
@@ -2332,9 +2760,12 @@ def compute_quinquennium_normals(
         "standard_reference": "WMO-No. 1203 (Directrices de la OMM sobre el cálculo de normales climáticas)",
         "note": (
             "Serie normalizada del primer quinquenio de observaciones (2022–2026) en Barrio de Arriba (Riotuerto). "
-            f"Para los meses con ≥80 % de cobertura mensual en 2026 (enero a {last_m5}) se integran los 5 años completos; "
-            "para los meses restantes se computa la referencia de los 4 años cerrados (2022–2025). Conforme a la OMM, "
-            "este cálculo constituye la primera normal provisional y de corto periodo de la estación."
+            "Se aplica de forma uniforme el umbral OMM de completitud mensual ≥ 80 % (WMO-No. 1203) en todos los años "
+            "(2022–2026), integrando únicamente los meses que alcanzan dicho criterio."
+            f"{excl_clause} "
+            "Conforme a la OMM, annual_summary.rain_total_mm suma las 12 normales mensuales consolidadas, por lo que "
+            "difiere del promedio aritmético directo de los totales anuales. Este cálculo constituye la primera normal "
+            "provisional y de corto periodo de la estación."
         ),
         "annual_summary": annual_summary,
         "monthly_normals": monthly_normals
@@ -2458,7 +2889,7 @@ def build_records_and_comparisons(
         }
 
     def top_n_days(col: str, n: int = 10, ascending: bool = False) -> List[Dict[str, Any]]:
-        sub = df_all.dropna(subset=[col]).sort_values(col, ascending=ascending).head(n)
+        sub = df_all.dropna(subset=[col]).sort_values([col, "date"], ascending=[ascending, True]).head(n)
         res = []
         for rank, (_, r) in enumerate(sub.iterrows(), 1):
             y = int(r["year"])
@@ -2510,9 +2941,14 @@ def build_records_and_comparisons(
             },
         }
 
-    # Presión máxima y mínima absoluta
+    # Presión máxima y mínima absoluta (sobre las series SLP reconstruidas)
+    df_all = enrich_daily_slp_extremes(df_all, df_30_all if not df_30_all.empty else None)
     idx_pmax = df_all["pressure_rel_max"].idxmax()
     idx_pmin = df_all["pressure_rel_min"].idxmin()
+    pmax_date = str(df_all.loc[idx_pmax, "date"])
+    pmin_date = str(df_all.loc[idx_pmin, "date"])
+    pmax_time = find_exact_time_in_30min(df_30_all, pmax_date, "pressure_rel", "max")
+    pmin_time = find_exact_time_in_30min(df_30_all, pmin_date, "pressure_rel", "min")
 
     # Récords mensuales (para cada mes del calendario Ene..Dic a lo largo de toda la serie)
     monthly_records: List[Dict[str, Any]] = []
@@ -2558,7 +2994,7 @@ def build_records_and_comparisons(
 
     last_obs_all = str(df_all["date"].max())
     records_payload = {
-        "generated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "generated_at": datetime.now(TZ_MADRID).strftime("%Y-%m-%d %H:%M:%S %Z"),
         "period_covered": f"2022-01-01 a {last_obs_all} (serie consolidada en repositorio; estación operativa desde 29/11/2020)",
         "total_observed_days": int(df_all["temp_mean"].notna().sum()),
         "methodological_disclaimer": (
@@ -2632,7 +3068,8 @@ def build_records_and_comparisons(
                 "label": "Presión atmosférica máxima",
                 "value": safe_round(df_all.loc[idx_pmax, "pressure_rel_max"], 1),
                 "unit": "hPa",
-                "date": str(df_all.loc[idx_pmax, "date"]),
+                "date": pmax_date,
+                **({"time": pmax_time} if pmax_time is not None else {}),
                 "year": int(df_all.loc[idx_pmax, "year"]),
                 "context": "Potente dorsal anticiclónica invernal sobre la península ibérica y el golfo de Vizcaya.",
             },
@@ -2640,7 +3077,8 @@ def build_records_and_comparisons(
                 "label": "Presión atmosférica mínima",
                 "value": safe_round(df_all.loc[idx_pmin, "pressure_rel_min"], 1),
                 "unit": "hPa",
-                "date": str(df_all.loc[idx_pmin, "date"]),
+                "date": pmin_date,
+                **({"time": pmin_time} if pmin_time is not None else {}),
                 "year": int(df_all.loc[idx_pmin, "year"]),
                 "context": "Paso del centro depresionario de una borrasca atlántica profunda.",
             },
@@ -2886,10 +3324,35 @@ def build_records_and_comparisons(
     # EVO-040: Normales climatológicas provisionales del Primer Quinquenio (2022–2026)
     # Basado en la guía WMO-No. 1203 (Provisional Climate Normals / Short-period averages)
     # -------------------------------------------------------------------------
-    quinquennium_payload = compute_quinquennium_normals(almanacs, sorted(almanacs.keys()))
+    max_rr = subdaily_records.get("max_rain_rate") or {}
+    if not max_rr and "rain_rate" in df_all.columns and df_all["rain_rate"].notna().any():
+        i_rr_d = df_all["rain_rate"].idxmax()
+        max_rr = {
+            "value": safe_round(df_all.loc[i_rr_d, "rain_rate"], 1),
+            "date": str(df_all.loc[i_rr_d, "date"]),
+        }
+    records_lustrum_data = {
+        "temp_max_abs": {"value": hottest[0]["value"], "date": hottest[0]["date"], "label": "Máxima absoluta del quinquenio"},
+        "temp_min_abs": {"value": coldest[0]["value"], "date": coldest[0]["date"], "label": "Mínima absoluta del quinquenio"},
+        "rain_max_daily": {
+            "value": wettest_days[0]["value"],
+            "date": wettest_days[0]["date"],
+            "label": "Mayor precipitación diaria (Borrasca Fien)" if wettest_days[0]["date"] == "2023-01-16" else "Mayor precipitación diaria del quinquenio",
+        },
+        "wind_gust_max": {
+            "value": windiest_days[0]["value"],
+            "date": windiest_days[0]["date"],
+            "label": "Racha máxima absoluta (Vendaval Karlotta)" if windiest_days[0]["date"] == "2024-02-08" else "Racha máxima absoluta del quinquenio",
+        },
+        "max_daily_amplitude": {"value": widest_amp[0]["value"], "date": widest_amp[0]["date"], "label": "Mayor oscilación térmica en 24 h"},
+        "rain_rate_max": {"value": max_rr.get("value"), "date": max_rr.get("date"), "label": "Máxima intensidad de lluvia instantánea"},
+    }
+    quinquennium_payload = compute_quinquennium_normals(
+        almanacs, sorted(almanacs.keys()), records_lustrum_data=records_lustrum_data
+    )
 
     comparisons_payload = {
-        "generated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "generated_at": datetime.now(TZ_MADRID).strftime("%Y-%m-%d %H:%M:%S %Z"),
         "reference_baseline": {
             "years_included": complete_years,
             "excluded_provisional": [2026],
@@ -2983,7 +3446,13 @@ def build_live_payload(
         last = df_30.iloc[-1]
         ts_str = str(last["timestamp_str"])
         dt_val = last.get("dt")
-        iso_str = dt_val.strftime("%Y-%m-%dT%H:%M:%S+01:00") if hasattr(dt_val, "strftime") else ts_str
+        dt_utc_val = last.get("dt_utc")
+        if dt_utc_val is not None and pd.notna(dt_utc_val):
+            iso_str = dt_utc_val.tz_convert(TZ_MADRID).isoformat(timespec="seconds")
+        elif hasattr(dt_val, "strftime"):
+            iso_str = _localize_madrid_ts(dt_val, 0).astimezone(TZ_MADRID).isoformat(timespec="seconds")
+        else:
+            iso_str = ts_str
         date_str = str(last["date"])
         time_str = dt_val.strftime("%H:%M") if hasattr(dt_val, "strftime") else ts_str.split()[-1][:5]
 
@@ -3008,7 +3477,8 @@ def build_live_payload(
         last_daily = all_daily_df.iloc[-1]
         date_str = str(last_daily["date"])
         ts_str = f"{date_str} 12:00:00"
-        iso_str = f"{date_str}T12:00:00+01:00"
+        dt_noon = datetime.strptime(ts_str, "%Y-%m-%d %H:%M:%S").replace(tzinfo=TZ_MADRID)
+        iso_str = dt_noon.isoformat(timespec="seconds")
         time_str = "12:00"
         temp_c = round(float(last_daily["temp_mean"]), 1)
         feels_like = temp_c
@@ -3019,7 +3489,7 @@ def build_live_payload(
         w_speed = round(float(last_daily["wind_speed"]), 1)
         w_gust = round(float(last_daily["wind_gust"]), 1)
         w_dir = 180
-        press_rel = round(float(last_daily.get("pressure_rel", 1018.0)), 1)
+        press_rel = round(float(last_daily["pressure_rel"]), 1) if pd.notna(last_daily.get("pressure_rel")) else 1018.0
         solar = 0.0
         uvi = 0
         tmin_day = round(float(last_daily["temp_min"]), 1)
@@ -3028,7 +3498,7 @@ def build_live_payload(
 
     return {
         "station": "MeteoRiotuerto (Barrio de Arriba, Riotuerto)",
-        "hardware": "Ecowitt GW1100 + WS69 + WH40 + WH32",
+        "hardware": f"{STATION_META['hardware']['station_model']} + {STATION_META['hardware']['gateway_model']}",
         "elevation_m": 115,
         "coordinates": {"lat": 43.341, "lon": -3.670},
         "timestamp": iso_str,
@@ -3054,7 +3524,7 @@ def build_live_payload(
         "status": "online",
         "dashboard_url": "https://www.ecowitt.net/home/index?id=33161",
         "is_live_api": False,
-        "generated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "generated_at": datetime.now(TZ_MADRID).strftime("%Y-%m-%d %H:%M:%S %Z"),
     }
 
 
@@ -3077,14 +3547,28 @@ def build_all(
     daily_frames: List[pd.DataFrame] = []
     all_30min_dfs: Dict[int, Optional[pd.DataFrame]] = {}
 
+    prev_df_daily: Optional[pd.DataFrame] = None
+    prev_df_30: Optional[pd.DataFrame] = None
     for y in years:
         df_daily, anomalies_daily = load_and_clean_daily(resolved_src, y)
         df_30, meta_30 = load_and_clean_30min(resolved_src, y)
-        alm = compute_year_almanac(y, df_daily, df_30, anomalies_daily, meta_30)
+        df_daily = reconcile_daily_with_30min(y, df_daily, df_30, anomalies_daily)
+        alm = compute_year_almanac(
+            y,
+            df_daily,
+            df_30,
+            anomalies_daily,
+            meta_30,
+            prev_df_daily=prev_df_daily,
+            prev_df_30=prev_df_30,
+        )
         almanacs[y] = alm
+        df_daily = enrich_daily_slp_extremes(df_daily, df_30)
         df_daily["foehn_flag"] = df_daily["date"].astype(str).isin(alm["foehn_analysis"]["foehn_dates"]).astype(int)
         daily_frames.append(df_daily)
         all_30min_dfs[y] = df_30
+        prev_df_daily = df_daily
+        prev_df_30 = df_30
         print(
             f"  -> Año {y}: {alm['coverage']['valid_days']}/{alm['coverage']['observed_span_days']} días válidos | "
             f"T.media={alm['stats']['temperature']['mean']} °C | Lluvia={alm['stats']['precipitation']['total_mm']} mm | "
@@ -3096,7 +3580,7 @@ def build_all(
 
     # Construir index.json (resumen global para la portada y navegación)
     index_payload = {
-        "generated_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "generated_at": datetime.now(TZ_MADRID).strftime("%Y-%m-%d %H:%M:%S %Z"),
         "station": STATION_META,
         "series_overview": {
             "years_available": years,

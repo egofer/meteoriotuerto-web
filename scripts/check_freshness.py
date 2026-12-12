@@ -23,9 +23,12 @@ import argparse
 import json
 import os
 import sys
-from datetime import datetime, timezone
+from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict
+from zoneinfo import ZoneInfo
+
+TZ_MADRID = ZoneInfo("Europe/Madrid")
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 ROOT_DIR = SCRIPT_DIR.parent
@@ -108,7 +111,7 @@ def evaluate_freshness(
             "github_annotation": f"::error title=Sensor de frescura::Fecha no válida {last_date_str}",
         }
 
-    ref_date = reference_date.date() if reference_date else datetime.now(timezone.utc).date()
+    ref_date = reference_date.date() if reference_date else datetime.now(TZ_MADRID).date()
     delay = (ref_date - last_date).days
 
     if delay <= max_delay_days:
