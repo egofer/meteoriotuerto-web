@@ -4,7 +4,7 @@
  * Permite consultar almanaques, datos históricos y gráficos en el campo o zonas sin cobertura.
  */
 
-const CACHE_NAME = 'meteoriotuerto-cache-v1.2.16';
+const CACHE_NAME = 'meteoriotuerto-cache-v1.2.17';
 
 const PRECACHE_ASSETS = [
   './',
@@ -123,6 +123,11 @@ self.addEventListener('fetch', (event) => {
       );
       return;
     }
+  }
+
+  // Excluir explícitamente API en tiempo real (Weather Underground) y cualquier otro origen externo
+  if (url.hostname.includes('api.weather.com') || url.origin !== self.location.origin) {
+    return;
   }
 
   // 3. Recursos locales (datos JSON, scripts, estilos e imágenes): Network-First con fallback a Cache (ignorando ?v= en fallback)

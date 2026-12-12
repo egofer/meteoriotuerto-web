@@ -117,6 +117,13 @@
   /* ------------------------------------------------------------------------
    * Utilidades de formato numérico y fechas en español
    * ------------------------------------------------------------------------ */
+  function roundNum(val, dec = 1) {
+    if (val === null || val === undefined || Number.isNaN(Number(val))) {
+      return null;
+    }
+    return Number(Number(val).toFixed(dec));
+  }
+
   function fmtNum(val, decimals = 1, suffix = '') {
     if (val === null || val === undefined || Number.isNaN(Number(val))) {
       return '—';
@@ -188,8 +195,9 @@
     const m = parseInt(parts[1], 10) - 1;
     const d = parseInt(parts[2], 10);
     const lastDate = new Date(Date.UTC(y, m, d));
-    const now = new Date();
-    const nowUTC = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+    const madridToday = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
+    const [ny, nm, nd] = madridToday.split('-').map(Number);
+    const nowUTC = new Date(Date.UTC(ny, nm - 1, nd));
     const diffMs = nowUTC.getTime() - lastDate.getTime();
     const diffDays = Math.max(0, Math.floor(diffMs / (1000 * 60 * 60 * 24)));
 
@@ -270,6 +278,7 @@
     'wind-foehn': '<svg class="{CLASS}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V3M12 3l-4 5M12 3l4 5M4 14c2-2 4-2 6 0s4 2 6 0 4-2 6 0M4 18c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></svg>',
     'frost': '<svg class="{CLASS}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M4.93 19.07l14.14-14.14M12 6l-2-2m4 0l-2 2M12 18l-2 2m4 0l-2-2M6 12l-2-2m0 4l2-2M18 12l2-2m0 4l-2-2"/></svg>',
     'heat': '<svg class="{CLASS}" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/></svg>',
+    'heatwave': '<svg class="{CLASS}" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/></svg>',
     'cold': '<svg class="{CLASS}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg>',
     'thermometer': '<svg class="{CLASS}" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 14.76V5a2 2 0 0 0-4 0v9.76a4 4 0 1 0 4 0zM12 9v5"/></svg>',
     'droplet': '<svg class="{CLASS}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>',
@@ -383,6 +392,8 @@
         } else {
           streak = 0;
         }
+      } else {
+        streak = 0;
       }
     }
 
@@ -397,6 +408,8 @@
         } else {
           streak = 0;
         }
+      } else {
+        streak = 0;
       }
     }
 
@@ -413,6 +426,8 @@
         } else {
           streak = 0;
         }
+      } else {
+        streak = 0;
       }
     }
 
@@ -429,6 +444,8 @@
         } else {
           streak = 0;
         }
+      } else {
+        streak = 0;
       }
     }
 
@@ -713,17 +730,19 @@
   function speedToBeaufort(kmh) {
     if (kmh === null || kmh === undefined || isNaN(kmh)) return null;
     const v = Number(kmh);
-    if (v <= 1.0) return { force: 0, label: 'Calma' };
-    if (v <= 5.0) return { force: 1, label: 'Ventolina' };
-    if (v <= 11.0) return { force: 2, label: 'Flojito' };
-    if (v <= 19.0) return { force: 3, label: 'Flojo' };
-    if (v <= 28.0) return { force: 4, label: 'Bonancible' };
-    if (v <= 38.0) return { force: 5, label: 'Fresquito' };
-    if (v <= 49.0) return { force: 6, label: 'Fresco' };
-    if (v <= 61.0) return { force: 7, label: 'Frescachón' };
-    if (v <= 74.0) return { force: 8, label: 'Temporal' };
-    if (v <= 88.0) return { force: 9, label: 'Temporal fuerte' };
-    return { force: 10, label: 'Temporal duro' };
+    if (v < 1.0) return { force: 0, label: 'Calma' };
+    if (v < 6.0) return { force: 1, label: 'Ventolina' };
+    if (v < 12.0) return { force: 2, label: 'Flojito' };
+    if (v < 20.0) return { force: 3, label: 'Flojo' };
+    if (v < 29.0) return { force: 4, label: 'Bonancible' };
+    if (v < 39.0) return { force: 5, label: 'Fresquito' };
+    if (v < 50.0) return { force: 6, label: 'Fresco' };
+    if (v < 62.0) return { force: 7, label: 'Frescachón' };
+    if (v < 75.0) return { force: 8, label: 'Temporal' };
+    if (v < 89.0) return { force: 9, label: 'Temporal fuerte' };
+    if (v < 103.0) return { force: 10, label: 'Temporal duro' };
+    if (v < 118.0) return { force: 11, label: 'Temporal muy duro' };
+    return { force: 12, label: 'Huracán' };
   }
 
   function classifyUvIndex(uvi) {
@@ -993,6 +1012,23 @@
         </div>
       `;
     } else {
+      const getDatasetAggType = (ds) => {
+        if (
+          ds?.a11yAgg === 'cum_last' ||
+          /acumulad|rain_accum/i.test(ds?.label || '') ||
+          canvasId === 'chart-comp-cum-rain'
+        ) {
+          return 'cum_last';
+        }
+        if (
+          ds?.a11yAgg === 'sum' ||
+          /(?:precipit|lluvia|gdd|hdd|cdd|balance neto|\beto\b|\bet[0₀](?=\s|$|\())/i.test(ds?.label || '')
+        ) {
+          return 'sum';
+        }
+        return 'mean';
+      };
+
       // Series de alta frecuencia (> 40 puntos): Resumen estadístico + desglose mensual agregado
       const stats = validDatasets.map((ds) => {
         const vals = ds.data.map(extractChartPointValue).filter((v) => v !== null && !isNaN(v));
@@ -1001,6 +1037,8 @@
         const max = count > 0 ? Math.max(...vals) : null;
         const sum = count > 0 ? vals.reduce((a, b) => a + b, 0) : null;
         const mean = count > 0 ? sum / count : null;
+        const lastVal = count > 0 ? vals[count - 1] : null;
+        const aggType = getDatasetAggType(ds);
         return {
           label: ds.label || 'Serie',
           count,
@@ -1008,22 +1046,30 @@
           mean,
           max,
           sum,
+          lastVal,
+          aggType,
         };
       });
 
       const statsRowsHtml = stats
-        .map(
-          (st) => `
+        .map((st) => {
+          let endCell = '—';
+          if (st.aggType === 'sum') {
+            endCell = st.sum !== null ? fmtNum(st.sum, 1) : '—';
+          } else if (st.aggType === 'cum_last') {
+            endCell = st.lastVal !== null ? fmtNum(st.lastVal, 1) : '—';
+          }
+          return `
             <tr>
               <th scope="row">${escapeHtml(st.label)}</th>
               <td class="num">${st.count}</td>
               <td class="num">${st.min !== null ? fmtNum(st.min, 1) : '—'}</td>
               <td class="num">${st.mean !== null ? fmtNum(st.mean, 1) : '—'}</td>
               <td class="num">${st.max !== null ? fmtNum(st.max, 1) : '—'}</td>
-              <td class="num">${st.sum !== null ? fmtNum(st.sum, 1) : '—'}</td>
+              <td class="num">${endCell}</td>
             </tr>
-          `
-        )
+          `;
+        })
         .join('');
 
       // Agregación mensual
@@ -1076,12 +1122,15 @@
             .map((ds, dsIdx) => {
               const arr = monthlyBuckets[mIdx][dsIdx];
               if (!arr || arr.length === 0) return '<td class="num">—</td>';
-              const isAccum =
-                /precipit|lluvia|acumulad|gdd|hdd|cdd/i.test(ds.label || '') ||
-                /rain|cum/i.test(canvasId);
-              const val = isAccum
-                ? arr.reduce((a, b) => a + b, 0)
-                : arr.reduce((a, b) => a + b, 0) / arr.length;
+              const aggType = getDatasetAggType(ds);
+              let val;
+              if (aggType === 'cum_last') {
+                val = arr[arr.length - 1];
+              } else if (aggType === 'sum') {
+                val = arr.reduce((a, b) => a + b, 0);
+              } else {
+                val = arr.reduce((a, b) => a + b, 0) / arr.length;
+              }
               return `<td class="num">${fmtNum(val, 1)}</td>`;
             })
             .join('');
@@ -1112,7 +1161,7 @@
                   <th scope="col" class="num">Mínimo</th>
                   <th scope="col" class="num">Media</th>
                   <th scope="col" class="num">Máximo</th>
-                  <th scope="col" class="num">Acumulado</th>
+                  <th scope="col" class="num">Acumulado / Cierre</th>
                 </tr>
               </thead>
               <tbody>
@@ -1408,7 +1457,7 @@
                   <span class="episode-link-divider" aria-hidden="true">·</span>
                   <a href="#records/episodio/wet-2023-01-11" class="episode-link-subtle">${getMeteoIcon('storm', { className: 'meteo-icon-sm' })} Episodio extremo ↗</a>
                   <span class="episode-link-divider" aria-hidden="true">·</span>
-                  <a href="#explorador/2023-01-14/2023-01-20/rain" class="episode-link-subtle" title="Ver registros brutos de lluvia en el Explorador">🔍 Datos en Explorador</a>
+                  <a href="#explorador/2023-01-14/2023-01-20/rain_daily" class="episode-link-subtle" title="Ver registros brutos de lluvia en el Explorador">🔍 Datos en Explorador</a>
                 </div>
               </div>
             </div>
@@ -1526,7 +1575,7 @@
                 <span class="episode-link-divider" aria-hidden="true">·</span>
                 <a href="#records/rankings/top_windiest_days" class="episode-link-subtle">${getMeteoIcon('wind', { className: 'meteo-icon-sm' })} Top 10 eólico ↗</a>
                 <span class="episode-link-divider" aria-hidden="true">·</span>
-                <a href="#explorador/2024-02-06/2024-02-10/wind_gust_max" class="episode-link-subtle" title="Ver rachas de viento en el Explorador">🔍 Datos</a>
+                <a href="#explorador/2024-02-06/2024-02-10/wind_gust" class="episode-link-subtle" title="Ver rachas de viento en el Explorador">🔍 Datos</a>
               </div>
             </div>
           </article>
@@ -1572,7 +1621,7 @@
                 <span class="episode-link-divider" aria-hidden="true">·</span>
                 <a href="#records/absolutos" class="episode-link-subtle">${getMeteoIcon('storm', { className: 'meteo-icon-sm' })} Récords ↗</a>
                 <span class="episode-link-divider" aria-hidden="true">·</span>
-                <a href="#explorador/2025-06-08/2025-06-12/rain" class="episode-link-subtle" title="Ver datos de precipitación en el Explorador">🔍 Datos</a>
+                <a href="#explorador/2025-06-08/2025-06-12/rain_daily" class="episode-link-subtle" title="Ver datos de precipitación en el Explorador">🔍 Datos</a>
               </div>
             </div>
           </article>
@@ -1991,21 +2040,23 @@
       const sunriseUtcMin = 720 - 4 * (lon + haDeg) - eqtime;
       const sunsetUtcMin = 720 - 4 * (lon - haDeg) - eqtime;
 
-      const fmtMin = (totalMin) => {
-        const localMin = Math.round(totalMin + tzOffsetHours * 60);
+      const sunriseLocalMin = Math.round(sunriseUtcMin + tzOffsetHours * 60);
+      const sunsetLocalMin = Math.round(sunsetUtcMin + tzOffsetHours * 60);
+
+      const fmtLocalMin = (localMin) => {
         const wrapped = ((localMin % 1440) + 1440) % 1440;
         const hh = String(Math.floor(wrapped / 60)).padStart(2, '0');
         const mm = String(wrapped % 60).padStart(2, '0');
         return `${hh}:${mm}`;
       };
 
-      const dayLenMin = Math.round(sunsetUtcMin - sunriseUtcMin);
+      const dayLenMin = sunsetLocalMin - sunriseLocalMin;
       const dh = Math.floor(dayLenMin / 60);
       const dm = dayLenMin % 60;
 
       return {
-        sunrise: fmtMin(sunriseUtcMin),
-        sunset: fmtMin(sunsetUtcMin),
+        sunrise: fmtLocalMin(sunriseLocalMin),
+        sunset: fmtLocalMin(sunsetLocalMin),
         duration: `${dh} h ${String(dm).padStart(2, '0')} min`,
       };
     } catch (_err) {
@@ -2087,21 +2138,22 @@
   }
 
   function findFullMoonDaysInMonth(year, monthNum) {
-    const daysInMonth = new Date(year, monthNum, 0).getDate();
+    const daysInMonth = new Date(Date.UTC(year, monthNum, 0)).getUTCDate();
     const phases = [];
-    for (let d = 1; d <= daysInMonth; d += 1) {
-      const iso = `${year}-${String(monthNum).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    for (let d = 0; d <= daysInMonth + 1; d += 1) {
+      const iso = new Date(Date.UTC(year, monthNum - 1, d)).toISOString().slice(0, 10);
       const lp = computeLunarPhase(iso);
       if (lp) {
         phases.push({ day: d, iso, dist: Math.abs(lp.cyclePos - 0.5) });
       }
     }
     const peaks = [];
-    for (let i = 0; i < phases.length; i += 1) {
+    for (let i = 1; i <= phases.length - 2; i += 1) {
       const cur = phases[i];
-      const prev = i > 0 ? phases[i - 1] : null;
-      const next = i < phases.length - 1 ? phases[i + 1] : null;
-      const isLocalMin = (!prev || cur.dist <= prev.dist) && (!next || cur.dist < next.dist);
+      if (cur.day < 1 || cur.day > daysInMonth) continue;
+      const prev = phases[i - 1];
+      const next = phases[i + 1];
+      const isLocalMin = cur.dist <= prev.dist && cur.dist < next.dist;
       if (isLocalMin && cur.dist < 0.035) {
         peaks.push(cur.day);
       }
@@ -2168,7 +2220,7 @@
       const isMaxR = rain !== null && rain > 0 && mObj.rain_max_date === iso;
       const isMaxG = gust !== null && mObj.wind_gust_date === iso;
 
-      const sector = (wdir !== null && wdir !== undefined) ? degToCardinal(wdir) : '';
+      const sector = (wdir !== null && wdir !== undefined) ? degToSector16(wdir) : '';
 
       rows.push(`
         <tr class="${tmean === null || tmean === undefined ? 'ms-row-missing' : ''}">
@@ -3215,7 +3267,7 @@
           </div>
           <div>
             <span class="badge" style="background:var(--accent-forest-soft); color:var(--accent-forest); font-weight:700">
-              FAO-56 Penman-Monteith / Hargreaves
+              FAO-56 Hargreaves-Samani
             </span>
           </div>
         </div>
@@ -5425,6 +5477,7 @@
       {
         type: 'bar',
         label: 'Precipitación diaria (mm)',
+        a11yAgg: 'sum',
         data: ds.rain_daily,
         backgroundColor: pal.rainBar,
         borderColor: pal.rain,
@@ -5437,6 +5490,7 @@
       almRainDatasets.push({
         type: 'line',
         label: `Lluvia acumulada anual (${alm.year})`,
+        a11yAgg: 'cum_last',
         data: ds.rain_accum,
         borderColor: '#0284c7',
         borderWidth: 2.5,
@@ -6031,7 +6085,7 @@
     monthlyRows.push([
       `Anual / Total (${alm.year})`, alm.coverage.valid_days, alm.coverage.observed_span_days,
       stT.mean, stT.max_mean, stT.min_mean, stT.max_abs, stT.max_abs_date, stT.min_abs, stT.min_abs_date,
-      stP.total_mm, stP.days_ge_02mm, stP.days_ge_30mm, stP.max_daily_mm, stP.max_daily_date,
+      stP.total_mm, stP.days_ge_02mm, stP.days_ge_10mm, stP.max_daily_mm, stP.max_daily_date,
       stW.mean_speed_kmh, stW.max_gust_kmh, stW.max_gust_date, stT.frost_days_le_0,
       stT.hot_days_ge_30, stT.tropical_nights_ge_20, foehn.total_foehn_days,
       dd.hdd_15_5, dd.cdd_21_0, dd.gdd_10_0, stA.humidity_mean_pct, stA.pressure_mean_hpa
@@ -6159,19 +6213,19 @@
         r.year + (r.is_provisional ? ' (provisional)' : ''),
         r.character,
         r.temp_mean,
-        r.anom_temp_c,
+        r.temp_anomaly_vs_series,
         r.temp_median,
         r.temp_max_abs,
         r.temp_min_abs,
         r.comfort_days_15_25,
         r.comfort_pct_15_25,
         r.rain_total_mm,
-        r.anom_rain_mm,
+        r.rain_anomaly_mm,
         r.rain_days_02,
         r.rain_days_30,
-        r.frost_days_le_0,
-        r.hot_days_ge_30,
-        r.tropical_nights_ge_20,
+        r.frost_days,
+        r.hot_days_30,
+        r.tropical_nights,
         r.foehn_days,
         r.hdd_15_5,
         r.cdd_21_0,
@@ -6300,6 +6354,7 @@
       ]);
     });
 
+    const getRecordYear = (rec) => (rec?.date ? Number(String(rec.date).slice(0, 4)) : null);
     rows.push([
       'AÑO NORMALIZADO (2022–2026)',
       5,
@@ -6308,17 +6363,17 @@
       null,
       null,
       ann.records_lustrum?.temp_max_abs?.value,
-      2024,
+      getRecordYear(ann.records_lustrum?.temp_max_abs),
       ann.records_lustrum?.temp_min_abs?.value,
-      2024,
+      getRecordYear(ann.records_lustrum?.temp_min_abs),
       ann.rain_total_mm,
       ann.rain_days_02,
       ann.rain_days_10,
       ann.records_lustrum?.rain_max_daily?.value,
-      2023,
+      getRecordYear(ann.records_lustrum?.rain_max_daily),
       null,
       ann.records_lustrum?.wind_gust_max?.value,
-      2024,
+      getRecordYear(ann.records_lustrum?.wind_gust_max),
       ann.foehn_days,
       ann.frost_days,
       ann.hot_days_30,
@@ -7335,6 +7390,7 @@
             const col = YEAR_COLORS[yr] || { stroke: '#94a3b8', fill: 'rgba(148, 163, 184, 0.15)' };
             return {
               label: `${yr}`,
+              a11yAgg: vMeta.agg === 'sum' ? 'sum' : undefined,
               data,
               borderColor: col.stroke,
               backgroundColor: vMeta.type === 'bar' ? col.fill : 'transparent',
@@ -7398,6 +7454,7 @@
             const col = YEAR_COLORS[yr] || { stroke: '#94a3b8', fill: 'rgba(148, 163, 184, 0.15)' };
             return {
               label: `${yr}`,
+              a11yAgg: vMeta.agg === 'sum' ? 'sum' : undefined,
               data,
               borderColor: col.stroke,
               backgroundColor: 'transparent',
@@ -8397,6 +8454,19 @@
     const container = document.getElementById('view-comparativas');
     const ref = comp.reference_baseline;
     const rows = comp.yearly_table;
+    const refRows = rows.filter((r) => !r.is_provisional);
+    const refMean = (field) => {
+      const vals = refRows.map((r) => r[field]).filter((v) => v !== null && v !== undefined && !Number.isNaN(Number(v)));
+      return vals.length ? vals.reduce((a, b) => a + Number(b), 0) / vals.length : null;
+    };
+    const refMax = (field) => {
+      const vals = refRows.map((r) => r[field]).filter((v) => v !== null && v !== undefined && !Number.isNaN(Number(v)));
+      return vals.length ? Math.max(...vals.map(Number)) : null;
+    };
+    const refMin = (field) => {
+      const vals = refRows.map((r) => r[field]).filter((v) => v !== null && v !== undefined && !Number.isNaN(Number(v)));
+      return vals.length ? Math.min(...vals.map(Number)) : null;
+    };
 
     // Cómputo del calendario fenológico multianual
     const compYears = [2022, 2023, 2024, 2025, 2026];
@@ -8940,22 +9010,22 @@
                 <td>Referencia interna (4 años cerrados)</td>
                 <td class="num">${fmtNum(ref.mean_annual_temp_c, 2)} °C</td>
                 <td class="num">0,00 °C</td>
-                <td class="num">14,7 °C</td>
-                <td class="num">42,1 °C (máx.)</td>
-                <td class="num">-3,1 °C (mín.)</td>
-                <td class="num" style="color:var(--accent-forest)"><strong>216,0</strong> (59,2 %)</td>
+                <td class="num">${fmtNum(refMean('temp_median'), 1)} °C</td>
+                <td class="num">${fmtNum(refMax('temp_max_abs'), 1)} °C (máx.)</td>
+                <td class="num">${fmtNum(refMin('temp_min_abs'), 1)} °C (mín.)</td>
+                <td class="num" style="color:var(--accent-forest)"><strong>${fmtNum(refMean('comfort_days_15_25'), 1)}</strong> (${fmtNum(refMean('comfort_pct_15_25'), 1)} %)</td>
                 <td class="num">${fmtNum(ref.mean_annual_rain_mm, 1)} mm</td>
                 <td class="num">0,0 %</td>
                 <td class="num">${fmtNum(ref.mean_annual_rain_days, 1)}</td>
-                <td class="num">14,0</td>
-                <td class="num">11,8</td>
-                <td class="num">15,5</td>
-                <td class="num">0,3</td>
-                <td class="num">26,0</td>
+                <td class="num">${fmtNum(refMean('rain_days_30'), 1)}</td>
+                <td class="num">${fmtNum(refMean('frost_days'), 1)}</td>
+                <td class="num">${fmtNum(refMean('hot_days_30'), 1)}</td>
+                <td class="num">${fmtNum(refMean('tropical_nights'), 1)}</td>
+                <td class="num">${fmtNum(refMean('foehn_days'), 1)}</td>
                 <td class="num">${fmtNum(ref.mean_annual_hdd_15_5, 1)}</td>
                 <td class="num">${fmtNum(ref.mean_annual_cdd_21_0, 1)}</td>
                 <td class="num" style="color:var(--accent-forest)">${fmtNum(ref.mean_annual_gdd_10_0, 1)}</td>
-                <td class="num">97,2 km/h (máx.)</td>
+                <td class="num">${fmtNum(refMax('wind_gust_max_kmh'), 1)} km/h (máx.)</td>
               </tr>
             </tfoot>
           </table>
@@ -9095,6 +9165,9 @@
             </tfoot>
           </table>
         </div>
+        <p style="font-size:0.84rem; color:var(--txt-secondary); margin:12px 0 0 0; line-height:1.5">
+          <strong>Nota metodológica (WMO-No. 1203):</strong> La normal pluviométrica anual suma las 12 normales mensuales OMM consolidadas (cobertura ≥ 80 %), excluyendo meses incompletos (sep/oct 2023, may 2024 y dic 2026), por lo que difiere del promedio directo de los totales anuales observados.
+        </p>
       </section>
 
       <!-- Calendario histórico agroclimático y fenológico de Riotuerto -->
@@ -9872,7 +9945,7 @@
         scales: {
           x: { ticks: { color: pal.text }, grid: { color: pal.grid } },
           y: {
-            title: { display: true, text: 'Diferencia respecto a 1.875,0 mm', color: pal.text },
+            title: { display: true, text: `Diferencia respecto a ${fmtNum(comp.reference_baseline?.mean_annual_rain_mm ?? 1875.0, 1)} mm`, color: pal.text },
             ticks: { color: pal.text },
             grid: { color: pal.grid },
           },
@@ -10820,7 +10893,7 @@
       kicker: 'DINÁMICA 3: DRENAJE CATABÁTICO Y LAGO DE AIRE FRÍO',
       color: '#6366f1',
       badge: '❄️ Inversión térmica',
-      physicalDescription: 'Bajo situaciones de alta presión invernal (anticiclón) con cielos completamente despejados y calma total de viento, el suelo de Riotuerto pierde calor de forma masiva por emisión de radiación infrarroja hacia el espacio exterior. El aire en contacto directo con las laderas y pastos se enfría bruscamente, haciéndose más denso y pesado. Por pura gravedad, este aire gélido drena lentamente laderas abajo («viento catabático») y se embalsa en el fondo cóncavo del valle en Barrio de Arriba (115 m) y La Cavada (80 m). Se invierte el gradiente térmico habitual.',
+      physicalDescription: 'Bajo situaciones de alta presión invernal (anticiclón) con cielos completamente despejados y calma total de viento, el suelo de Riotuerto pierde calor de forma masiva por emisión de radiación infrarroja hacia el espacio exterior. El aire en contacto directo con las laderas y pastos se enfría bruscamente, haciéndose más denso y pesado. Por pura gravedad, este aire gélido drena lentamente laderas abajo («viento catabático») y se embalsa en el fondo cóncavo del valle en Barrio de Arriba (115 m) y La Cavada (62 m). Se invierte el gradiente térmico habitual.',
       territorialImpact: 'Genera las heladas más intensas del año en el fondo de valle (alcanzando hasta -3,1 °C) y formación de densa escarcha blanca sobre prados y techados, mientras que las viviendas situadas a media ladera (Monte, Rucandio) registran valores varios grados más suaves. Con frecuencia favorece la aparición de nieblas de irradiación matinales que se disipan rápidamente con el calentamiento solar.',
       records: [
         { label: 'Mínima absoluta del valle', val: '-3,1 °C', sub: '20 de enero de 2024' },
@@ -10997,7 +11070,7 @@
 
         <circle cx="310" cy="282" r="3" fill="${textPrimaryColor}" />
         <line x1="310" y1="282" x2="310" y2="295" stroke="${textMutedColor}" stroke-width="1" />
-        <text x="310" y="307" font-size="10" font-weight="600" fill="${textPrimaryColor}" text-anchor="middle">La Cavada (80 m)</text>
+        <text x="310" y="307" font-size="10" font-weight="600" fill="${textPrimaryColor}" text-anchor="middle">La Cavada (62 m)</text>
 
         <circle cx="770" cy="78" r="4" fill="#f59e0b" />
         <line x1="770" y1="78" x2="770" y2="58" stroke="#f59e0b" stroke-width="1.2" />
@@ -11369,8 +11442,8 @@
               Los archivos originales del repositorio de datos nunca se alteran destructivamente. El procesador en Python
               normaliza diferencias de cabeceras (25, 28 y 31 columnas) y separadores decimales, elimina bloques duplicados
               en las exportaciones brutas de 30 minutos (2023 y 2024) y anula paquetes de radiofrecuencia corruptos
-              verificados (como el registro nocturno del <code>31/05/2024 04:30</code> con <code>-14,6 °C</code> y
-              <code>1.655,2 W/m²</code>, que ya había sido corregido en la tabla diaria consolidada).
+              verificados en el archivo semihorario (como el registro nocturno del <code>31/05/2024 04:30</code> con <code>-14,6 °C</code> y
+              <code>1.655,2 W/m²</code>, depurado desde la serie de 30 minutos por <code>build_data.py</code> y ajustado en la serie diaria consolidada).
             </p>
           </div>
 
@@ -11418,7 +11491,7 @@
           <div class="chronicle-card">
             <h3>2. Contrato y diccionario JSON Schema (<code>schema.json</code>)</h3>
             <p>
-              Especificación formal <strong>JSON Schema (Draft 2020-12)</strong> que documenta la estructura de los 11 archivos
+              Especificación formal <strong>JSON Schema (Draft 2020-12)</strong> que documenta la estructura de los 12 archivos
               de la API estática, los invariantes físicos de validación y el diccionario completo de las <strong>19 variables
               meteorológicas y bioclimáticas</strong> (unidades en el SI/OMM, precisión decimal, sensores y fórmulas de cálculo).
               Facilita la ingesta directa y validación automática desde cuadernos <strong>Jupyter, Python (<code>pandas</code> /
@@ -11444,6 +11517,7 @@
           <a href="./data/records.json" download="meteoriotuerto_records.json" class="btn">⬇ Récords e históricos (records.json)</a>
           <a href="./data/comparisons.json" download="meteoriotuerto_comparisons.json" class="btn">⬇ Comparativas (comparisons.json)</a>
           <a href="./data/glossary.json" download="meteoriotuerto_glossary.json" class="btn">⬇ Glosario y conceptos (glossary.json)</a>
+          <a href="./data/live.json" download="meteoriotuerto_live.json" class="btn">⬇ Tiempo actual (live.json)</a>
           <a href="https://github.com/egofer/meteoriotuerto/" target="_blank" rel="noopener noreferrer" class="btn">Repositorio CSV original en GitHub ↗</a>
         </div>
       </section>
@@ -11511,7 +11585,6 @@
             </div>
           </div>
         </div>
-      </section>
       </section>
 
       <!-- Viñeta de remate tipográfico (EVO-047) -->
@@ -11604,30 +11677,31 @@
     const container = document.getElementById('view-glosario');
     if (!container) return;
 
+    const getFilteredGlossaryTerms = () => {
+      const activeCat = STATE.glossary.categoryFilter || 'all';
+      const query = (STATE.glossary.searchQuery || '').trim().toLowerCase();
+
+      const filteredTerms = glo.terms.filter((t) => {
+        if (activeCat !== 'all' && t.category_id !== activeCat) {
+          return false;
+        }
+        if (!query) return true;
+        const haystack = [
+          t.term,
+          t.short_definition,
+          t.full_definition,
+          t.riotuerto_context,
+          t.threshold || '',
+          ...(t.aliases || []),
+        ].join(' ').toLowerCase();
+        return haystack.includes(query);
+      });
+
+      filteredTerms.sort((a, b) => a.term.localeCompare(b.term, 'es'));
+      return { activeCat, query, filteredTerms };
+    };
+
     const activeCat = STATE.glossary.categoryFilter || 'all';
-    const query = (STATE.glossary.searchQuery || '').trim().toLowerCase();
-
-    // Filtro reactivo
-    let filteredTerms = glo.terms.filter((t) => {
-      if (activeCat !== 'all' && t.category_id !== activeCat) {
-        return false;
-      }
-      if (!query) return true;
-      const haystack = [
-        t.term,
-        t.short_definition,
-        t.full_definition,
-        t.riotuerto_context,
-        t.threshold || '',
-        ...(t.aliases || []),
-      ].join(' ').toLowerCase();
-      return haystack.includes(query);
-    });
-
-    // Ordenar alfabéticamente por nombre del término
-    filteredTerms.sort((a, b) => a.term.localeCompare(b.term, 'es'));
-
-    // Categorías con conteos
     const catChipsHtml = [
       `<button type="button" class="glossary-filter-chip ${activeCat === 'all' ? 'active' : ''}" data-cat="all">Todas (${glo.terms.length})</button>`,
       ...glo.categories.map((c) => {
@@ -11636,36 +11710,6 @@
         return `<button type="button" class="glossary-filter-chip ${isActive ? 'active' : ''}" data-cat="${c.id}">${c.icon} ${c.name} (${count})</button>`;
       }),
     ].join('');
-
-    // Tarjetas de términos
-    const termsHtml = filteredTerms.length === 0
-      ? `<div class="empty-state" style="grid-column: 1 / -1; padding: 48px 24px; text-align: center;">
-           <p style="font-size: 1.1rem; color: var(--txt-muted);">No se han encontrado conceptos coincidentes con la búsqueda <strong>"${escapeHtml(query)}"</strong>.</p>
-           <button type="button" class="btn btn-primary" id="btn-reset-glossary-search" style="margin-top: 12px;">Restablecer búsqueda</button>
-         </div>`
-      : filteredTerms.map((t) => {
-          const cat = glo.categories.find((c) => c.id === t.category_id);
-          const catLabel = cat ? `${cat.icon} ${cat.name}` : t.category_id;
-          return `
-            <article class="glossary-card" data-term-id="${escapeHtml(t.id)}">
-              <div class="glossary-card-header">
-                <span class="glossary-card-cat">${escapeHtml(catLabel)}</span>
-                ${t.threshold ? `<span class="glossary-card-threshold mono" title="Criterio de umbral">${escapeHtml(t.threshold)}</span>` : ''}
-              </div>
-              <h3 class="glossary-card-title">${escapeHtml(t.term)}</h3>
-              <p class="glossary-card-short">${escapeHtml(t.short_definition)}</p>
-              <div class="glossary-card-riotuerto">
-                <span class="riotuerto-mini-tag">🌱 En Riotuerto:</span>
-                <span class="riotuerto-mini-desc">${escapeHtml(t.riotuerto_context)}</span>
-              </div>
-              <div class="glossary-card-footer">
-                <button type="button" class="btn btn-outline-term" data-open-term="${escapeHtml(t.id)}">
-                  Ver definición completa y referencias ↗
-                </button>
-              </div>
-            </article>
-          `;
-        }).join('');
 
     container.innerHTML = `
       <header class="editorial-masthead editorial-hero view-intro" aria-label="Cabecera editorial del glosario meteorológico">
@@ -11697,22 +11741,16 @@
               value="${escapeHtml(STATE.glossary.searchQuery || '')}"
               aria-label="Buscar concepto en el glosario"
             />
-            ${STATE.glossary.searchQuery ? `<button type="button" id="btn-clear-glossary-search" class="btn-clear-search" aria-label="Limpiar búsqueda">✕</button>` : ''}
+            <button type="button" id="btn-clear-glossary-search" class="btn-clear-search" aria-label="Limpiar búsqueda" ${STATE.glossary.searchQuery ? '' : 'hidden'}>✕</button>
           </div>
           <div class="glossary-filter-chips" role="group" aria-label="Filtrar por categoría">
             ${catChipsHtml}
           </div>
         </div>
 
-        <div class="glossary-results-count">
-          Mostrando <strong>${filteredTerms.length}</strong> de <strong>${glo.total_terms}</strong> conceptos
-          ${activeCat !== 'all' ? `en la categoría seleccionada` : ''}
-          ${query ? `para la búsqueda "<em>${escapeHtml(query)}</em>"` : ''}.
-        </div>
+        <div class="glossary-results-count"></div>
 
-        <div class="glossary-grid" id="glossary-grid">
-          ${termsHtml}
-        </div>
+        <div class="glossary-grid" id="glossary-grid"></div>
       </section>
 
       <!-- Descarga del glosario en formato abierto JSON -->
@@ -11732,29 +11770,107 @@
       <div class="meteo-vignette" aria-hidden="true">${getMeteoIcon('fleuron', { className: 'meteo-icon-vignette' })}</div>
     `;
 
-    // Listeners del toolbar y tarjetas
     const searchInput = document.getElementById('glossary-search-input');
+    const clearBtn = document.getElementById('btn-clear-glossary-search');
+    const resultsCountEl = container.querySelector('.glossary-results-count');
+    const gridEl = document.getElementById('glossary-grid');
+
+    function updateGlossaryResults() {
+      const { activeCat: curCat, query, filteredTerms } = getFilteredGlossaryTerms();
+
+      if (clearBtn) {
+        clearBtn.hidden = !(STATE.glossary.searchQuery && STATE.glossary.searchQuery.length > 0);
+      }
+
+      container.querySelectorAll('.glossary-filter-chip').forEach((chip) => {
+        chip.classList.toggle('active', chip.getAttribute('data-cat') === curCat);
+      });
+
+      if (resultsCountEl) {
+        resultsCountEl.innerHTML = `
+          Mostrando <strong>${filteredTerms.length}</strong> de <strong>${glo.total_terms}</strong> conceptos
+          ${curCat !== 'all' ? `en la categoría seleccionada` : ''}
+          ${query ? `para la búsqueda "<em>${escapeHtml(query)}</em>"` : ''}.
+        `;
+      }
+
+      const termsHtml = filteredTerms.length === 0
+        ? `<div class="empty-state" style="grid-column: 1 / -1; padding: 48px 24px; text-align: center;">
+             <p style="font-size: 1.1rem; color: var(--txt-muted);">No se han encontrado conceptos coincidentes con la búsqueda <strong>"${escapeHtml(query)}"</strong>.</p>
+             <button type="button" class="btn btn-primary" id="btn-reset-glossary-search" style="margin-top: 12px;">Restablecer búsqueda</button>
+           </div>`
+        : filteredTerms.map((t) => {
+            const cat = glo.categories.find((c) => c.id === t.category_id);
+            const catLabel = cat ? `${cat.icon} ${cat.name}` : t.category_id;
+            return `
+              <article class="glossary-card" data-term-id="${escapeHtml(t.id)}">
+                <div class="glossary-card-header">
+                  <span class="glossary-card-cat">${escapeHtml(catLabel)}</span>
+                  ${t.threshold ? `<span class="glossary-card-threshold mono" title="Criterio de umbral">${escapeHtml(t.threshold)}</span>` : ''}
+                </div>
+                <h3 class="glossary-card-title">${escapeHtml(t.term)}</h3>
+                <p class="glossary-card-short">${escapeHtml(t.short_definition)}</p>
+                <div class="glossary-card-riotuerto">
+                  <span class="riotuerto-mini-tag">🌱 En Riotuerto:</span>
+                  <span class="riotuerto-mini-desc">${escapeHtml(t.riotuerto_context)}</span>
+                </div>
+                <div class="glossary-card-footer">
+                  <button type="button" class="btn btn-outline-term" data-open-term="${escapeHtml(t.id)}">
+                    Ver definición completa y referencias ↗
+                  </button>
+                </div>
+              </article>
+            `;
+          }).join('');
+
+      if (gridEl) {
+        gridEl.innerHTML = termsHtml;
+
+        const resetBtn = document.getElementById('btn-reset-glossary-search');
+        if (resetBtn) {
+          resetBtn.addEventListener('click', () => {
+            STATE.glossary.searchQuery = '';
+            STATE.glossary.categoryFilter = 'all';
+            if (searchInput) {
+              searchInput.value = '';
+              searchInput.focus();
+            }
+            updateGlossaryResults();
+          });
+        }
+
+        gridEl.querySelectorAll('[data-open-term]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const tId = btn.getAttribute('data-open-term');
+            if (tId) openTermModal(tId);
+          });
+        });
+
+        gridEl.querySelectorAll('.glossary-card').forEach((card) => {
+          card.addEventListener('click', () => {
+            const tId = card.getAttribute('data-term-id');
+            if (tId) openTermModal(tId);
+          });
+        });
+      }
+    }
+
     if (searchInput) {
       searchInput.addEventListener('input', (e) => {
         STATE.glossary.searchQuery = e.target.value;
-        renderGlosario();
+        updateGlossaryResults();
       });
     }
 
-    const clearBtn = document.getElementById('btn-clear-glossary-search');
     if (clearBtn) {
       clearBtn.addEventListener('click', () => {
         STATE.glossary.searchQuery = '';
-        renderGlosario();
-      });
-    }
-
-    const resetBtn = document.getElementById('btn-reset-glossary-search');
-    if (resetBtn) {
-      resetBtn.addEventListener('click', () => {
-        STATE.glossary.searchQuery = '';
-        STATE.glossary.categoryFilter = 'all';
-        renderGlosario();
+        if (searchInput) {
+          searchInput.value = '';
+          searchInput.focus();
+        }
+        updateGlossaryResults();
       });
     }
 
@@ -11762,24 +11878,11 @@
       chip.addEventListener('click', () => {
         const cat = chip.getAttribute('data-cat');
         STATE.glossary.categoryFilter = cat;
-        renderGlosario();
+        updateGlossaryResults();
       });
     });
 
-    container.querySelectorAll('[data-open-term]').forEach((btn) => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const tId = btn.getAttribute('data-open-term');
-        if (tId) openTermModal(tId);
-      });
-    });
-
-    container.querySelectorAll('.glossary-card').forEach((card) => {
-      card.addEventListener('click', () => {
-        const tId = card.getAttribute('data-term-id');
-        if (tId) openTermModal(tId);
-      });
-    });
+    updateGlossaryResults();
   }
 
   /* ------------------------------------------------------------------------
@@ -12002,16 +12105,16 @@
         fs.fest.name,
         fs.fest.place,
         fs.fest.dateLabel || fs.fest.dateRule,
-        round(fs.avgTmax, 1),
-        round(fs.avgTmin, 1),
-        round(fs.avgTmean, 1),
-        round(fs.rainProbPct, 1),
-        round(fs.avgRain, 1),
-        round(fs.maxTmaxRecord?.tmax, 1),
+        roundNum(fs.avgTmax, 1),
+        roundNum(fs.avgTmin, 1),
+        roundNum(fs.avgTmean, 1),
+        roundNum(fs.rainProbPct, 1),
+        roundNum(fs.avgRain, 1),
+        roundNum(fs.maxTmaxRecord?.tmax, 1),
         fs.maxTmaxRecord?.year || '—',
-        round(fs.maxRainRecord?.rain, 1),
+        roundNum(fs.maxRainRecord?.rain, 1),
         fs.maxRainRecord?.year || '—',
-        round(fs.maxGustRecord?.gust, 1)
+        roundNum(fs.maxGustRecord?.gust, 1)
       ]);
     });
 
@@ -12030,14 +12133,14 @@
           fs.fest.place,
           r.year,
           r.isoDate,
-          round(r.tmean, 1),
-          round(r.tmax, 1),
-          round(r.tmin, 1),
-          round(r.tamp, 1),
-          round(r.rain, 1),
-          round(r.gust, 1),
+          roundNum(r.tmean, 1),
+          roundNum(r.tmax, 1),
+          roundNum(r.tmin, 1),
+          roundNum(r.tamp, 1),
+          roundNum(r.rain, 1),
+          roundNum(r.gust, 1),
           r.sector || '—',
-          round(r.hum, 0),
+          roundNum(r.hum, 0),
           r.badgeText.replace(/^[^\wáéíóúÁÉÍÓÚñÑ]+/, '').trim()
         ]);
       });
@@ -12123,9 +12226,10 @@
       let diagHtml = '';
       if (iso) {
         dateHtml = `<span class="pheno-badge-date">${fmtDateES(iso, false)}</span>`;
-        const dObj = new Date(iso);
-        const startOfYear = new Date(dObj.getFullYear(), 0, 1);
-        const dayOfYear = Math.round((dObj - startOfYear) / 86400000) + 1;
+        const [iy, im, id] = iso.slice(0, 10).split('-').map(Number);
+        const dUTC = Date.UTC(iy, im - 1, id);
+        const startOfYearUTC = Date.UTC(iy, 0, 1);
+        const dayOfYear = Math.round((dUTC - startOfYearUTC) / 86400000) + 1;
         const diff = dayOfYear - ev.refDayOfYear;
         if (diff <= -5) {
           diagHtml = `<span class="pheno-tag-early">Adelantada (${Math.abs(diff)} d.)</span>`;
@@ -12816,7 +12920,7 @@
     } else if (route === 'cotidiano' || route === 'fiestas') {
       if (route === 'fiestas' || param === 'fiestas') {
         title = 'El tiempo en las fiestas y tradiciones de Riotuerto | MeteoRiotuerto';
-        desc = 'Memoria y probabilidad meteorológica en las 8 fiestas tradicionales de Riotuerto (San Cipriano, San Antonio, San Roque y más).';
+        desc = 'Memoria y probabilidad meteorológica en las 8 fiestas tradicionales de Riotuerto (San Cipriano, San Juan, San Roque y más).';
         url = 'https://egofer.github.io/meteoriotuerto-web/#fiestas';
         imageRel = 'assets/img/og/og-cotidiano.jpg';
         imageAlt = 'El tiempo en las fiestas tradicionales de Riotuerto';

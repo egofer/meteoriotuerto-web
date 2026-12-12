@@ -82,7 +82,7 @@ def create_base_canvas() -> Tuple[Image.Image, ImageDraw.ImageDraw]:
 
     # Cabecera institucional
     font_kicker = get_font(18, bold=True)
-    draw.text((50, 48), "🌲 METEORIOTUERTO · ALMANAQUE METEOROLÓGICO Y CLIMATOLÓGICO", fill=ACCENT_GREEN, font=font_kicker)
+    draw.text((50, 48), "◆ METEORIOTUERTO · ALMANAQUE METEOROLÓGICO Y CLIMATOLÓGICO", fill=ACCENT_GREEN, font=font_kicker)
 
     font_geo = get_font(15, bold=False)
     geo_text = "Barrio de Arriba · Riotuerto (Cantabria) · 43,341° N, 3,670° O · 115 m s. n. m."
@@ -120,11 +120,17 @@ def generate_almanac_card(year: int, alm_data: Dict[str, Any], out_path: Path) -
     font_year = get_font(64, bold=True)
     draw.text((50, 125), f"ALMANAQUE {year}", fill=TXT_WHITE, font=font_year)
 
-    # Etiqueta de tipo
+    # Etiqueta de tipo (alineada a la derecha para evitar colisión con el título del año)
     badge_text = "ANUARIO COMPLETO" if not alm_data.get("is_provisional") else "REGISTRO PROVISIONAL"
     font_badge = get_font(16, bold=True)
-    draw.rounded_rectangle([620, 138, 860, 178], radius=6, fill=ACCENT_GREEN)
-    draw.text((635, 147), badge_text, fill=(8, 28, 21), font=font_badge)
+    badge_box = [WIDTH - 50 - 250, 138, WIDTH - 50, 178]
+    draw.rounded_rectangle(badge_box, radius=6, fill=ACCENT_GREEN)
+    bbox = draw.textbbox((0, 0), badge_text, font=font_badge)
+    tw = bbox[2] - bbox[0]
+    th = bbox[3] - bbox[1]
+    tx = badge_box[0] + (250 - tw) // 2 - bbox[0]
+    ty = badge_box[1] + (40 - th) // 2 - bbox[1]
+    draw.text((tx, ty), badge_text, fill=(8, 28, 21), font=font_badge)
 
     # Titular editorial sinóptico
     font_headline = get_font(22, bold=False)
@@ -139,19 +145,24 @@ def generate_almanac_card(year: int, alm_data: Dict[str, Any], out_path: Path) -
         draw.text((50, 210), f"«{headline}»", fill=ACCENT_AMBER, font=font_headline)
         box_y = 265
 
+    def fmt_es(val: Any, decimals: int = 1) -> str:
+        if val is None:
+            return "—"
+        return f"{float(val):.{decimals}f}".replace(".", ",")
+
     # Cajas con 4 métricas anuales destacadas
     stats = alm_data.get("stats", {})
-    t_mean = stats.get("temp", {}).get("mean_annual")
-    t_max = stats.get("temp", {}).get("max_absolute")
-    rain_tot = stats.get("rain", {}).get("total_annual")
-    rain_days = stats.get("rain", {}).get("rain_days_0_2mm")
-    wind_max = stats.get("wind", {}).get("gust_max_absolute")
+    t_mean = stats.get("temperature", {}).get("mean")
+    t_max = stats.get("temperature", {}).get("max_abs")
+    rain_tot = stats.get("precipitation", {}).get("total_mm")
+    rain_days = stats.get("precipitation", {}).get("days_ge_02mm")
+    wind_max = stats.get("wind", {}).get("max_gust_kmh")
 
     metrics = [
-        ("TEMP. MEDIA", f"{t_mean:.1f} °C" if t_mean is not None else "—", "Promedio anual"),
-        ("EXTREMOS", f"{t_max:.1f} °C" if t_max is not None else "—", "Máxima del año"),
-        ("PRECIPITACIÓN", f"{rain_tot:.1f} mm" if rain_tot is not None else "—", f"{rain_days or '—'} días lluvia"),
-        ("RACHA MÁXIMA", f"{wind_max:.1f} km/h" if wind_max is not None else "—", "Viento sur / Foehn"),
+        ("TEMP. MEDIA", f"{fmt_es(t_mean)} °C" if t_mean is not None else "—", "Promedio anual"),
+        ("EXTREMOS", f"{fmt_es(t_max)} °C" if t_max is not None else "—", "Máxima del año"),
+        ("PRECIPITACIÓN", f"{fmt_es(rain_tot)} mm" if rain_tot is not None else "—", f"{rain_days if rain_days is not None else '—'} días lluvia"),
+        ("RACHA MÁXIMA", f"{fmt_es(wind_max)} km/h" if wind_max is not None else "—", "Viento sur / Foehn"),
     ]
 
     card_w = 260
@@ -256,9 +267,9 @@ def build_all_og_cards(out_dir: Path) -> List[Path]:
         badge="SERIE 2022–2026",
         description="Conservación, análisis y memoria de la estación meteorológica en Barrio de Arriba (Cantabria).",
         highlights=[
-            ("📊 Almanaques Anuales", "Crónicas climáticas, climogramas, rosa de los vientos 360° y balances hídricos anuales."),
-            ("🌪️ Acontecimientos Extremos", "Catálogo de temporales de viento sur, borrascas históricas y récords absolutos."),
-            ("🌱 Utilidad Cotidiana", "Calendario agroclimático vecinal, labores del campo, alertas de mildiu y festividades."),
+            ("▸ Almanaques Anuales", "Crónicas climáticas, climogramas, rosa de los vientos 360° y balances hídricos anuales."),
+            ("▸ Acontecimientos Extremos", "Catálogo de temporales de viento sur, borrascas históricas y récords absolutos."),
+            ("▸ Utilidad Cotidiana", "Calendario agroclimático vecinal, labores del campo, alertas de mildiu y festividades."),
         ],
         out_path=p_portada,
     )
@@ -285,9 +296,9 @@ def build_all_og_cards(out_dir: Path) -> List[Path]:
         badge="TOP 10 HISTÓRICO",
         description="Techos y suelos de temperatura, intensidad de lluvia torrencial y vendavales de viento sur.",
         highlights=[
-            ("🔥 Techo Térmico", "Récord histórico de 42,1 °C registrado durante la ola de calor del 11 de agosto de 2024."),
-            ("🌧️ Máxima Pluviómetrica", "125,9 mm en 24 h (Borrasca Fien 2023) y temporal con 509,8 mm en enero."),
-            ("💨 Racha Huracanada", "97,2 km/h con viento sur en la borrasca Karlotta del 8 de febrero de 2024."),
+            ("▸ Techo Térmico", "Récord histórico de 42,1 °C registrado durante la ola de calor del 11 de agosto de 2024."),
+            ("▸ Máxima Pluviómetrica", "125,9 mm en 24 h (Borrasca Fien 2023) y temporal con 509,8 mm en enero."),
+            ("▸ Racha Huracanada", "97,2 km/h con viento sur en la borrasca Karlotta del 8 de febrero de 2024."),
         ],
         out_path=p_rec,
     )
@@ -301,9 +312,9 @@ def build_all_og_cards(out_dir: Path) -> List[Path]:
         badge="2022 vs 2026",
         description="Comparador interactivo cara a cara, matrices estacionales canónicas y balance hídrico del suelo.",
         highlights=[
-            ("⚖️ Cara a Cara (H2H)", "Duelo meteorológico directo entre cualquier pareja de años o meses del registro."),
-            ("💧 Balance Hídrico", "Evapotranspiración FAO-56, recarga de acuíferos y balance neto del suelo."),
-            ("🍁 Climatología OMM", "Análisis trimestral DJF, MAM, JJA y SON con anomalías sobre la serie 2022–2025."),
+            ("▸ Cara a Cara (H2H)", "Duelo meteorológico directo entre cualquier pareja de años o meses del registro."),
+            ("▸ Balance Hídrico", "Evapotranspiración FAO-56, recarga de acuíferos y balance neto del suelo."),
+            ("▸ Climatología OMM", "Análisis trimestral DJF, MAM, JJA y SON con anomalías sobre la serie 2022–2025."),
         ],
         out_path=p_comp,
     )
@@ -317,9 +328,9 @@ def build_all_og_cards(out_dir: Path) -> List[Path]:
         badge="UTILIDAD VECINAL",
         description="Información práctica basada en grados día, umbrales bioclimáticos y fenología local.",
         highlights=[
-            ("🔥 Calderas y Calefacción", "Grados día HDD 15,5 °C para estimar gasto de leña y conmutación a ACS."),
-            ("🚜 Siega y Césped", "Cero vegetativo de 10 °C para el robot cortacésped y ventanas secas de forraje."),
-            ("🎉 Fiestas y Tradiciones", "Historial meteorológico y probabilidad de lluvia en las 8 fiestas del municipio."),
+            ("▸ Calderas y Calefacción", "Grados día HDD 15,5 °C para estimar gasto de leña y conmutación a ACS."),
+            ("▸ Siega y Césped", "Cero vegetativo de 10 °C para el robot cortacésped y ventanas secas de forraje."),
+            ("▸ Fiestas y Tradiciones", "Historial meteorológico y probabilidad de lluvia en las 8 fiestas del municipio."),
         ],
         out_path=p_cot,
     )
@@ -333,9 +344,9 @@ def build_all_og_cards(out_dir: Path) -> List[Path]:
         badge="DATOS ABIERTOS",
         description="Acceso libre a las series diarias y semihorarias con gráficos interactivos y descarga en CSV/JSON/Excel.",
         highlights=[
-            ("📈 Gráfica Interactiva", "Visualización multivariable continua con selección de rangos temporales libres."),
-            ("🗓️ Superposición Multianual", "Contraste simultáneo de los 5 años en un ciclo anual común de 366 días."),
-            ("📊 Exportación SheetJS", "Descarga de libros Excel (.xlsx) estructurados con tipado numérico real."),
+            ("▸ Gráfica Interactiva", "Visualización multivariable continua con selección de rangos temporales libres."),
+            ("▸ Superposición Multianual", "Contraste simultáneo de los 5 años en un ciclo anual común de 366 días."),
+            ("▸ Exportación SheetJS", "Descarga de libros Excel (.xlsx) estructurados con tipado numérico real."),
         ],
         out_path=p_exp,
     )
@@ -349,9 +360,9 @@ def build_all_og_cards(out_dir: Path) -> List[Path]:
         badge="RFC 7946 GEOJSON",
         description="Documentación del emplazamiento en Barrio de Arriba, auditoría anual y capa geográfica SIG.",
         highlights=[
-            ("📍 Emplazamiento Oficial", "43,341° N, 3,670° O a 115 m en pradera abierta del valle del río Covadal."),
-            ("🗺️ Capa SIG GeoJSON", "Ficha técnica estandarizada para QGIS/ArcGIS con hitos topográficos del valle."),
-            ("📋 Diccionario Schema", "Esquema JSON Schema Draft 2020-12 con tipado estricto de 19 magnitudes."),
+            ("▸ Emplazamiento Oficial", "43,341° N, 3,670° O a 115 m en pradera abierta del valle del río Covadal."),
+            ("▸ Capa SIG GeoJSON", "Ficha técnica estandarizada para QGIS/ArcGIS con hitos topográficos del valle."),
+            ("▸ Diccionario Schema", "Esquema JSON Schema Draft 2020-12 con tipado estricto de 19 magnitudes."),
         ],
         out_path=p_met,
     )
@@ -365,9 +376,9 @@ def build_all_og_cards(out_dir: Path) -> List[Path]:
         badge="36 CONCEPTOS",
         description="Conceptos termodinámicos, orográficos y bioclimáticos explicados para el público general.",
         highlights=[
-            ("🔥 Viento Sur y Foehn", "Compresión adiabática y calentamiento súbito a sotavento de la cordillera."),
-            ("🌱 Bioclimatología", "Grados día HDD/CDD/GDD, evapotranspiración y confort bioclimático."),
-            ("🌧️ Dinámica Cantábrica", "Lluvia orográfica, frentes atlánticos y galernas del litoral septentrional."),
+            ("▸ Viento Sur y Foehn", "Compresión adiabática y calentamiento súbito a sotavento de la cordillera."),
+            ("▸ Bioclimatología", "Grados día HDD/CDD/GDD, evapotranspiración y confort bioclimático."),
+            ("▸ Dinámica Cantábrica", "Lluvia orográfica, frentes atlánticos y galernas del litoral septentrional."),
         ],
         out_path=p_glo,
     )
