@@ -806,7 +806,7 @@
     const el = document.getElementById('top-live-weather-text');
     if (!el || !live || live.temperature_c === null) return;
     const t = fmtNum(live.temperature_c, 1);
-    const hum = live.humidity_pct !== null ? `${fmtNum(live.humidity_pct, 0)}%` : '';
+    const hum = live.humidity_pct !== null ? `${fmtNum(live.humidity_pct, 0)} %` : '';
     el.innerHTML = `Barrio de Arriba: <strong>${t} °C</strong>${hum ? ` · ${hum} HR` : ''} ↗`;
   }
 
@@ -1799,7 +1799,7 @@
             <div class="plate-image-wrap">
               <picture>
                 <source srcset="./assets/img/valle-covadal-barrio-de-arriba.webp" type="image/webp">
-                <img src="./assets/img/valle-covadal-barrio-de-arriba.jpg" alt="Panorámica de Barrio de Arriba y el Valle del río Covadal en Riotuerto (Cantabria, 115 msnm)" class="frontispiece-img" width="1600" height="900" loading="eager" fetchpriority="high">
+                <img src="./assets/img/valle-covadal-barrio-de-arriba.jpg" alt="Panorámica de Barrio de Arriba y el valle del río Covadal en Riotuerto (Cantabria, 115 m s. n. m.)" class="frontispiece-img" width="1600" height="900" loading="eager" fetchpriority="high">
               </picture>
               <span class="plate-tag">BARRIO DE ARRIBA · 115 M</span>
             </div>
@@ -2384,7 +2384,7 @@
       : 'Extremo térmico en consolidación';
 
     const humRangeStr = (live.humidity_min_pct !== null && live.humidity_max_pct !== null)
-      ? `Rango hoy: <strong>${fmtNum(live.humidity_min_pct, 0)}%</strong> – <strong>${fmtNum(live.humidity_max_pct, 0)}%</strong>`
+      ? `Rango hoy: <strong>${fmtNum(live.humidity_min_pct, 0)} %</strong> – <strong>${fmtNum(live.humidity_max_pct, 0)} %</strong>`
       : 'Condensación sobre pastos y follaje';
 
     const windRachaStr = live.wind_gust_day_max_kmh !== null
@@ -2933,7 +2933,7 @@
             </div>
             <div>
               <dt>Amplitud / Hum.</dt>
-              <dd>Δ ${fmtNum(e.tamp, 1)} °C · ${fmtNum(e.hum, 0)}%</dd>
+              <dd>Δ ${fmtNum(e.tamp, 1)} °C · ${fmtNum(e.hum, 0)} %</dd>
             </div>
             <div>
               <dt>Presión media</dt>
@@ -3309,13 +3309,13 @@
               <span style="color:#ea580c">${wb.deficit_days} d.</span> / <span style="color:#059669">${wb.surplus_days} d.</span>
             </div>
             <div class="wb-days-bar-container">
-              <div class="wb-days-bar" title="Días con P < ET₀ (${defPct}%) vs P ≥ ET₀ (${surPct}%)">
+              <div class="wb-days-bar" title="Días con P < ET₀ (${defPct} %) vs P ≥ ET₀ (${surPct} %)">
                 <div class="wb-bar-deficit" style="width:${defPct}%"></div>
                 <div class="wb-bar-surplus" style="width:${surPct}%"></div>
               </div>
               <div class="wb-days-legend">
-                <span>Déficit (${defPct}%)</span>
-                <span>Recarga (${surPct}%)</span>
+                <span>Déficit (${defPct} %)</span>
+                <span>Recarga (${surPct} %)</span>
               </div>
             </div>
           </div>
@@ -3704,7 +3704,7 @@
               <div class="broadsheet-kpi">
                 <span class="broadsheet-kpi-lbl">Suradas y Sol</span>
                 <strong class="broadsheet-kpi-val">${stW.foehn_days ?? 0} d Foehn</strong>
-                <small>${stA.estimated_sunshine_hours !== null ? `${fmtNum(stA.estimated_sunshine_hours, 0)} h sol` : `HR med: ${fmtNum(stA.humidity_mean_pct, 1)}%`}</small>
+                <small>${stA.estimated_sunshine_hours !== null ? `${fmtNum(stA.estimated_sunshine_hours, 0)} h sol` : `HR med: ${fmtNum(stA.humidity_mean_pct, 1)} %`}</small>
               </div>
             </div>
 
@@ -4209,7 +4209,7 @@
     if (cov.missing_days > 0) {
       banners.push(`
         <div class="callout callout-info">
-          <strong>Nota de cobertura instrumental (${cov.valid_days} de ${cov.observed_span_days} días con datos · ${fmtNum(cov.coverage_pct, 1)}%):</strong>
+          <strong>Nota de cobertura instrumental (${cov.valid_days} de ${cov.observed_span_days} días con datos · ${fmtNum(cov.coverage_pct, 1)} %):</strong>
           ${escapeHtml(ed.data_note || `Se registran ${cov.missing_days} días sin observación en este año.`)}
         </div>
       `);
@@ -4628,7 +4628,7 @@
         </div>
 
         <div class="callout callout-info" style="margin-bottom:16px;font-size:0.86rem">
-          <strong>Nota metodológica — Identificación de patrones compatibles:</strong>
+          <strong>Nota metodológica: identificación de patrones compatibles.</strong>
           Dado que una estación meteorológica en superficie registra variables locales en un único punto del valle y no el campo barométrico sinóptico en altura, <strong>este algoritmo identifica patrones instrumentales compatibles con el fenómeno de «surada» / efecto Foehn</strong>. ${escapeHtml(foehn.criteria_summary || '')}
         </div>
 
@@ -4819,12 +4819,12 @@
                 <tr><td>Día más frío (máxima más baja)</td><td class="num">${fmtNum(stT.lowest_max, 1)} °C</td><td>${fmtDateES(stT.lowest_max_date)}</td></tr>
                 <tr><td>Noche más cálida (mínima más alta)</td><td class="num">${fmtNum(stT.highest_min, 1)} °C</td><td>${fmtDateES(stT.highest_min_date)}</td></tr>
                 <tr><td>Mayor amplitud térmica diaria</td><td class="num">${fmtNum(stT.max_daily_amplitude, 1)} °C</td><td>${fmtDateES(stT.max_daily_amplitude_date)} (media: ${fmtNum(stT.mean_daily_amplitude, 1)} °C)</td></tr>
-                <tr><td>Días de helada (T. mín. ≤ 0 °C)</td><td class="num">${stT.frost_days_le_0} días</td><td></td></tr>
-                <tr><td>Días cálidos (T. máx. ≥ 25 °C)</td><td class="num">${stT.warm_days_ge_25} días</td><td></td></tr>
-                <tr><td>Días de calor (T. máx. ≥ 30 °C)</td><td class="num">${stT.hot_days_ge_30} días</td><td></td></tr>
-                <tr><td>Días de calor intenso (T. máx. ≥ 35 °C)</td><td class="num">${stT.intense_heat_days_ge_35} días</td><td></td></tr>
-                <tr><td>Días de calor extremo (T. máx. ≥ 40 °C)</td><td class="num">${stT.extreme_heat_days_ge_40} días</td><td></td></tr>
-                <tr><td>Noches tropicales (T. mín. ≥ 20 °C)</td><td class="num">${stT.tropical_nights_ge_20} días</td><td>Noches ecuatoriales (≥25 °C): ${stT.torrid_nights_ge_25}</td></tr>
+                <tr><td>Días de helada (T. mín. ≤ 0 °C)</td><td class="num">${stT.frost_days_le_0} ${stT.frost_days_le_0 === 1 ? 'día' : 'días'}</td><td></td></tr>
+                <tr><td>Días cálidos (T. máx. ≥ 25 °C)</td><td class="num">${stT.warm_days_ge_25} ${stT.warm_days_ge_25 === 1 ? 'día' : 'días'}</td><td></td></tr>
+                <tr><td>Días de calor (T. máx. ≥ 30 °C)</td><td class="num">${stT.hot_days_ge_30} ${stT.hot_days_ge_30 === 1 ? 'día' : 'días'}</td><td></td></tr>
+                <tr><td>Días de calor intenso (T. máx. ≥ 35 °C)</td><td class="num">${stT.intense_heat_days_ge_35} ${stT.intense_heat_days_ge_35 === 1 ? 'día' : 'días'}</td><td></td></tr>
+                <tr><td>Días de calor extremo (T. máx. ≥ 40 °C)</td><td class="num">${stT.extreme_heat_days_ge_40} ${stT.extreme_heat_days_ge_40 === 1 ? 'día' : 'días'}</td><td></td></tr>
+                <tr><td>Noches tropicales (T. mín. ≥ 20 °C)</td><td class="num">${stT.tropical_nights_ge_20} ${stT.tropical_nights_ge_20 === 1 ? 'noche' : 'noches'}</td><td>Noches ecuatoriales (≥25 °C): ${stT.torrid_nights_ge_25}</td></tr>
                 <tr><td>Grados día de calefacción (HDD 15,5 °C)</td><td class="num"><strong>${fmtNum(dd.hdd_15_5, 1)} HDD</strong></td><td>Demanda térmica · Pico: ${maxHddStr}</td></tr>
                 <tr><td>Grados día de refrigeración (CDD 21,0 °C)</td><td class="num"><strong>${fmtNum(dd.cdd_21_0, 1)} CDD</strong></td><td>Estrés estival · Pico: ${maxCddStr}</td></tr>
                 <tr><td>Grados día desarrollo agrícola (GDD 10,0 °C)</td><td class="num"><strong>${fmtNum(dd.gdd_10_0, 1)} GDD</strong></td><td>Energía biológica · Pico: ${maxGddStr}</td></tr>
@@ -4936,7 +4936,7 @@
                 <td class="num"><strong>${fmtNum(dd.hdd_15_5, 1)}</strong></td>
                 <td class="num"><strong>${fmtNum(dd.cdd_21_0, 1)}</strong></td>
                 <td class="num"><strong>${fmtNum(dd.gdd_10_0, 1)}</strong></td>
-                <td class="num">${fmtNum(stA.humidity_mean_pct, 1)}%</td>
+                <td class="num">${fmtNum(stA.humidity_mean_pct, 1)} %</td>
                 <td class="num">—</td>
               </tr>
             </tfoot>
@@ -5797,13 +5797,13 @@
       } else {
         let patternDesc = '';
         if (southPct >= 35) {
-          patternDesc = `Dominio marcado del cuadrante <strong>Sur / Foehn (${southPct}%)</strong>. Los vientos descendentes de la Cordillera Cantábrica canalizados por el valle generan calentamiento adiabático, desecación ambiental e intensas rachas características en Riotuerto.`;
+          patternDesc = `Dominio marcado del cuadrante <strong>sur / Foehn (${southPct} %)</strong>. Los vientos descendentes de la cordillera Cantábrica canalizados por el valle generan calentamiento adiabático, desecación ambiental e intensas rachas características en Riotuerto.`;
         } else if (northPct >= 30) {
-          patternDesc = `Predominio de advecciones marítimas del <strong>Cantábrico y Noroeste (${northPct}%)</strong>. Aportan aire oceánico húmedo, nubosidad orográfica estratiforme y un régimen térmico contenido.`;
+          patternDesc = `Predominio de advecciones marítimas del <strong>Cantábrico y noroeste (${northPct} %)</strong>. Aportan aire oceánico húmedo, nubosidad orográfica estratiforme y un régimen térmico contenido.`;
         } else if (eastPct >= 25 && eastPct >= southPct && eastPct >= northPct) {
-          patternDesc = `Prevalencia de <strong>brisas del Este / Nordeste (${eastPct}%)</strong>. Típicas de situaciones de estabilidad anticiclónica estival o régimen de brisas marinas de retorno.`;
+          patternDesc = `Prevalencia de <strong>brisas del este / nordeste (${eastPct} %)</strong>. Típicas de situaciones de estabilidad anticiclónica estival o régimen de brisas marinas de retorno.`;
         } else {
-          patternDesc = `Régimen mixto de transición: <strong>${southPct}%</strong> componentes de Sur/Suroeste frente a <strong>${northPct}%</strong> de procedencia Cantábrico/Noroeste y <strong>${eastPct}%</strong> brisas del Este.`;
+          patternDesc = `Régimen mixto de transición: <strong>${southPct} %</strong> componentes de sur/suroeste frente a <strong>${northPct} %</strong> de procedencia atlántica/noroeste y <strong>${eastPct} %</strong> brisas del este.`;
         }
         noteEl.innerHTML = `🧭 <strong>Análisis sinóptico local:</strong> ${patternDesc}`;
       }
@@ -5872,7 +5872,7 @@
                 color: pal.muted,
                 backdropColor: 'transparent',
                 font: { size: 10 },
-                callback: (val) => `${val}%`,
+                callback: (val) => `${val} %`,
               },
               pointLabels: {
                 display: true,
@@ -7686,7 +7686,7 @@
           <td class="num" style="color:var(--accent-rain)"><strong>${fmtNum(r.rain_daily, 1)}</strong></td>
           <td class="num">${fmtNum(r.wind_speed, 1)}</td>
           <td class="num">${fmtNum(r.wind_gust, 1)}</td>
-          <td class="num">${fmtNum(r.humidity_mean, 1)}%</td>
+          <td class="num">${fmtNum(r.humidity_mean, 1)} %</td>
           <td class="num">${fmtNum(r.pressure_rel, 1)}</td>
         </tr>
       `).join('');
@@ -8509,7 +8509,7 @@
         <td class="num">${fmtNum(r.temp_median, 1)} °C</td>
         <td class="num" style="color:var(--accent-heat)">${fmtNum(r.temp_max_abs, 1)} °C</td>
         <td class="num" style="color:var(--accent-cold)">${fmtNum(r.temp_min_abs, 1)} °C</td>
-        <td class="num" style="color:var(--accent-forest)"><strong>${r.comfort_days_15_25}</strong> <small>(${fmtNum(r.comfort_pct_15_25, 1)}%)</small></td>
+        <td class="num" style="color:var(--accent-forest)"><strong>${r.comfort_days_15_25}</strong> <small>(${fmtNum(r.comfort_pct_15_25, 1)} %)</small></td>
         <td class="num" style="color:var(--accent-rain)"><strong>${fmtNum(r.rain_total_mm, 1)} mm</strong></td>
         <td class="num">${r.is_provisional ? '—' : fmtSignNum(r.rain_anomaly_pct, 1, '%')}</td>
         <td class="num">${r.rain_days_02}</td>
@@ -8894,7 +8894,7 @@
         <div class="section-header">
           <div>
             <div class="editorial-kicker">RÉGIMEN AGROCLIMÁTICO Y DEMANDA EVAPORATIVA COMPARADA</div>
-            <h3 id="wb-comp-title" class="section-title">${getMeteoIcon('rain-gauge', { className: 'meteo-icon-sm' })} Balance hídrico del suelo y Evapotranspiración (ET₀) Multianual (2022–2026)</h3>
+            <h3 id="wb-comp-title" class="section-title">${getMeteoIcon('rain-gauge', { className: 'meteo-icon-sm' })} Balance hídrico del suelo y evapotranspiración (ET₀) multianual (2022–2026)</h3>
             <p class="section-subtitle">
               Oferta pluviométrica vs demanda evapotranspirativa según formulación estándar FAO-56 Hargreaves-Samani (Lat. 43,341° N)
             </p>
@@ -8909,7 +8909,7 @@
         <div class="chart-panel" style="margin-bottom:24px">
           <div class="chart-panel-header">
             <div>
-              <h4 class="chart-panel-title">Comparativa interanual: Lluvia anual vs Evapotranspiración ET₀ y Balance neto</h4>
+              <h4 class="chart-panel-title">Comparativa interanual: lluvia anual frente a evapotranspiración ET₀ y balance neto</h4>
               <p class="chart-panel-subtitle">Precipitación total (mm), Evapotranspiración acumulada ET₀ (mm), Balance neto P &minus; ET₀ (mm) y Balance estival JJA (mm)</p>
             </div>
             ${renderChartExportBtn('chart-comp-waterbalance', 'Balance hídrico interanual')}
@@ -9037,7 +9037,7 @@
         <div class="section-header">
           <div>
             <div class="editorial-kicker">SERIE CANÓNICA DE 5 AÑOS · DIRECTRICES OMM WMO-No. 1203</div>
-            <h3 id="quinquennium-heading" class="section-title">Primer Quinquenio Climatológico de Riotuerto (2022–2026)</h3>
+            <h3 id="quinquennium-heading" class="section-title">Primer quinquenio climatológico de Riotuerto (2022–2026)</h3>
             <p class="section-subtitle">
               Normales climatológicas provisionales y medias de corto periodo para los primeros 5 años de observaciones en Barrio de Arriba
             </p>
@@ -10143,7 +10143,7 @@
                 label: (ctx) => {
                   const y = yearsList[ctx.dataIndex];
                   const days = tDist.years[y] ? tDist.years[y][ctx.datasetIndex] : 0;
-                  return `${ctx.dataset.label}: ${fmtNum(ctx.parsed.x, 1)}% (${days} días)`;
+                  return `${ctx.dataset.label}: ${fmtNum(ctx.parsed.x, 1)} % (${days} días)`;
                 },
               },
             },
@@ -10153,7 +10153,7 @@
               stacked: true,
               max: 100,
               title: { display: true, text: 'Distribución porcentual del año (%)', color: pal.text },
-              ticks: { color: pal.text, callback: (v) => `${v}%` },
+              ticks: { color: pal.text, callback: (v) => `${v} %` },
               grid: { color: pal.grid },
             },
             y: {
@@ -12854,7 +12854,7 @@
    * ------------------------------------------------------------------------ */
   function updateDocumentMetadata(route, param, subparam, idx) {
     let title = 'MeteoRiotuerto — Anuario climatológico de Riotuerto';
-    let desc = 'Archivo histórico, anuario estadístico y notario del clima del municipio de Riotuerto (Barrio de Arriba, Cantabria, 115 msnm). Observaciones, almanaques anuales, récords, comparativas y metodología.';
+    let desc = 'Archivo histórico, anuario estadístico y notario del clima del municipio de Riotuerto (Barrio de Arriba, Cantabria, 115 m s. n. m.). Observaciones, almanaques anuales, récords, comparativas y metodología.';
     let url = 'https://egofer.github.io/meteoriotuerto-web/';
     let imageRel = 'assets/img/og/og-portada.jpg';
     let imageAlt = 'MeteoRiotuerto — Notario del clima y archivo meteorológico de Barrio de Arriba (Cantabria)';

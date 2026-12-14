@@ -2999,7 +2999,7 @@ def build_records_and_comparisons(
         "total_observed_days": int(df_all["temp_mean"].notna().sum()),
         "methodological_disclaimer": (
             "Todos los récords corresponden exclusivamente al periodo observado por la estación automática "
-            "MeteoRiotuerto en Barrio de Arriba (115 msnm) y no deben extrapolarse sin matices a toda la historia "
+            "MeteoRiotuerto en Barrio de Arriba (115 m s. n. m.) y no deben extrapolarse sin matices a toda la historia "
             "climática secular del municipio de Riotuerto."
         ),
         "absolute_records": {
