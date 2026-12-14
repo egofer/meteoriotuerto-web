@@ -7223,7 +7223,7 @@
 
       <div id="explorer-kpis" class="kpi-grid"></div>
 
-      <div class="chart-panel" style="margin-bottom:28px">
+      <div id="explorer-chart-panel" class="chart-panel" style="margin-bottom:28px">
         <div class="chart-panel-header">
           <div>
             <h3 id="explorer-chart-title" class="chart-panel-title">Serie temporal</h3>
@@ -7408,9 +7408,14 @@
 
     const meanVal = validRows.length > 0 ? sumVal / validRows.length : null;
 
+    const isSingleDay = rows.length === 1 && STATE.explorer.chartMode !== 'multiannual';
+
     const kpiBox = document.getElementById('explorer-kpis');
     if (kpiBox) {
-      if (STATE.explorer.chartMode === 'multiannual') {
+      kpiBox.hidden = isSingleDay;
+      if (isSingleDay) {
+        kpiBox.innerHTML = '';
+      } else if (STATE.explorer.chartMode === 'multiannual') {
         kpiBox.innerHTML = `
           <div class="kpi-card accent-forest">
             <div class="kpi-label">Modo activo</div>
@@ -7495,7 +7500,14 @@
       }
     }
 
-    if (redrawChart) {
+    const chartPanel = document.getElementById('explorer-chart-panel');
+    if (chartPanel) {
+      chartPanel.hidden = isSingleDay;
+    }
+
+    if (isSingleDay) {
+      destroyChartsInPrefix('explorer_main');
+    } else if (redrawChart) {
       const pal = chartPalette();
       const isDark = STATE.theme === 'dark';
       const titleEl = document.getElementById('explorer-chart-title');
