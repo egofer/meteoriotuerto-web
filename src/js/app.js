@@ -1519,7 +1519,7 @@
                 </div>
               </div>
               <p class="episode-narrative">
-                Jornada de calor acusado con viento muy flojo de componente oeste durante las horas centrales (curva continua por encima de 40 °C entre las 14:00 y las 16:00 h), seguida de un refrescamiento vespertino al entrar brisa del noroeste.
+                Jornada de calor acusado con viento muy flojo de componente oeste durante las horas centrales (curva continua por encima de 40 °C entre las 14:00 y las 16:00 h). A las 18:00 h, la entrada súbita de aire marítimo del NNW (caída de 12,0 °C en menos de dos horas y +2,5 hPa, coincidente con aviso de galerna vespertina en la costa) cerró el episodio.
               </p>
             </div>
             <div class="episode-card-footer">
@@ -2161,6 +2161,97 @@
     return peaks;
   }
 
+  /* Episodios contrastados de galerna y transiciones bruscas del noroeste (serie semihoraria 2023–2026) */
+  const GALERNA_AND_SHIFT_EVENTS = [
+    {
+      date: '2023-05-03',
+      time: '19:30',
+      category: 'galerna',
+      categoryLabel: 'Galerna litoral · aviso AEMET',
+      shortNote: 'Galerna NW (aviso amarillo)',
+      tempDrop: '31,0 → 20,4 °C (−10,6 °C)',
+      humJump: '39 → 59 % (+20 %)',
+      presJump: '+5,9 hPa',
+      gustShift: '29,5 km/h · 192° → 322°',
+      context: 'Aviso amarillo por galerna en el litoral cántabro desde las 20:00 h tras una tarde de surada.',
+    },
+    {
+      date: '2024-08-11',
+      time: '18:00',
+      category: 'galerna',
+      categoryLabel: 'Galerna litoral · aviso AEMET',
+      shortNote: 'Galerna NW vespertina',
+      tempDrop: '41,2 → 29,2 °C (−12,0 °C)',
+      humJump: '35 → 64 % (+29 %)',
+      presJump: '+2,5 hPa',
+      gustShift: '18,3 km/h · 260° → 340°',
+      context: 'Entrada marítima fresca tras el pico récord de 42,1 °C, con advertencia de galerna vespertina en costa.',
+    },
+    {
+      date: '2024-10-09',
+      time: '15:00',
+      category: 'galerna',
+      categoryLabel: 'Galerna litoral · aviso AEMET',
+      shortNote: 'Galerna NW · borrasca Kirk',
+      tempDrop: '25,8 → 15,3 °C (−10,5 °C)',
+      humJump: '63 → 95 % (+32 %)',
+      presJump: '+9,4 hPa',
+      gustShift: '48,0 km/h · 302° → 319°',
+      context: 'Aviso naranja por galerna y fenómenos costeros asociado a los restos del huracán Kirk.',
+    },
+    {
+      date: '2026-05-22',
+      time: '20:30–22:00',
+      category: 'galerna',
+      categoryLabel: 'Galerna litoral · aviso AEMET',
+      shortNote: 'Galerna NW (aviso amarillo)',
+      tempDrop: '34,2 → 21,0 °C (−7,5 °C en 2 h)',
+      humJump: '48 → 69 % (+21 %)',
+      presJump: '+4,9 hPa',
+      gustShift: '20,1 km/h · NE → 334°',
+      context: 'Aviso amarillo por galerna en el litoral de Cantabria tras una tarde de 35,9 °C en el valle.',
+    },
+    {
+      date: '2023-09-04',
+      time: '16:30',
+      category: 'other',
+      categoryLabel: 'Tormenta / DANA',
+      shortNote: 'Tormenta intensa (DANA)',
+      tempDrop: '30,0 → 23,5 °C (−6,5 °C)',
+      humJump: '50 → 81 % (+31 %)',
+      presJump: '+1,3 hPa',
+      gustShift: '34,9 km/h · 17° → 256°',
+      context: 'Episodio tormentoso ligado a una DANA con intensidad punta de 84,0 mm/h en Barrio de Arriba.',
+    },
+    {
+      date: '2024-04-06',
+      time: '07:00',
+      category: 'other',
+      categoryLabel: 'Frente atlántico (Kathleen)',
+      shortNote: 'Frente brusco (Kathleen)',
+      tempDrop: '28,4 → 16,3 °C (−12,1 °C)',
+      humJump: '21 → 73 % (+52 %)',
+      presJump: '+5,3 hPa',
+      gustShift: '20,1 km/h · 190° → 349°',
+      context: 'Ruptura brusca de surada nocturna por frente asociado a la borrasca Kathleen (avisos de viento y costa).',
+    },
+    {
+      date: '2026-07-12',
+      time: '16:00',
+      category: 'other',
+      categoryLabel: 'Tormenta convectiva',
+      shortNote: 'Tormenta (aviso naranja)',
+      tempDrop: '34,6 → 28,0 °C (−6,6 °C)',
+      humJump: '49 → 77 % (+28 %)',
+      presJump: '+0,9 hPa',
+      gustShift: '18,3 km/h · 231° → 321°',
+      context: 'Irrupción convectiva con aviso naranja por tormentas en Cantabria, sin tipificación de galerna litoral.',
+    },
+  ];
+  const NOTABLE_SHIFTS_BY_DATE = Object.fromEntries(
+    GALERNA_AND_SHIFT_EVENTS.map((ev) => [ev.date, ev.shortNote])
+  );
+
   /* ------------------------------------------------------------------------
    * Hoja del mes imprimible (1 línea por día, resumen y notas en A4 vertical)
    * ------------------------------------------------------------------------ */
@@ -2210,6 +2301,9 @@
         if (tmin !== null && tmin >= 20) notes.push('Noche tropical');
         if (foehn) notes.push('Surada/Foehn');
         if (rain !== null && rain >= 30) notes.push('Lluvia ≥30 mm');
+      }
+      if (NOTABLE_SHIFTS_BY_DATE[iso]) {
+        notes.push(NOTABLE_SHIFTS_BY_DATE[iso]);
       }
       if (fullMoonDays.includes(dayNum)) {
         notes.push(`Luna llena (${fullMoonName})`);
@@ -7911,6 +8005,49 @@
         ${renderFeaturedChroniclesGrid(rec, 'h4')}
       </section>
 
+      <!-- SECCIÓN 2B: TRANSICIONES BRUSCAS DEL NOROESTE Y GALERNAS (2023–2026) -->
+      <section class="section-block" id="sec-galerna-transitions" aria-labelledby="sec-galerna-title">
+        <div class="section-header">
+          <div>
+            <div class="editorial-kicker">REGISTRO SEMIHORARIO (30 MIN · 2023–2026)</div>
+            <h3 id="sec-galerna-title" class="section-title">Galernas litorales y transiciones bruscas del noroeste</h3>
+            <p class="section-subtitle">
+              Episodios con caída térmica acusada, repunte de humedad y giro al sector NW/N en Barrio de Arriba (14 km tierra adentro, rachas amortiguadas respecto al litoral). En 2022 no existe serie semihoraria.
+            </p>
+          </div>
+          <a href="#glosario" class="btn btn-secondary" data-open-term="galerna">¿Qué es una galerna?</a>
+        </div>
+        <div class="table-responsive">
+          <table class="data-table">
+            <caption class="table-caption">Galernas confirmadas con aviso AEMET y transiciones bruscas por frentes o tormentas observadas en Barrio de Arriba (2023–2026)</caption>
+            <thead>
+              <tr>
+                <th scope="col">Fecha y hora</th>
+                <th scope="col">Clasificación</th>
+                <th scope="col">Caída térmica (≤ 2 h)</th>
+                <th scope="col">Humedad</th>
+                <th scope="col" class="num">Δ Presión</th>
+                <th scope="col">Racha y giro</th>
+                <th scope="col">Contexto sinóptico</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${GALERNA_AND_SHIFT_EVENTS.map((ev) => `
+                <tr>
+                  <td class="mono"><a href="#explorador/${ev.date}/${ev.date}" title="Ver jornada en el Explorador"><strong>${fmtDateES(ev.date, false)}</strong></a> <small>(${escapeHtml(ev.time)} h)</small></td>
+                  <td><span class="badge" style="background:${ev.category === 'galerna' ? 'var(--accent-rain-soft)' : 'var(--bg-subtle)'}; color:${ev.category === 'galerna' ? 'var(--accent-rain)' : 'var(--txt-secondary)'};">${escapeHtml(ev.categoryLabel)}</span></td>
+                  <td class="mono">${escapeHtml(ev.tempDrop)}</td>
+                  <td class="mono">${escapeHtml(ev.humJump)}</td>
+                  <td class="num mono"><strong>${escapeHtml(ev.presJump)}</strong></td>
+                  <td class="mono">${escapeHtml(ev.gustShift)}</td>
+                  <td>${escapeHtml(ev.context)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
       <!-- SECCIÓN 3: RANKINGS TOP 10 -->
       <section class="section-block" id="sec-rankings" aria-labelledby="sec-rankings-title">
         <div class="section-header">
@@ -10879,7 +11016,7 @@
       color: '#0284c7',
       badge: '🌧️ Lluvia orográfica',
       physicalDescription: 'Tras el paso de frentes fríos o con vientos marítimos del noroeste («gallego»), masas de aire polar marítimo muy húmedas procedentes del golfo de Vizcaya penetran tierra adentro por el curso bajo del río Miera desde la ría de Cubas (a solo 14 km de Riotuerto). Al encontrarse con la rampa orográfica del valle del Covadal y la barrera frontal del Puerto de Alisas (674 m), el aire no puede rodear el relieve y asciende forzado. El enfriamiento por expansión adiabática satura la masa de aire, generando densas nubes estratiformes encajonadas y precipitaciones orográficas copiosas.',
-      territorialImpact: 'Explica por qué Riotuerto registra acumulados anuales elevados (entre 1.600 y más de 2.100 mm), superiores a los de la franja costera de Santander. Favorece la productividad forrajera de los pastizales y alimenta el caudal continuo del río Covadal y los acuíferos kársticos, aunque incrementa el riesgo de encharcamiento en vegas llanas durante temporales invernales.',
+      territorialImpact: 'Explica por qué Riotuerto registra acumulados anuales elevados (entre 1.600 y más de 2.100 mm), superiores a los de la franja costera de Santander. En primavera y verano, este mismo pasillo del Miera canaliza hacia Barrio de Arriba las entradas súbitas de galerna litoral y las irrupciones frías posfrontales o tormentosas. Favorece la productividad forrajera de los pastizales y alimenta el caudal continuo del río Covadal y los acuíferos kársticos, aunque incrementa el riesgo de encharcamiento en vegas llanas durante temporales invernales.',
       records: [
         { label: 'Precipitación anual récord', val: '2.140,4 mm', sub: 'Año histórico 2023 (2.047,9 mm en 2024)' },
         { label: 'Máxima lluvia en 24 h', val: '125,9 mm', sub: '16 de enero de 2023 (borrasca Fien)' },

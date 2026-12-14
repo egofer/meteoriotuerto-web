@@ -187,7 +187,9 @@ EDITORIAL_CHRONICLES: Dict[int, Dict[str, Any]] = {
         "episodes": [
             {"date": "2023-01-16", "type": "lluvia", "title": "Diluvio histórico con la borrasca Fien", "value": "125,9 mm", "description": "Récord absoluto de precipitación en 24 horas de la estación, dentro de un mes de enero que acumuló 509,8 mm."},
             {"date": "2023-02-11", "type": "frio", "title": "Mínima anual invernal", "value": "-1,7 °C", "description": "Descenso térmico nocturno tras la estabilización post-frontal de febrero."},
+            {"date": "2023-05-03", "type": "viento", "title": "Galerna vespertina y relevo de surada", "value": "-10,6 °C · +5,9 hPa", "description": "Giro brusco de SSW (192°) a NW (322°) a las 19:30 h con caída de 31,0 a 20,4 °C y racha de 29,5 km/h; coincidente con aviso amarillo por galerna en el litoral cántabro."},
             {"date": "2023-08-23", "type": "calor", "title": "Ola de calor de agosto (>40 °C)", "value": "40,4 °C", "description": "Superación del umbral de 40 °C a las 13:30 h impulsada por viento sur."},
+            {"date": "2023-09-04", "type": "lluvia", "title": "Tormenta intensa asociada a DANA", "value": "84,0 mm/h · 34,9 km/h", "description": "Máxima intensidad pluviométrica del año a las 16:30 h con desplome de -6,5 °C y repunte de humedad (+31 %) en el marco de una DANA sobre la península."},
             {"date": "2023-10-18", "type": "calor", "title": "Noche tropical en pleno octubre", "value": "20,3 °C (mín.)", "description": "Mínima diaria más alta del año registrada en pleno otoño por advección del sur."},
             {"date": "2023-11-04", "type": "viento", "title": "Temporal por las borrascas Ciarán y Domingos", "value": "73,4 km/h", "description": "Racha máxima anual en un mes de noviembre que además acumuló 424,3 mm de lluvia."},
         ],
@@ -222,9 +224,11 @@ EDITORIAL_CHRONICLES: Dict[int, Dict[str, Any]] = {
         "episodes": [
             {"date": "2024-01-20", "type": "frio", "title": "Mínima absoluta histórica de la serie", "value": "-3,1 °C", "description": "Madrugada anticiclónica de fuerte irradiación nocturna en el fondo del valle."},
             {"date": "2024-02-08", "type": "viento", "title": "Borrasca Karlotta: racha máxima histórica", "value": "97,2 km/h", "description": "Temporal del sur asociado a la borrasca Karlotta que dejó la mayor racha de toda la serie."},
-            {"date": "2024-08-11", "type": "calor", "title": "Techo térmico histórico en Riotuerto", "value": "42,1 °C", "description": "Máxima absoluta de la serie registrada a las 14:30 h con viento en calma, 28 % de humedad mínima y 23,7 °C de amplitud térmica diaria."},
+            {"date": "2024-04-06", "type": "viento", "title": "Ruptura frontal brusca de surada nocturna", "value": "-12,1 °C · +52 % HR", "description": "Entrada del norte (190° → 349°) a las 07:00 h con caída de 28,4 a 16,3 °C y +5,3 hPa al paso de un frente atlántico ligado a la borrasca Kathleen."},
+            {"date": "2024-08-11", "type": "calor", "title": "Techo térmico histórico en Riotuerto", "value": "42,1 °C", "description": "Máxima absoluta de la serie registrada a las 14:30 h con viento en calma, 28 % de humedad mínima y 23,7 °C de amplitud diaria; a las 18:00 h la entrada del NNW (-12,0 °C en 2 h, aviso de galerna vespertina en costa) cerró el episodio."},
             {"date": "2024-09-30", "type": "lluvia", "title": "Septiembre inusualmente lluvioso", "value": "291,7 mm/mes", "description": "Mes más húmedo del año por circulación zonal constante al final del verano."},
             {"date": "2024-10-02", "type": "lluvia", "title": "Jornada de mayor precipitación de 2024", "value": "57,2 mm", "description": "Frente activo otoñal con lluvias persistentes."},
+            {"date": "2024-10-09", "type": "viento", "title": "Temporal Kirk y galerna del noroeste", "value": "48,0 km/h · +9,4 hPa", "description": "Paso frontal a las 15:00 h con caída de 25,8 a 15,3 °C (-10,5 °C), humedad del 63 al 95 % y fuerte salto barométrico; aviso naranja por galerna y fenómenos costeros en Cantabria."},
         ],
         "data_note": (
             "Serie anual con 359 días válidos sobre 366 (98,1 % de cobertura). El registro espurio de radiofrecuencia "
@@ -1742,6 +1746,23 @@ def compute_year_almanac(
                 "value": eclipse_val,
                 "description": eclipse_meta.get("physical_summary", ""),
             })
+        if year == 2026:
+            if last_obs_iso >= "2026-05-22":
+                provisional_episodes.append({
+                    "date": "2026-05-22",
+                    "type": "viento",
+                    "title": "Galerna vespertina tras tarde cálida de mayo",
+                    "value": "-7,5 °C · +4,9 hPa",
+                    "description": "Tras alcanzarse 35,9 °C por la tarde, el giro al NNW (334°–345°) entre las 20:30 y las 22:00 h desplomó la temperatura a 21,0 °C con racha de 20,1 km/h; aviso amarillo por galerna en el litoral cántabro.",
+                })
+            if last_obs_iso >= "2026-07-12":
+                provisional_episodes.append({
+                    "date": "2026-07-12",
+                    "type": "lluvia",
+                    "title": "Irrupción tormentosa tras tarde cálida",
+                    "value": "-6,6 °C · SW → NW",
+                    "description": "Caída rápida de 34,6 a 28,0 °C a las 16:00 h con repunte de humedad (+28 %) y giro del viento al noroeste durante una jornada con aviso naranja por tormentas en Cantabria.",
+                })
         provisional_episodes.sort(key=lambda ep: ep["date"])
         editorial["episodes"] = provisional_episodes
         editorial["data_note"] = (
