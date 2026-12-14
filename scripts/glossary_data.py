@@ -301,7 +301,7 @@ GLOSSARY_TERMS: List[Dict[str, Any]] = [
         "short_definition": "Velocidad instantánea a la que cae la lluvia, extrapolada en milímetros por hora (mm/h).",
         "full_definition": "Permite diferenciar la llovizna suave (1–2 mm/h) de los aguaceros convectivos torrenciales. Se calcula midiendo el tiempo transcurrido entre los volcados sucesivos del balancín pluviométrico.",
         "riotuerto_context": "El récord registrado por la estación en Barrio de Arriba es de 145,2 mm/h durante una tormenta vespertina (10 de junio de 2025), jornada en la que se llegaron a registrar 44,2 mm acumulados en una sola hora.",
-        "threshold": "Valores >40 mm/h corresponden a chubascos muy fuertes; >60 mm/h a torrenciales.",
+        "threshold": "Escala horaria AEMET: débil/orvallo (< 2 mm/h), moderada (2–15 mm/h), fuerte (15–30 mm/h), muy fuerte (30–60 mm/h) y torrencial (> 60 mm/h).",
         "see_also": ["lluvia_muy_fuerte", "hietograma"],
     },
     {
