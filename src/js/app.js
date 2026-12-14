@@ -8967,7 +8967,7 @@
   function renderHydrologicalYearChart(hydroData) {
     const canvas = document.getElementById('chart-comp-hydro-year');
     if (!canvas || typeof Chart === 'undefined' || !hydroData || !hydroData.years.length) return;
-    const pal = getChartPalette();
+    const pal = chartPalette();
     const labels = hydroData.years.map((y) => (y.isCurrent ? `${y.label} (en curso)` : y.label));
     const values = hydroData.years.map((y) => y.rainTotal);
     const bgColors = hydroData.years.map((y) => (y.isCurrent ? 'rgba(13, 148, 136, 0.55)' : 'rgba(29, 78, 216, 0.78)'));
@@ -8994,7 +8994,7 @@
         fill: false,
       });
     }
-    registerChart('chart-comp-hydro-year', {
+    createChart('comp_hydro_year', 'chart-comp-hydro-year', {
       type: 'bar',
       data: { labels, datasets },
       options: {
@@ -9018,7 +9018,7 @@
           },
         },
       },
-    }, 'Precipitación acumulada por año hidrológico');
+    });
   }
 
   function exportHydrologicalYearsToExcel(hydroData) {
