@@ -468,7 +468,7 @@ def compute_daily_noon_toa_wm2(
     Estima la irradiancia solar extraterrestre teórica al mediodía solar (W/m²)
     para la latitud indicada y cada fecha de la serie temporal.
     """
-    j = dt_series.dt.dayofyear
+    j = dt_series.dt.day_of_year
     dr = 1.0 + 0.033 * np.cos(2 * math.pi * j / 365.0)
     delta = 0.409 * np.sin(2 * math.pi * j / 365.0 - 1.39)
     cz = np.maximum(0.0, np.cos(math.radians(lat_deg) - delta))
@@ -571,6 +571,8 @@ def reconcile_daily_with_30min(
                 real_hmin = round(float(valid_hmin.min()), 0)
                 real_hmean = round(float(valid_hmean.mean()), 1)
                 n_valid = int(len(valid_hmean))
+                out["humidity_min"] = out["humidity_min"].astype(float)
+                out["humidity_mean"] = out["humidity_mean"].astype(float)
                 out.loc[may31_mask, "humidity_min"] = real_hmin
                 out.loc[may31_mask, "humidity_mean"] = real_hmean
                 anomalies_logged.append(
@@ -833,7 +835,7 @@ def compute_eto_hargreaves_daily(
     if pd.isna(tmean) or pd.isna(tmax) or pd.isna(tmin):
         return None
     phi = math.radians(lat_deg)
-    j = dt.dayofyear
+    j = dt.day_of_year
     dr = 1.0 + 0.033 * math.cos(2.0 * math.pi * j / 365.0)
     delta = 0.409 * math.sin(2.0 * math.pi * j / 365.0 - 1.39)
     cos_omega = max(-1.0, min(1.0, -math.tan(phi) * math.tan(delta)))
