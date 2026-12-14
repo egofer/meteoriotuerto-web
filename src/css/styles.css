@@ -8780,3 +8780,75 @@ html[data-theme="dark"] .rank-badge-bronze {
     gap: 3pt 12pt !important;
   }
 }
+
+/* ==========================================================================
+   Ficha resumen de día único en el Explorador histórico
+   ========================================================================== */
+.explorer-single-day-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-top: 3px double var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 18px 20px;
+  margin-bottom: 22px;
+}
+
+.explorer-day-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.explorer-day-title {
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  margin: 2px 0 0;
+  color: var(--txt-primary);
+}
+
+.explorer-day-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.explorer-day-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px 14px;
+}
+
+.explorer-day-item {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.explorer-day-item span {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--txt-muted);
+}
+
+.explorer-day-item strong {
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  color: var(--txt-primary);
+}
+
+.explorer-day-item small {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--txt-secondary);
+}

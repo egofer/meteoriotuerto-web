@@ -7201,6 +7201,8 @@
         </div>
       </div>
 
+      <div id="explorer-single-day-card" class="explorer-single-day-card" hidden aria-live="polite"></div>
+
       <section class="section-block">
         <div class="section-header">
           <div>
@@ -7783,6 +7785,66 @@
     if (pageInd) pageInd.textContent = `Página ${STATE.explorer.page} de ${totalPages}`;
     const summaryEl = document.getElementById('explorer-table-summary');
     if (summaryEl) summaryEl.textContent = `Mostrando ${pageRows.length} de ${sortedDesc.length} días seleccionados`;
+
+    const singleCardEl = document.getElementById('explorer-single-day-card');
+    if (singleCardEl) {
+      if (sortedDesc.length === 1) {
+        const r = sortedDesc[0];
+        const ds = STATE.cache.almanacs[r.year]?.daily_series;
+        const idx = ds ? ds.dates.indexOf(r.date) : -1;
+        const getV = (key) => (ds && idx >= 0 && ds[key] ? ds[key][idx] : null);
+        const wdir = getV('wind_dir');
+        const dirStr = (wdir !== null && wdir !== undefined) ? `${fmtNum(wdir, 0)}° (${degToCardinal(wdir)})` : '—';
+        const humMin = getV('humidity_min');
+        const humMax = getV('humidity_max');
+        const presMin = getV('pressure_rel_min');
+        const presMax = getV('pressure_rel_max');
+        const feelsLike = getV('feels_like');
+        const dewPoint = getV('dew_point');
+        const rainRate = getV('rain_rate');
+        const uviMax = getV('uvi_max');
+        const etoVal = getV('eto');
+        const wbVal = getV('water_balance');
+        const monthNum = Number(r.date.slice(5, 7));
+        const notableNote = NOTABLE_SHIFTS_BY_DATE[r.date] || '';
+
+        singleCardEl.innerHTML = `
+          <div class="explorer-day-header">
+            <div>
+              <span class="editorial-kicker">FICHA RESUMEN DEL DÍA · SERIE CONSOLIDADA</span>
+              <h3 class="explorer-day-title">${fmtDateES(r.date)}</h3>
+            </div>
+            <div class="explorer-day-actions">
+              ${r.foehn_flag === 1 ? '<span class="badge badge-foehn">Patrón Surada / Foehn</span>' : ''}
+              ${notableNote ? `<span class="badge" style="background:var(--accent-rain-soft);color:var(--accent-rain)">${escapeHtml(notableNote)}</span>` : ''}
+              <a href="#almanaque/${r.year}/hoja-${String(monthNum).padStart(2, '0')}" class="btn btn-secondary">Abrir hoja del mes</a>
+            </div>
+          </div>
+          <div class="explorer-day-grid">
+            <div class="explorer-day-item"><span>T. media</span><strong>${fmtNum(r.temp_mean, 1)} °C</strong></div>
+            <div class="explorer-day-item"><span>T. máxima</span><strong style="color:var(--accent-heat)">${fmtNum(r.temp_max, 1)} °C</strong></div>
+            <div class="explorer-day-item"><span>T. mínima</span><strong style="color:var(--accent-cold)">${fmtNum(r.temp_min, 1)} °C</strong></div>
+            <div class="explorer-day-item"><span>Amplitud (ΔT)</span><strong>${fmtNum(r.temp_amp, 1)} °C</strong></div>
+            <div class="explorer-day-item"><span>Sensación térmica</span><strong>${feelsLike !== null ? `${fmtNum(feelsLike, 1)} °C` : '—'}</strong></div>
+            <div class="explorer-day-item"><span>Punto de rocío</span><strong>${dewPoint !== null ? `${fmtNum(dewPoint, 1)} °C` : '—'}</strong></div>
+            <div class="explorer-day-item"><span>Lluvia acumulada</span><strong style="color:var(--accent-rain)">${fmtNum(r.rain_daily, 1)} mm</strong></div>
+            <div class="explorer-day-item"><span>Intensidad punta</span><strong>${rainRate !== null ? `${fmtNum(rainRate, 1)} mm/h` : '—'}</strong></div>
+            <div class="explorer-day-item"><span>Viento medio</span><strong>${fmtNum(r.wind_speed, 1)} km/h</strong></div>
+            <div class="explorer-day-item"><span>Racha máxima</span><strong>${fmtNum(r.wind_gust, 1)} km/h</strong></div>
+            <div class="explorer-day-item"><span>Rumbo dominante</span><strong>${dirStr}</strong></div>
+            <div class="explorer-day-item"><span>Humedad relativa</span><strong>${fmtNum(r.humidity_mean, 1)} %</strong>${(humMin !== null && humMax !== null) ? `<small>${fmtNum(humMin, 0)}–${fmtNum(humMax, 0)} %</small>` : ''}</div>
+            <div class="explorer-day-item"><span>Presión (QFF)</span><strong>${fmtNum(r.pressure_rel, 1)} hPa</strong>${(presMin !== null && presMax !== null) ? `<small>${fmtNum(presMin, 1)}–${fmtNum(presMax, 1)}</small>` : ''}</div>
+            <div class="explorer-day-item"><span>Radiación solar máx.</span><strong>${r.solar_max !== null ? `${fmtNum(r.solar_max, 1)} W/m²` : '—'}</strong></div>
+            <div class="explorer-day-item"><span>Índice UV máx.</span><strong>${uviMax !== null ? fmtNum(uviMax, 0) : '—'}</strong></div>
+            <div class="explorer-day-item"><span>ET₀ / Balance</span><strong>${etoVal !== null ? `${fmtNum(etoVal, 1)} mm` : '—'}</strong>${wbVal !== null ? `<small>Bal.: ${fmtSignNum(wbVal, 1, 'mm')}</small>` : ''}</div>
+          </div>
+        `;
+        singleCardEl.hidden = false;
+      } else {
+        singleCardEl.hidden = true;
+        singleCardEl.innerHTML = '';
+      }
+    }
 
     const tbody = document.getElementById('explorer-table-body');
     if (tbody) {
