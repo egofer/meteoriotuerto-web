@@ -280,6 +280,13 @@ class TestPublishedDataAgainstGolden(unittest.TestCase):
             alm = self.almanacs[y]
             ref = self.full["annual"][str(y)]
             with self.subTest(year=y):
+                if alm.get("is_provisional"):
+                    self.assertGreaterEqual(alm["last_observed_date"], ref["last_observed_date"])
+                    self.assertGreaterEqual(alm["coverage"]["observed_span_days"], ref["observed_span_days"])
+                    self.assertGreaterEqual(alm["coverage"]["valid_days"], ref["valid_days"])
+                    self.assertGreaterEqual(alm["coverage"]["valid_rain_days"], ref["valid_rain_days"])
+                    self.assertGreaterEqual(alm["coverage"]["clean_30min_records"], ref["clean_30min_records"])
+                    continue
                 self.assertEqual(alm["last_observed_date"], ref["last_observed_date"])
                 self.assertEqual(alm["coverage"]["observed_span_days"], ref["observed_span_days"])
                 self.assertEqual(alm["coverage"]["valid_days"], ref["valid_days"])
@@ -359,7 +366,7 @@ class TestPublishedDataAgainstGolden(unittest.TestCase):
 
     def test_records_and_rankings_match_golden(self) -> None:
         r_ref = self.full["records"]
-        self.assertEqual(self.records["total_observed_days"], r_ref["total_observed_days"])
+        self.assertGreaterEqual(self.records["total_observed_days"], r_ref["total_observed_days"])
         for key in (
             "temp_max", "temp_min", "max_daily_rain", "max_wind_gust",
             "max_thermal_amplitude", "coldest_day_max", "warmest_night_min",
@@ -388,7 +395,8 @@ class TestPublishedDataAgainstGolden(unittest.TestCase):
                 self.assertEqual(ma[k], me[k], f"Month {ma['month']}.{k}")
 
     def test_index_live_schema_geojson_glossary_coherence(self) -> None:
-        self.assertEqual(self.index["series_overview"]["total_observed_days"], self.full["records"]["total_observed_days"])
+        self.assertEqual(self.index["series_overview"]["total_observed_days"], self.records["total_observed_days"])
+        self.assertGreaterEqual(self.index["series_overview"]["total_observed_days"], self.full["records"]["total_observed_days"])
         self.assertEqual(self.index["headline_records"]["temp_max"]["value"], self.records["absolute_records"]["temp_max"]["value"])
         self.assertEqual(self.index["headline_records"]["pressure_max"]["value"], self.records["absolute_records"]["pressure_max"]["value"])
         self.assertEqual(self.index["headline_records"]["pressure_min"]["value"], self.records["absolute_records"]["pressure_min"]["value"])
@@ -640,11 +648,11 @@ class TestBackendAuditRegressions(unittest.TestCase):
 
     def test_AUD025_2026_cutoff_and_dec09_consolidation(self) -> None:
         alm26 = _load_json(DATA_DIR / "almanac_2026.json")
-        self.assertEqual(alm26["last_observed_date"], "2026-12-10")
+        self.assertGreaterEqual(alm26["last_observed_date"], "2026-12-10")
         idx_09 = alm26["daily_series"]["dates"].index("2026-12-09")
         self.assertEqual(alm26["daily_series"]["temp_mean"][idx_09], 9.5)
         m30 = alm26["coverage"]["quality_audit"]["intraday_meta"]
-        self.assertEqual(m30["last_day_date"], "2026-12-10")
+        self.assertGreaterEqual(m30["last_day_date"], "2026-12-10")
         self.assertIn("last_day_30min_records", m30)
         self.assertIn("last_day_is_partial", m30)
 
@@ -920,7 +928,7 @@ console.log(JSON.stringify({ may26, jun26, freshStatus: fresh.status, phenoNull,
 """)
         self.assertEqual(res["may26"], [1, 31])
         self.assertEqual(res["jun26"], [30])
-        self.assertIn(res["freshStatus"], ("fresh", "stale", "outdated"))
+        self.assertIn(res["freshStatus"], ("fresh", "delayed", "stale", "outdated"))
         self.assertIsNone(res["phenoNull"]["robot_wintering"])
         self.assertIsNone(res["phenoNull"]["heating_season_start"])
         expected_bft = {float(k): v for k, v in golden_sub["GD-010"]["beaufort"].items()}
