@@ -166,6 +166,14 @@
     return `${d} ${MONTH_SHORT_ES[m - 1].toLowerCase()}.`;
   }
 
+  function fmtDateLinkES(isoDate, longFormat = true, useShortMonth = false) {
+    if (!isoDate || typeof isoDate !== 'string') return '—';
+    const cleanIso = isoDate.slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(cleanIso)) return escapeHtml(isoDate);
+    const label = useShortMonth ? fmtDateShortMonth(cleanIso) : fmtDateES(cleanIso, longFormat);
+    return `<a href="#dia/${cleanIso}" class="date-link" title="Consultar todos los datos del ${fmtDateES(cleanIso)}">${label}</a>`;
+  }
+
   /* ------------------------------------------------------------------------
    * EVO-039: Sensor de frescura y telemetría de consolidación de datos
    * ------------------------------------------------------------------------ */
@@ -1715,7 +1723,7 @@
               <div class="almanac-stat-item">
                 <span>Techo eólico</span>
                 <strong>${fmtNum(y.wind_gust_max_kmh, 1)} km/h</strong>
-                <small>${fmtDateES(y.wind_gust_max_date, false)}</small>
+                <small>${fmtDateLinkES(y.wind_gust_max_date, false)}</small>
               </div>
               <div class="almanac-stat-item">
                 <span>Surada (Foehn)</span>
@@ -1866,7 +1874,7 @@
         <div class="kpi-card accent-wind">
           <div class="kpi-label">Techo de racha eólica</div>
           <div class="kpi-value">${fmtNum(rec.max_wind_gust.value, 1)} <span class="kpi-unit">km/h</span></div>
-          <div class="kpi-meta">Registrado el ${fmtDateES(rec.max_wind_gust.date, false)} (borrasca Karlotta)</div>
+          <div class="kpi-meta">Registrado el ${fmtDateLinkES(rec.max_wind_gust.date, false)} (borrasca Karlotta)</div>
         </div>
       </div>
 
@@ -1927,22 +1935,22 @@
               <div class="kpi-card accent-heat kpi-record-ink">
                 <div class="kpi-label">${escapeHtml(rec.temp_max.label)}</div>
                 <div class="kpi-value">${fmtNum(rec.temp_max.value, 1)} <span class="kpi-unit">°C</span></div>
-                <div class="kpi-meta"><strong>${fmtDateES(rec.temp_max.date)}</strong> (${rec.temp_max.time} h) · Calor extremo · 28 % HR</div>
+                <div class="kpi-meta"><strong>${fmtDateLinkES(rec.temp_max.date)}</strong> (${rec.temp_max.time} h) · Calor extremo · 28 % HR</div>
               </div>
               <div class="kpi-card accent-cold kpi-record-ink">
                 <div class="kpi-label">${escapeHtml(rec.temp_min.label)}</div>
                 <div class="kpi-value">${fmtNum(rec.temp_min.value, 1)} <span class="kpi-unit">°C</span></div>
-                <div class="kpi-meta"><strong>${fmtDateES(rec.temp_min.date)}</strong> (${rec.temp_min.time} h) · Inversión térmica</div>
+                <div class="kpi-meta"><strong>${fmtDateLinkES(rec.temp_min.date)}</strong> (${rec.temp_min.time} h) · Inversión térmica</div>
               </div>
               <div class="kpi-card accent-rain kpi-record-ink">
                 <div class="kpi-label">${escapeHtml(rec.max_daily_rain.label)}</div>
                 <div class="kpi-value">${fmtNum(rec.max_daily_rain.value, 1)} <span class="kpi-unit">mm</span></div>
-                <div class="kpi-meta"><strong>${fmtDateES(rec.max_daily_rain.date)}</strong> · Borrasca Fien (enero de 509,8 mm)</div>
+                <div class="kpi-meta"><strong>${fmtDateLinkES(rec.max_daily_rain.date)}</strong> · Borrasca Fien (enero de 509,8 mm)</div>
               </div>
               <div class="kpi-card accent-rain kpi-record-ink">
                 <div class="kpi-label">Intensidad máxima de lluvia</div>
                 <div class="kpi-value">${fmtNum(rec.max_rain_rate.value, 1)} <span class="kpi-unit">mm/h</span></div>
-                <div class="kpi-meta"><strong>${fmtDateES(rec.max_rain_rate.date)}</strong> (${rec.max_rain_rate.time} h) · 44,2 mm en 1 h</div>
+                <div class="kpi-meta"><strong>${fmtDateLinkES(rec.max_rain_rate.date)}</strong> (${rec.max_rain_rate.time} h) · 44,2 mm en 1 h</div>
               </div>
             </div>
           </div>
@@ -3325,7 +3333,7 @@
         <span class="episode-badge episode-badge-${e.type}" style="padding:1px 6px; font-size:0.72rem; margin-right:5px">
           ${e.type_icon} ${escapeHtml(e.type_label)}
         </span>
-        <strong>${fmtDateES(e.start_date, false)} al ${fmtDateES(e.end_date, false)}</strong> (${e.duration_days} días):
+        <strong>${fmtDateLinkES(e.start_date, false)} al ${fmtDateLinkES(e.end_date, false)}</strong> (${e.duration_days} días):
         <span>${escapeHtml(e.summary)}</span>
       </li>
     `).join('');
@@ -3622,8 +3630,8 @@
           <th scope="row"><strong>${r.year}</strong>${r.isProvisional ? ' <span class="badge badge-provisional">En curso</span>' : ''}</th>
           <td class="num">${r.validDays} d</td>
           <td class="num"><strong>${fmtNum(r.tempMean, 1)} °C</strong></td>
-          <td class="num" style="color:var(--accent-heat)">${fmtNum(r.tempMaxAbs, 1)} °C <small>(${fmtDateShortMonth(r.tempMaxDate)})</small></td>
-          <td class="num" style="color:var(--accent-cold)">${fmtNum(r.tempMinAbs, 1)} °C <small>(${fmtDateShortMonth(r.tempMinDate)})</small></td>
+          <td class="num" style="color:var(--accent-heat)">${fmtNum(r.tempMaxAbs, 1)} °C <small>(${fmtDateLinkES(r.tempMaxDate, false, true)})</small></td>
+          <td class="num" style="color:var(--accent-cold)">${fmtNum(r.tempMinAbs, 1)} °C <small>(${fmtDateLinkES(r.tempMinDate, false, true)})</small></td>
           <td class="num" style="color:var(--accent-rain)"><strong>${fmtNum(r.rainTotal, 1)} mm</strong></td>
           <td class="num">${r.rainDays02}</td>
           <td class="num">${r.hotDays30}</td>
@@ -4361,7 +4369,7 @@
     const episodesHtml = (ed.episodes || []).map((ep) => `
       <article class="episode-item episode-type-${escapeHtml(ep.type)}">
         <div class="episode-header">
-          <span class="episode-date">${fmtDateES(ep.date, false)}</span>
+          <span class="episode-date">${fmtDateLinkES(ep.date, false)}</span>
           <span class="episode-val">${escapeHtml(ep.value)}</span>
         </div>
         <h4 class="episode-title">${escapeHtml(ep.title)}</h4>
@@ -4388,11 +4396,11 @@
           <td class="num"><strong>${fmtNum(m.temp_mean, 1)}</strong></td>
           <td class="num">${fmtNum(m.temp_max_mean, 1)}</td>
           <td class="num">${fmtNum(m.temp_min_mean, 1)}</td>
-          <td class="num" style="color:var(--accent-heat)">${fmtNum(m.temp_max_abs, 1)} <small>(${fmtDateShortMonth(m.temp_max_date)})</small></td>
-          <td class="num" style="color:var(--accent-cold)">${fmtNum(m.temp_min_abs, 1)} <small>(${fmtDateShortMonth(m.temp_min_date)})</small></td>
+          <td class="num" style="color:var(--accent-heat)">${fmtNum(m.temp_max_abs, 1)} <small>(${fmtDateLinkES(m.temp_max_date, false, true)})</small></td>
+          <td class="num" style="color:var(--accent-cold)">${fmtNum(m.temp_min_abs, 1)} <small>(${fmtDateLinkES(m.temp_min_date, false, true)})</small></td>
           <td class="num" style="color:var(--accent-rain)"><strong>${fmtNum(m.rain_total, 1)}</strong></td>
           <td class="num">${fmtNum(m.rain_days_02, 0)}</td>
-          <td class="num">${fmtNum(m.rain_max_day, 1)} <small>(${fmtDateShortMonth(m.rain_max_date)})</small></td>
+          <td class="num">${fmtNum(m.rain_max_day, 1)} <small>(${fmtDateLinkES(m.rain_max_date, false, true)})</small></td>
           <td class="num">${fmtNum(m.wind_gust_max, 1)}</td>
           <td class="num">${fmtNum(m.foehn_days ?? 0, 0)}</td>
           <td class="num">${m.hdd_15_5 !== null && m.hdd_15_5 !== undefined ? fmtNum(m.hdd_15_5, 1) : '—'}</td>
@@ -4763,17 +4771,17 @@
           <div class="kpi-card accent-wind">
             <div class="kpi-label">Racha máxima en estos episodios</div>
             <div class="kpi-value">${foehn.max_gust_kmh !== null ? fmtNum(foehn.max_gust_kmh, 1) : '—'} <span class="kpi-unit">km/h</span></div>
-            <div class="kpi-meta">${foehn.max_gust_date ? `Registrada el ${fmtDateES(foehn.max_gust_date)}` : 'Sin registros'}</div>
+            <div class="kpi-meta">${foehn.max_gust_date ? `Registrada el ${fmtDateLinkES(foehn.max_gust_date)}` : 'Sin registros'}</div>
           </div>
           <div class="kpi-card accent-heat">
             <div class="kpi-label">Techo térmico en patrón Foehn</div>
             <div class="kpi-value">${foehn.max_temp_c !== null ? fmtNum(foehn.max_temp_c, 1) : '—'} <span class="kpi-unit">°C</span></div>
-            <div class="kpi-meta">${foehn.max_temp_date ? `Alcanzado el ${fmtDateES(foehn.max_temp_date)}` : 'Sin registros'}</div>
+            <div class="kpi-meta">${foehn.max_temp_date ? `Alcanzado el ${fmtDateLinkES(foehn.max_temp_date)}` : 'Sin registros'}</div>
           </div>
           <div class="kpi-card accent-solar">
             <div class="kpi-label">Mínimo de humedad en estos días</div>
             <div class="kpi-value">${foehn.min_humidity_pct !== null ? fmtNum(foehn.min_humidity_pct, 0) : '—'} <span class="kpi-unit">%</span></div>
-            <div class="kpi-meta">${foehn.min_humidity_date ? `Resecamiento máximo el ${fmtDateES(foehn.min_humidity_date)}` : 'Sin registros'}</div>
+            <div class="kpi-meta">${foehn.min_humidity_date ? `Resecamiento máximo el ${fmtDateLinkES(foehn.min_humidity_date)}` : 'Sin registros'}</div>
           </div>
         </div>
 
@@ -4964,11 +4972,11 @@
                 <tr><td>Temperatura media anual</td><td class="num"><strong>${fmtNum(stT.mean, 1)} °C</strong></td><td>Promedio de ${cov.valid_days} días</td></tr>
                 <tr><td>Media de las máximas diarias</td><td class="num">${fmtNum(stT.max_mean, 1)} °C</td><td></td></tr>
                 <tr><td>Media de las mínimas diarias</td><td class="num">${fmtNum(stT.min_mean, 1)} °C</td><td></td></tr>
-                <tr><td>Temperatura máxima absoluta</td><td class="num"><strong>${fmtNum(stT.max_abs, 1)} °C</strong></td><td>${fmtDateES(stT.max_abs_date)}${stT.max_abs_time ? ` (${stT.max_abs_time} h)` : ''}</td></tr>
-                <tr><td>Temperatura mínima absoluta</td><td class="num"><strong>${fmtNum(stT.min_abs, 1)} °C</strong></td><td>${fmtDateES(stT.min_abs_date)}${stT.min_abs_time ? ` (${stT.min_abs_time} h)` : ''}</td></tr>
-                <tr><td>Día más frío (máxima más baja)</td><td class="num">${fmtNum(stT.lowest_max, 1)} °C</td><td>${fmtDateES(stT.lowest_max_date)}</td></tr>
-                <tr><td>Noche más cálida (mínima más alta)</td><td class="num">${fmtNum(stT.highest_min, 1)} °C</td><td>${fmtDateES(stT.highest_min_date)}</td></tr>
-                <tr><td>Mayor amplitud térmica diaria</td><td class="num">${fmtNum(stT.max_daily_amplitude, 1)} °C</td><td>${fmtDateES(stT.max_daily_amplitude_date)} (media: ${fmtNum(stT.mean_daily_amplitude, 1)} °C)</td></tr>
+                <tr><td>Temperatura máxima absoluta</td><td class="num"><strong>${fmtNum(stT.max_abs, 1)} °C</strong></td><td>${fmtDateLinkES(stT.max_abs_date)}${stT.max_abs_time ? ` (${stT.max_abs_time} h)` : ''}</td></tr>
+                <tr><td>Temperatura mínima absoluta</td><td class="num"><strong>${fmtNum(stT.min_abs, 1)} °C</strong></td><td>${fmtDateLinkES(stT.min_abs_date)}${stT.min_abs_time ? ` (${stT.min_abs_time} h)` : ''}</td></tr>
+                <tr><td>Día más frío (máxima más baja)</td><td class="num">${fmtNum(stT.lowest_max, 1)} °C</td><td>${fmtDateLinkES(stT.lowest_max_date)}</td></tr>
+                <tr><td>Noche más cálida (mínima más alta)</td><td class="num">${fmtNum(stT.highest_min, 1)} °C</td><td>${fmtDateLinkES(stT.highest_min_date)}</td></tr>
+                <tr><td>Mayor amplitud térmica diaria</td><td class="num">${fmtNum(stT.max_daily_amplitude, 1)} °C</td><td>${fmtDateLinkES(stT.max_daily_amplitude_date)} (media: ${fmtNum(stT.mean_daily_amplitude, 1)} °C)</td></tr>
                 <tr><td>Días de helada (T. mín. ≤ 0 °C)</td><td class="num">${stT.frost_days_le_0} ${stT.frost_days_le_0 === 1 ? 'día' : 'días'}</td><td></td></tr>
                 <tr><td>Días cálidos (T. máx. ≥ 25 °C)</td><td class="num">${stT.warm_days_ge_25} ${stT.warm_days_ge_25 === 1 ? 'día' : 'días'}</td><td></td></tr>
                 <tr><td>Días de calor (T. máx. ≥ 30 °C)</td><td class="num">${stT.hot_days_ge_30} ${stT.hot_days_ge_30 === 1 ? 'día' : 'días'}</td><td></td></tr>
@@ -4997,17 +5005,17 @@
                 <tr><td>Precipitación total acumulada</td><td class="num"><strong>${fmtNum(stP.total_mm, 1)} mm</strong></td><td>${fmtNum(stP.rain_days_pct, 1)} % de los días con lluvia</td></tr>
                 <tr><td>Días de lluvia apreciable (≥ 0,2 mm)</td><td class="num">${stP.days_ge_02mm} días</td><td>Días ≥ 1,0 mm: ${stP.days_ge_1mm} días</td></tr>
                 <tr><td>Días de lluvia abundante (≥ 10 mm)</td><td class="num">${stP.days_ge_10mm} días</td><td>Días muy fuertes (≥ 30 mm): ${stP.days_ge_30mm} días</td></tr>
-                <tr><td>Precipitación máxima en 24 horas</td><td class="num"><strong>${fmtNum(stP.max_daily_mm, 1)} mm</strong></td><td>${fmtDateES(stP.max_daily_date)}</td></tr>
-                <tr><td>Intensidad máxima de precipitación</td><td class="num">${fmtNum(stP.max_rain_rate_mm_h, 1)} mm/h</td><td>${fmtDateES(stP.max_rain_rate_date)}${stP.max_rain_rate_time ? ` (${stP.max_rain_rate_time} h)` : ''}</td></tr>
+                <tr><td>Precipitación máxima en 24 horas</td><td class="num"><strong>${fmtNum(stP.max_daily_mm, 1)} mm</strong></td><td>${fmtDateLinkES(stP.max_daily_date)}</td></tr>
+                <tr><td>Intensidad máxima de precipitación</td><td class="num">${fmtNum(stP.max_rain_rate_mm_h, 1)} mm/h</td><td>${fmtDateLinkES(stP.max_rain_rate_date)}${stP.max_rain_rate_time ? ` (${stP.max_rain_rate_time} h)` : ''}</td></tr>
                 <tr><td>Mes más lluvioso / más seco</td><td class="num">${stP.wettest_month} (${fmtNum(stP.wettest_month_mm, 1)} mm)</td><td>Mín.: ${stP.driest_month} (${fmtNum(stP.driest_month_mm, 1)} mm)</td></tr>
-                <tr><td>Racha más larga de días lloviendo</td><td class="num">${stP.spells.max_wet_days} días seguidos</td><td>${fmtDateShortMonth(stP.spells.max_wet_start)} a ${fmtDateShortMonth(stP.spells.max_wet_end)}</td></tr>
-                <tr><td>Racha más larga sin lluvia (< 0,2 mm)</td><td class="num">${stP.spells.max_dry_days} días seguidos</td><td>${fmtDateShortMonth(stP.spells.max_dry_start)} a ${fmtDateShortMonth(stP.spells.max_dry_end)}</td></tr>
+                <tr><td>Racha más larga de días lloviendo</td><td class="num">${stP.spells.max_wet_days} días seguidos</td><td>${fmtDateLinkES(stP.spells.max_wet_start, false, true)} a ${fmtDateLinkES(stP.spells.max_wet_end, false, true)}</td></tr>
+                <tr><td>Racha más larga sin lluvia (< 0,2 mm)</td><td class="num">${stP.spells.max_dry_days} días seguidos</td><td>${fmtDateLinkES(stP.spells.max_dry_start, false, true)} a ${fmtDateLinkES(stP.spells.max_dry_end, false, true)}</td></tr>
                 <tr><td>Velocidad media del viento</td><td class="num">${fmtNum(stW.mean_speed_kmh, 1)} km/h</td><td>Rumbo dominante: ${stW.predominant_sector}</td></tr>
-                <tr><td>Racha máxima de viento</td><td class="num"><strong>${fmtNum(stW.max_gust_kmh, 1)} km/h</strong></td><td>${fmtDateES(stW.max_gust_date)}${stW.max_gust_time ? ` (${stW.max_gust_time} h)` : ''}</td></tr>
+                <tr><td>Racha máxima de viento</td><td class="num"><strong>${fmtNum(stW.max_gust_kmh, 1)} km/h</strong></td><td>${fmtDateLinkES(stW.max_gust_date)}${stW.max_gust_time ? ` (${stW.max_gust_time} h)` : ''}</td></tr>
                 <tr><td>Días con rachas ≥ 40 km/h / ≥ 60 km/h</td><td class="num">${stW.days_gust_ge_40} días</td><td>Rachas ≥ 60 km/h: ${stW.days_gust_ge_60} días</td></tr>
                 <tr><td>Días con patrón compatible con «surada» / Foehn</td><td class="num"><strong>${foehn.total_foehn_days} días</strong></td><td>Perfil eólico: ${foehn.wind_foehn_days} d · Perfil térmico: ${foehn.thermal_foehn_days} d</td></tr>
-                <tr><td>Humedad relativa media / mínima</td><td class="num">${fmtNum(stA.humidity_mean_pct, 1)} %</td><td>Mín.: ${fmtNum(stA.humidity_min_pct, 0)} % (${fmtDateShortMonth(stA.humidity_min_date)})</td></tr>
-                <tr><td>Presión atmosférica máx. / mín.</td><td class="num">${fmtNum(stA.pressure_max_hpa, 1)} hPa</td><td>Mín.: ${fmtNum(stA.pressure_min_hpa, 1)} hPa (${fmtDateShortMonth(stA.pressure_min_date)})</td></tr>
+                <tr><td>Humedad relativa media / mínima</td><td class="num">${fmtNum(stA.humidity_mean_pct, 1)} %</td><td>Mín.: ${fmtNum(stA.humidity_min_pct, 0)} % (${fmtDateLinkES(stA.humidity_min_date, false, true)})</td></tr>
+                <tr><td>Presión atmosférica máx. / mín.</td><td class="num">${fmtNum(stA.pressure_max_hpa, 1)} hPa</td><td>Mín.: ${fmtNum(stA.pressure_min_hpa, 1)} hPa (${fmtDateLinkES(stA.pressure_min_date, false, true)})</td></tr>
                 <tr><td>Radiación solar máx. / Horas sol est.</td><td class="num">${fmtNum(stA.solar_max_wm2 || stA.solar_max_raw_wm2, 1)} W/m²</td><td>${stA.estimated_sunshine_hours !== null ? `${fmtNum(stA.estimated_sunshine_hours, 1)} h (≥120 W/m²)` : 'Serie 30 min no disponible'}</td></tr>
               </tbody>
             </table>
@@ -8055,13 +8063,13 @@
         </div>
         <div class="kpi-value">${fmtNum(item.value, 1)} <span class="kpi-unit">${escapeHtml(item.unit)}</span></div>
         <div class="kpi-meta">
-          <strong>${fmtDateES(item.date)}</strong>${item.time ? ` (${item.time} h)` : ''}<br>
+          <strong>${fmtDateLinkES(item.date)}</strong>${item.time ? ` (${item.time} h)` : ''}<br>
           <span>${escapeHtml(item.context || '')}</span>
         </div>
         <div class="kpi-action">
-          <a href="#explorador/${item.date}/${item.date}" class="kpi-action-link" title="Consultar las observaciones de este día en el Explorador">
+          <a href="#dia/${item.date}" class="kpi-action-link" title="Consultar todos los datos de este día">
             <span>${getMeteoIcon('calendar-otd', { className: 'meteo-icon-sm' })}</span>
-            <span>Ver día en el Explorador →</span>
+            <span>Ver ficha del día →</span>
           </a>
         </div>
       </div>
@@ -8072,10 +8080,10 @@
       return `
         <tr>
           <td><a href="#almanaque/2025/mes-${moNum}" title="Consultar este mes en el almanaque"><strong>${m.name}</strong></a></td>
-          <td class="num" style="color:var(--accent-heat)"><strong>${fmtNum(m.temp_max_abs, 1)} °C</strong> <small>(${fmtDateES(m.temp_max_date, false)})</small></td>
-          <td class="num" style="color:var(--accent-cold)"><strong>${fmtNum(m.temp_min_abs, 1)} °C</strong> <small>(${fmtDateES(m.temp_min_date, false)})</small></td>
-          <td class="num" style="color:var(--accent-rain)"><strong>${fmtNum(m.max_daily_rain, 1)} mm</strong> <small>(${fmtDateES(m.max_daily_rain_date, false)})</small></td>
-          <td class="num">${fmtNum(m.max_wind_gust, 1)} km/h <small>(${fmtDateES(m.max_wind_gust_date, false)})</small></td>
+          <td class="num" style="color:var(--accent-heat)"><strong>${fmtNum(m.temp_max_abs, 1)} °C</strong> <small>(${fmtDateLinkES(m.temp_max_date, false)})</small></td>
+          <td class="num" style="color:var(--accent-cold)"><strong>${fmtNum(m.temp_min_abs, 1)} °C</strong> <small>(${fmtDateLinkES(m.temp_min_date, false)})</small></td>
+          <td class="num" style="color:var(--accent-rain)"><strong>${fmtNum(m.max_daily_rain, 1)} mm</strong> <small>(${fmtDateLinkES(m.max_daily_rain_date, false)})</small></td>
+          <td class="num">${fmtNum(m.max_wind_gust, 1)} km/h <small>(${fmtDateLinkES(m.max_wind_gust_date, false)})</small></td>
           <td class="num">${m.wettest_edition ? `<a href="#almanaque/${m.wettest_edition.year}/mes-${moNum}">${m.wettest_edition.year} (${fmtNum(m.wettest_edition.rain_mm, 1)} mm)</a>` : '—'}</td>
           <td class="num">${m.driest_edition ? `<a href="#almanaque/${m.driest_edition.year}/mes-${moNum}">${m.driest_edition.year} (${fmtNum(m.driest_edition.rain_mm, 1)} mm)</a>` : '—'}</td>
           <td class="num">${m.warmest_edition ? `<a href="#almanaque/${m.warmest_edition.year}/mes-${moNum}">${m.warmest_edition.year} (${fmtNum(m.warmest_edition.temp_mean, 1)} °C)</a>` : '—'}</td>
@@ -8243,7 +8251,7 @@
             <tbody>
               ${GALERNA_AND_SHIFT_EVENTS.map((ev) => `
                 <tr>
-                  <td class="mono"><a href="#explorador/${ev.date}/${ev.date}" title="Ver jornada en el Explorador"><strong>${fmtDateES(ev.date, false)}</strong></a> <small>(${escapeHtml(ev.time)} h)</small></td>
+                  <td class="mono"><a href="#dia/${ev.date}" class="date-link" title="Abrir ficha diaria del ${ev.date}"><strong>${fmtDateES(ev.date, false)}</strong></a> <small>(${escapeHtml(ev.time)} h)</small></td>
                   <td><span class="badge" style="background:${ev.category === 'galerna' ? 'var(--accent-rain-soft)' : 'var(--bg-subtle)'}; color:${ev.category === 'galerna' ? 'var(--accent-rain)' : 'var(--txt-secondary)'};">${escapeHtml(ev.categoryLabel)}</span></td>
                   <td class="mono">${escapeHtml(ev.tempDrop)}</td>
                   <td class="mono">${escapeHtml(ev.humJump)}</td>
@@ -8665,7 +8673,7 @@
           <td class="num mono">
             <strong style="color:${e.type_color || 'var(--txt-primary)'}">${fmtNum(e.peak_value, 1)} ${escapeHtml(e.peak_value_unit || '')}</strong>
           </td>
-          <td><small>${fmtDateES(e.peak_date, false)}</small></td>
+          <td><small>${fmtDateLinkES(e.peak_date, false)}</small></td>
           <td class="num mono">${metricHtml}</td>
           <td>${extraHtml}</td>
           <td><small style="line-height:1.35; display:block">${escapeHtml(e.summary)}</small></td>
@@ -8688,13 +8696,13 @@
             <span class="episode-catalog-year">${yearHtml}</span>
           </div>
           <div class="episode-catalog-dates">
-            <strong>${fmtDateES(e.start_date, false)}</strong> al <strong>${fmtDateES(e.end_date, false)}</strong>
+            <strong>${fmtDateLinkES(e.start_date, false)}</strong> al <strong>${fmtDateLinkES(e.end_date, false)}</strong>
             <span class="episode-catalog-dur">(${e.duration_days} días)</span>
           </div>
           <div class="episode-catalog-peak">
             <span>Pico:</span>
             <strong style="color:${e.type_color || 'var(--txt-primary)'}">${fmtNum(e.peak_value, 1)} ${escapeHtml(e.peak_value_unit || '')}</strong>
-            <small>(${fmtDateES(e.peak_date, false)})</small>
+            <small>(${fmtDateLinkES(e.peak_date, false)})</small>
           </div>
           <p class="episode-catalog-summary">${escapeHtml(e.summary)}</p>
           <div class="episode-catalog-card-footer">
@@ -10193,8 +10201,8 @@
         }
       }
 
-      const dateAStr = mDef.dateKey && profA[mDef.dateKey] ? ` <small class="mono" style="color:var(--txt-muted)">(${fmtDateES(profA[mDef.dateKey], false)})</small>` : '';
-      const dateBStr = mDef.dateKey && profB[mDef.dateKey] ? ` <small class="mono" style="color:var(--txt-muted)">(${fmtDateES(profB[mDef.dateKey], false)})</small>` : '';
+      const dateAStr = mDef.dateKey && profA[mDef.dateKey] ? ` <small class="mono" style="color:var(--txt-muted)">(${fmtDateLinkES(profA[mDef.dateKey], false)})</small>` : '';
+      const dateBStr = mDef.dateKey && profB[mDef.dateKey] ? ` <small class="mono" style="color:var(--txt-muted)">(${fmtDateLinkES(profB[mDef.dateKey], false)})</small>` : '';
 
       const catRow = mDef.category
         ? `<tr class="h2h-cat-row"><td colspan="5">${mDef.category}</td></tr>`
@@ -12936,7 +12944,7 @@
       let dateHtml = '';
       let diagHtml = '';
       if (iso) {
-        dateHtml = `<span class="pheno-badge-date">${fmtDateES(iso, false)}</span>`;
+        dateHtml = `<span class="pheno-badge-date">${fmtDateLinkES(iso, false)}</span>`;
         const [iy, im, id] = iso.slice(0, 10).split('-').map(Number);
         const dUTC = Date.UTC(iy, im - 1, id);
         const startOfYearUTC = Date.UTC(iy, 0, 1);
@@ -12981,7 +12989,7 @@
       const yearCells = years.map((y) => {
         const val = phenoByYear[y]?.[ev.key];
         if (val) {
-          return `<td><span class="pheno-badge-date">${fmtDateES(val, false)}</span></td>`;
+          return `<td><span class="pheno-badge-date">${fmtDateLinkES(val, false)}</span></td>`;
         }
         if (y === 2026) {
           return `<td><span class="pheno-badge-pending">Pendiente</span></td>`;
@@ -13026,7 +13034,7 @@
       return `
         <tr>
           <td><strong>${r.year}</strong></td>
-          <td><span class="mono">${fmtDateES(r.isoDate, false)}</span></td>
+          <td><span class="mono">${fmtDateLinkES(r.isoDate, false)}</span></td>
           <td class="num">${fmtNum(r.tmean, 1)} °C</td>
           <td class="num"><strong>${fmtNum(r.tmax, 1)} °C</strong></td>
           <td class="num">${fmtNum(r.tmin, 1)} °C</td>

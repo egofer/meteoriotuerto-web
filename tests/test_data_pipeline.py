@@ -2441,7 +2441,7 @@ class TestMeteorologicalCalculations(unittest.TestCase):
         # 3. Tarjetas interactivas de extremos absolutos con iconos a plumilla y enlaces a Explorador
         self.assertIn("kpi-card-interactive", app_js)
         self.assertIn("kpi-card-icon", app_js)
-        self.assertIn("Ver día en el Explorador", app_js)
+        self.assertIn("Ver ficha del día", app_js)
         self.assertIn(".kpi-card-interactive", css_txt)
         self.assertIn(".kpi-action-link", css_txt)
 

@@ -8878,6 +8878,22 @@ html[data-theme="dark"] .rank-badge-bronze {
   font-weight: 600;
 }
 
+.date-link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 3px;
+  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+
+.date-link:hover,
+.date-link:focus-visible {
+  color: var(--accent-forest);
+  text-decoration-style: solid;
+  text-decoration-color: currentColor;
+}
+
 @media print {
   .explorer-day-nav-group,
   .almanac-tabs-nav {
