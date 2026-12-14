@@ -3065,7 +3065,7 @@
             <div class="otd-kicker">
               <span>EFEMÉRIDE DIARIA INTERANUAL (2022–2026)</span>
               <span class="otd-status-pill ${isToday ? 'is-today' : ''}">
-                ${isToday ? '📅 Efeméride de hoy' : '🔎 Fecha seleccionada'}
+                ${isToday ? 'Efeméride de hoy' : 'Fecha seleccionada'}
               </span>
             </div>
             <h2 id="sec-otd-title" class="section-title" style="margin-top:4px">
@@ -3259,7 +3259,7 @@
       <section class="section-block">
         <div class="section-header">
           <div>
-            <h3 class="section-title">🍂 Balance por trimestres canónicos OMM (${alm.year})</h3>
+            <h3 class="section-title">${getMeteoIcon('calendar-otd', { className: 'meteo-icon-sm' })} Balance por trimestres canónicos OMM (${alm.year})</h3>
             <p class="section-subtitle">
               Síntesis de las 4 estaciones climatológicas estándar: Invierno (DJF), Primavera (MAM), Verano (JJA) y Otoño (SON)
             </p>
@@ -3333,7 +3333,7 @@
     return `
       <div class="almanac-episodes-box">
         <div class="almanac-episodes-header">
-          <h4 class="almanac-episodes-title">⚡ Episodios climáticos extremos observados en ${alm.year}</h4>
+          <h4 class="almanac-episodes-title">${getMeteoIcon('storm', { className: 'meteo-icon-sm' })} Episodios climáticos extremos observados en ${alm.year}</h4>
           <a href="#records" class="btn btn-secondary" style="font-size:0.78rem; padding:4px 10px">
             Ver catálogo completo histórico →
           </a>
@@ -3724,6 +3724,19 @@
     const cov = alm.coverage;
     const ed = alm.editorial || {};
     const tomeLabel = YEAR_TOMES[alm.year] || `TOMO ${alm.year}`;
+    const hydroBannerHtml = (() => {
+      if (!alm.is_provisional) return '';
+      const hData = computeHydrologicalYears({ ...STATE.cache.almanacs, [alm.year]: alm });
+      const curH = hData.currentHydro;
+      if (!curH) return '';
+      return `
+        <div class="callout callout-info" style="margin-bottom:14px">
+          <strong>Año hidrológico en curso (${curH.label}, desde el 1 de octubre):</strong>
+          <strong>${fmtNum(curH.rainTotal, 1)} mm</strong> acumulados en ${curH.validDays} días (${curH.rainDays02} días con lluvia ≥ 0,2 mm${curH.maxDailyRain !== null ? ` · máx. 24 h: <a href="#dia/${curH.maxDailyDate}">${fmtNum(curH.maxDailyRain, 1)} mm</a>` : ''}).
+          <a href="#comparativas" style="margin-left:6px;white-space:nowrap">Ver comparativa hidrológica →</a>
+        </div>
+      `;
+    })();
 
     const monthCompactRows = (alm.monthly || []).map((m) => {
       if (!m || m.valid_days === 0) {
@@ -3765,10 +3778,10 @@
           <summary class="broadsheet-summary">
             <div>
               <span class="editorial-kicker" style="margin:0">PLIEGO SINÓPTICO DE COLECCIÓN · ${tomeLabel}</span>
-              <h3 class="section-title" style="margin:2px 0 0 0;font-size:1.15rem">📄 Anuario ${alm.year} en una lámina (Ficha resumen de 1 página A4 / PNG)</h3>
+              <h3 class="section-title" style="margin:2px 0 0 0;font-size:1.15rem">Anuario ${alm.year} en una lámina (Ficha resumen de 1 página A4 / PNG)</h3>
             </div>
             <div class="btn-group">
-              <button type="button" id="btn-print-broadsheet-inline" class="btn btn-sm btn-print" title="Imprimir únicamente esta lámina resumen en 1 página A4">🖨️ Imprimir lámina (1 pág.)</button>
+              <button type="button" id="btn-print-broadsheet-inline" class="btn btn-sm btn-print" title="Imprimir únicamente esta lámina resumen en 1 página A4">Imprimir lámina (1 pág.)</button>
               <button type="button" id="btn-dl-broadsheet-png-inline" class="btn btn-sm btn-primary" title="Descargar lámina resumen en imagen PNG de alta resolución">🖼️ Descargar PNG</button>
             </div>
           </summary>
@@ -3884,6 +3897,19 @@
     const cov = alm.coverage;
     const ed = alm.editorial || {};
     const tomeLabel = YEAR_TOMES[alm.year] || `TOMO ${alm.year}`;
+    const hydroBannerHtml = (() => {
+      if (!alm.is_provisional) return '';
+      const hData = computeHydrologicalYears({ ...STATE.cache.almanacs, [alm.year]: alm });
+      const curH = hData.currentHydro;
+      if (!curH) return '';
+      return `
+        <div class="callout callout-info" style="margin-bottom:14px">
+          <strong>Año hidrológico en curso (${curH.label}, desde el 1 de octubre):</strong>
+          <strong>${fmtNum(curH.rainTotal, 1)} mm</strong> acumulados en ${curH.validDays} días (${curH.rainDays02} días con lluvia ≥ 0,2 mm${curH.maxDailyRain !== null ? ` · máx. 24 h: <a href="#dia/${curH.maxDailyDate}">${fmtNum(curH.maxDailyRain, 1)} mm</a>` : ''}).
+          <a href="#comparativas" style="margin-left:6px;white-space:nowrap">Ver comparativa hidrológica →</a>
+        </div>
+      `;
+    })();
 
     // Fondo pergamino editorial
     ctx.fillStyle = '#f6f4ee';
@@ -4172,7 +4198,7 @@
         <div class="section-header">
           <div>
             <span class="editorial-kicker">EFEMÉRIDE ASTRONÓMICA Y RESPUESTA ATMOSFÉRICA · SERIE SEMIHORARIA (${escapeHtml(ec.timezone_label || 'Europe/Madrid')})</span>
-            <h3 class="section-title">🌒 ${escapeHtml(ec.title)} en Barrio de Arriba</h3>
+            <h3 class="section-title">${getMeteoIcon('moon-new', { className: 'meteo-icon-sm' })} ${escapeHtml(ec.title)} en Barrio de Arriba</h3>
             <p class="section-subtitle">${escapeHtml(ec.eclipse_type)} · Fecha observada: ${fmtDateES(ec.date)}</p>
           </div>
         </div>
@@ -4405,6 +4431,19 @@
     }).join('');
 
     const tomeLabel = YEAR_TOMES[alm.year] || `TOMO ${alm.year}`;
+    const hydroBannerHtml = (() => {
+      if (!alm.is_provisional) return '';
+      const hData = computeHydrologicalYears({ ...STATE.cache.almanacs, [alm.year]: alm });
+      const curH = hData.currentHydro;
+      if (!curH) return '';
+      return `
+        <div class="callout callout-info" style="margin-bottom:14px">
+          <strong>Año hidrológico en curso (${curH.label}, desde el 1 de octubre):</strong>
+          <strong>${fmtNum(curH.rainTotal, 1)} mm</strong> acumulados en ${curH.validDays} días (${curH.rainDays02} días con lluvia ≥ 0,2 mm${curH.maxDailyRain !== null ? ` · máx. 24 h: <a href="#dia/${curH.maxDailyDate}">${fmtNum(curH.maxDailyRain, 1)} mm</a>` : ''}).
+          <a href="#comparativas" style="margin-left:6px;white-space:nowrap">Ver comparativa hidrológica →</a>
+        </div>
+      `;
+    })();
 
     container.innerHTML = `
       <!-- Cabecera editorial del anuario (EVO-047) -->
@@ -4432,7 +4471,7 @@
       </header>
 
       <!-- Selector de edición anual -->
-      <div class="year-switcher-bar" role="navigation" aria-label="Selector de año del almanaque">
+      <div class="year-switcher-bar" role="navigation" aria-label="Selector de año del anuario">
         <div>
           <span class="editorial-kicker" style="margin:0">EDICIÓN ANUAL DEL ANUARIO</span>
           <h2 id="almanaque-heading" class="section-title" style="margin:0">
@@ -4446,14 +4485,15 @@
           <span class="year-pills-sep" aria-hidden="true"></span>
           ${nextBtnHtml}
           <span class="year-pills-sep" aria-hidden="true"></span>
-          <button type="button" id="btn-print-broadsheet" class="btn btn-print" title="Imprimir ficha resumen del anuario en una sola lámina A4">📄 Lámina 1 pág.</button>
-          <button type="button" id="btn-download-broadsheet-png" class="btn btn-subtle" title="Descargar lámina resumen anual en imagen PNG de alta resolución">🖼️ Lámina PNG</button>
-          <button type="button" id="btn-print-almanac-top" class="btn btn-print" title="Imprimir o guardar como informe PDF completo en formato A4">🖨️ Imprimir / PDF</button>
+          <button type="button" id="btn-print-broadsheet" class="btn btn-print" title="Imprimir ficha resumen del anuario en una sola lámina A4">Lámina 1 pág.</button>
+          <button type="button" id="btn-download-broadsheet-png" class="btn btn-subtle" title="Descargar lámina resumen anual en imagen PNG de alta resolución">Lámina PNG</button>
+          <button type="button" id="btn-print-almanac-top" class="btn btn-print" title="Imprimir o guardar como informe PDF completo en formato A4">Imprimir / PDF</button>
         </div>
       </div>
 
       <div class="callouts-stack">
         ${banners.join('')}
+        ${hydroBannerHtml}
       </div>
 
       <!-- Cabecera sinóptica y crónica del año -->
@@ -4488,22 +4528,22 @@
         <div class="kpi-card accent-heat">
           <div class="kpi-label">Máxima absoluta del año</div>
           <div class="kpi-value">${fmtNum(stT.max_abs, 1)} <span class="kpi-unit">°C</span></div>
-          <div class="kpi-meta">${fmtDateES(stT.max_abs_date)}${stT.max_abs_time ? ` a las ${stT.max_abs_time} h` : ''} · ${stT.hot_days_ge_30} días ≥30 °C</div>
+          <div class="kpi-meta"><a href="#dia/${stT.max_abs_date}">${fmtDateES(stT.max_abs_date)}</a>${stT.max_abs_time ? ` a las ${stT.max_abs_time} h` : ''} · ${stT.hot_days_ge_30} días ≥30 °C</div>
         </div>
         <div class="kpi-card accent-cold">
           <div class="kpi-label">Mínima absoluta del año</div>
           <div class="kpi-value">${fmtNum(stT.min_abs, 1)} <span class="kpi-unit">°C</span></div>
-          <div class="kpi-meta">${fmtDateES(stT.min_abs_date)}${stT.min_abs_time ? ` a las ${stT.min_abs_time} h` : ''} · ${stT.frost_days_le_0} días de helada (≤0 °C)</div>
+          <div class="kpi-meta"><a href="#dia/${stT.min_abs_date}">${fmtDateES(stT.min_abs_date)}</a>${stT.min_abs_time ? ` a las ${stT.min_abs_time} h` : ''} · ${stT.frost_days_le_0} días de helada (≤0 °C)</div>
         </div>
         <div class="kpi-card accent-rain">
           <div class="kpi-label">Precipitación total acumulada</div>
           <div class="kpi-value">${fmtNum(stP.total_mm, 1)} <span class="kpi-unit">mm</span></div>
-          <div class="kpi-meta">${stP.days_ge_02mm} días de lluvia (${fmtNum(stP.rain_days_pct, 1)} %) · Máx. 24 h: ${fmtNum(stP.max_daily_mm, 1)} mm (${fmtDateShortMonth(stP.max_daily_date)})</div>
+          <div class="kpi-meta">${stP.days_ge_02mm} días de lluvia (${fmtNum(stP.rain_days_pct, 1)} %) · Máx. 24 h: <a href="#dia/${stP.max_daily_date}">${fmtNum(stP.max_daily_mm, 1)} mm (${fmtDateShortMonth(stP.max_daily_date)})</a></div>
         </div>
         <div class="kpi-card accent-wind">
           <div class="kpi-label">Racha máxima de viento</div>
           <div class="kpi-value">${fmtNum(stW.max_gust_kmh, 1)} <span class="kpi-unit">km/h</span></div>
-          <div class="kpi-meta">${fmtDateES(stW.max_gust_date)}${stW.max_gust_time ? ` (${stW.max_gust_time} h)` : ''} · ${stW.days_gust_ge_40} días ≥40 km/h</div>
+          <div class="kpi-meta"><a href="#dia/${stW.max_gust_date}">${fmtDateES(stW.max_gust_date)}</a>${stW.max_gust_time ? ` (${stW.max_gust_time} h)` : ''} · ${stW.days_gust_ge_40} días ≥40 km/h</div>
         </div>
         <div class="kpi-card accent-solar">
           <div class="kpi-label">Radiación e insolación</div>
@@ -4512,14 +4552,14 @@
         </div>
       </div>
 
-      <!-- Navegación por capítulos del anuario (reduce el desplazamiento vertical en móvil) -->
-      <nav class="almanac-tabs-nav" id="almanac-tabs-nav" aria-label="Capítulos del anuario">
-        <button type="button" class="almanac-tab-btn active" data-almanac-tab="resumen">Resumen y crónica</button>
-        <button type="button" class="almanac-tab-btn" data-almanac-tab="clima">Temperatura y lluvia</button>
-        <button type="button" class="almanac-tab-btn" data-almanac-tab="viento">Viento y suradas</button>
-        <button type="button" class="almanac-tab-btn" data-almanac-tab="agro">Agroclima y balance</button>
-        <button type="button" class="almanac-tab-btn" data-almanac-tab="tablas">Tablas y datos</button>
-        <button type="button" class="almanac-tab-btn" data-almanac-tab="todo">Ver todo</button>
+      <!-- Sumario de capítulos del anuario -->
+      <nav class="almanac-tabs-nav" id="almanac-tabs-nav" aria-label="Sumario de capítulos del anuario">
+        <button type="button" class="almanac-tab-btn active" data-almanac-tab="resumen">I. Resumen y crónica</button>
+        <button type="button" class="almanac-tab-btn" data-almanac-tab="clima">II. Temperatura y lluvia</button>
+        <button type="button" class="almanac-tab-btn" data-almanac-tab="viento">III. Viento y suradas</button>
+        <button type="button" class="almanac-tab-btn" data-almanac-tab="agro">IV. Agroclima y balance</button>
+        <button type="button" class="almanac-tab-btn" data-almanac-tab="tablas">V. Tablas y datos</button>
+        <button type="button" class="almanac-tab-btn" data-almanac-tab="todo">Edición completa</button>
       </nav>
 
       <div class="almanac-tab-panel" data-tab-panel="resumen">
@@ -4644,8 +4684,8 @@
               </div>
               <div class="chart-header-actions">
                 <div class="windrose-toggle-group" id="windrose-tools-${alm.year}">
-                  <button type="button" class="windrose-toggle-btn active" id="btn-windrose-polar-${alm.year}" title="Rosa náutica polar 360°">🧭 Circular</button>
-                  <button type="button" class="windrose-toggle-btn" id="btn-windrose-bar-${alm.year}" title="Histograma de frecuencias en barras">📊 Barras</button>
+                  <button type="button" class="windrose-toggle-btn active" id="btn-windrose-polar-${alm.year}" title="Rosa náutica polar 360°">Circular</button>
+                  <button type="button" class="windrose-toggle-btn" id="btn-windrose-bar-${alm.year}" title="Histograma de frecuencias en barras">Barras</button>
                 </div>
                 ${renderChartExportBtn('chart-alm-windrose', `Rosa de los vientos ${alm.year}`)}
               </div>
@@ -4904,8 +4944,8 @@
             <p class="section-subtitle">Indicadores observados y conteo de umbrales térmicos, pluviométricos y eólicos</p>
           </div>
           <div class="btn-group">
-            <button type="button" id="btn-print-almanac" class="btn btn-print">🖨️ Imprimir ficha / Guardar PDF</button>
-            <button type="button" id="btn-dl-year-xlsx" class="btn btn-excel">📊 Descargar libro del año (${alm.year}.xlsx)</button>
+            <button type="button" id="btn-print-almanac" class="btn btn-print">Imprimir ficha / Guardar PDF</button>
+            <button type="button" id="btn-dl-year-xlsx" class="btn btn-excel">${getMeteoIcon('download', { className: 'meteo-icon-sm' })} Descargar libro del año (${alm.year}.xlsx)</button>
             <button type="button" id="btn-dl-year-csv" class="btn">⬇ Descargar serie diaria ${alm.year} (CSV)</button>
             <a href="./data/almanac_${alm.year}.json" download="meteoriotuerto_almanaque_${alm.year}.json" class="btn">⬇ Descargar JSON anual</a>
           </div>
@@ -5387,7 +5427,7 @@
 
       inspector.innerHTML = `
         <div class="cal-day-inspector-header">
-          <strong class="cal-day-inspector-date">📅 ${fmtDateES(iso, true)}</strong>
+          <strong class="cal-day-inspector-date">${fmtDateES(iso, true)}</strong> <a href="#dia/${iso}" class="data-link" style="margin-left:8px;font-size:0.82rem">Ver ficha completa →</a>
           <a href="#explorador/${iso}/${iso}" class="cal-day-explorer-link">🔍 Ver día en Explorador</a>
         </div>
         <div class="cal-day-metrics">
@@ -5915,7 +5955,7 @@
         } else {
           patternDesc = `Régimen mixto de transición: <strong>${southPct} %</strong> componentes de sur/suroeste frente a <strong>${northPct} %</strong> de procedencia atlántica/noroeste y <strong>${eastPct} %</strong> brisas del este.`;
         }
-        noteEl.innerHTML = `🧭 <strong>Análisis sinóptico local:</strong> ${patternDesc}`;
+        noteEl.innerHTML = `<strong>Análisis sinóptico local:</strong> ${patternDesc}`;
       }
     }
 
@@ -7807,17 +7847,90 @@
         const wbVal = getV('water_balance');
         const monthNum = Number(r.date.slice(5, 7));
         const notableNote = NOTABLE_SHIFTS_BY_DATE[r.date] || '';
+        const lunarInfo = computeLunarPhase(r.date);
+        const lunarStr = lunarInfo
+          ? `${lunarInfo.name} (${lunarInfo.illumination} %)`
+          : '—';
+
+        // Navegación día anterior / día siguiente dentro de la serie observada
+        const allSortedDates = (STATE.explorer.allRows || []).map((row) => row.date).sort();
+        const curPos = allSortedDates.indexOf(r.date);
+        const prevDate = curPos > 0 ? allSortedDates[curPos - 1] : null;
+        const nextDate = (curPos >= 0 && curPos < allSortedDates.length - 1) ? allSortedDates[curPos + 1] : null;
+
+        // Comparativa «Este mismo día en otros años» (MM-DD)
+        const mmdd = r.date.slice(5);
+        const availYears = getAvailableYears();
+        const sameDayRows = availYears.map((y) => {
+          const yDs = STATE.cache.almanacs[y]?.daily_series;
+          if (!yDs || !yDs.dates) return null;
+          const targetIso = `${y}-${mmdd}`;
+          const j = yDs.dates.indexOf(targetIso);
+          if (j < 0) return null;
+          return {
+            year: y,
+            date: targetIso,
+            isCurrent: targetIso === r.date,
+            tmean: yDs.temp_mean ? yDs.temp_mean[j] : null,
+            tmax: yDs.temp_max ? yDs.temp_max[j] : null,
+            tmin: yDs.temp_min ? yDs.temp_min[j] : null,
+            rain: yDs.rain_daily ? yDs.rain_daily[j] : null,
+            gust: yDs.wind_gust ? yDs.wind_gust[j] : null,
+            hum: yDs.humidity_mean ? yDs.humidity_mean[j] : null,
+          };
+        }).filter(Boolean);
+
+        const sameDayHtml = sameDayRows.length > 1 ? `
+          <div class="explorer-same-day-wrap">
+            <h4 class="explorer-same-day-title">Este mismo día (${r.date.slice(8, 10)}/${r.date.slice(5, 7)}) en otros años de la serie</h4>
+            <div class="table-responsive">
+              <table class="data-table explorer-same-day-table">
+                <caption class="table-caption">Comparativa de este mismo día en otros años de la serie (2022–2026)</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Año</th>
+                    <th scope="col" class="num">T. media</th>
+                    <th scope="col" class="num">T. máx.</th>
+                    <th scope="col" class="num">T. mín.</th>
+                    <th scope="col" class="num">Lluvia</th>
+                    <th scope="col" class="num">Racha máx.</th>
+                    <th scope="col" class="num">Humedad</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${sameDayRows.map((sd) => `
+                    <tr class="${sd.isCurrent ? 'same-day-current' : ''}">
+                      <td class="mono">${sd.isCurrent ? `<strong>${sd.year}</strong>` : `<a href="#dia/${sd.date}" title="Abrir ficha del ${sd.date}">${sd.year}</a>`}</td>
+                      <td class="num">${fmtNum(sd.tmean, 1)} °C</td>
+                      <td class="num" style="color:var(--accent-heat)">${fmtNum(sd.tmax, 1)} °C</td>
+                      <td class="num" style="color:var(--accent-cold)">${fmtNum(sd.tmin, 1)} °C</td>
+                      <td class="num" style="color:var(--accent-rain)">${fmtNum(sd.rain, 1)} mm</td>
+                      <td class="num">${sd.gust !== null && sd.gust !== undefined ? `${fmtNum(sd.gust, 1)} km/h` : '—'}</td>
+                      <td class="num">${sd.hum !== null && sd.hum !== undefined ? `${fmtNum(sd.hum, 1)} %` : '—'}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ` : '';
 
         singleCardEl.innerHTML = `
           <div class="explorer-day-header">
             <div>
-              <span class="editorial-kicker">FICHA RESUMEN DEL DÍA · SERIE CONSOLIDADA</span>
+              <span class="editorial-kicker">FICHA DIARIA DEL ANUARIO · SERIE CONSOLIDADA</span>
               <h3 class="explorer-day-title">${fmtDateES(r.date)}</h3>
             </div>
             <div class="explorer-day-actions">
               ${r.foehn_flag === 1 ? '<span class="badge badge-foehn">Patrón Surada / Foehn</span>' : ''}
               ${notableNote ? `<span class="badge" style="background:var(--accent-rain-soft);color:var(--accent-rain)">${escapeHtml(notableNote)}</span>` : ''}
-              <a href="#almanaque/${r.year}/hoja-${String(monthNum).padStart(2, '0')}" class="btn btn-secondary">Abrir hoja del mes</a>
+              <div class="explorer-day-nav-group">
+                ${prevDate ? `<a href="#dia/${prevDate}" class="btn btn-subtle" title="Día anterior (${prevDate})">← Anterior</a>` : ''}
+                ${nextDate ? `<a href="#dia/${nextDate}" class="btn btn-subtle" title="Día siguiente (${nextDate})">Siguiente →</a>` : ''}
+                <a href="#almanaque/${r.year}" class="btn btn-subtle">Anuario ${r.year}</a>
+                <a href="#almanaque/${r.year}/hoja-${String(monthNum).padStart(2, '0')}" class="btn btn-secondary">Hoja del mes</a>
+                <button type="button" id="btn-print-single-day" class="btn btn-print" title="Imprimir ficha diaria">Imprimir ficha</button>
+              </div>
             </div>
           </div>
           <div class="explorer-day-grid">
@@ -7837,9 +7950,15 @@
             <div class="explorer-day-item"><span>Radiación solar máx.</span><strong>${r.solar_max !== null ? `${fmtNum(r.solar_max, 1)} W/m²` : '—'}</strong></div>
             <div class="explorer-day-item"><span>Índice UV máx.</span><strong>${uviMax !== null ? fmtNum(uviMax, 0) : '—'}</strong></div>
             <div class="explorer-day-item"><span>ET₀ / Balance</span><strong>${etoVal !== null ? `${fmtNum(etoVal, 1)} mm` : '—'}</strong>${wbVal !== null ? `<small>Bal.: ${fmtSignNum(wbVal, 1, 'mm')}</small>` : ''}</div>
+            <div class="explorer-day-item"><span>Fase lunar</span><strong>${escapeHtml(lunarStr)}</strong></div>
           </div>
+          ${sameDayHtml}
         `;
         singleCardEl.hidden = false;
+        const btnPrintDay = document.getElementById('btn-print-single-day');
+        if (btnPrintDay) {
+          btnPrintDay.onclick = () => window.print();
+        }
       } else {
         singleCardEl.hidden = true;
         singleCardEl.innerHTML = '';
@@ -7850,7 +7969,7 @@
     if (tbody) {
       tbody.innerHTML = pageRows.map((r) => `
         <tr>
-          <td class="mono"><a href="#almanaque/${r.year}">${r.date}</a></td>
+          <td class="mono"><a href="#dia/${r.date}" title="Abrir ficha completa del ${r.date}">${r.date}</a></td>
           <td class="num"><strong>${fmtNum(r.temp_mean, 1)}</strong></td>
           <td class="num" style="color:var(--accent-heat)">${fmtNum(r.temp_max, 1)}</td>
           <td class="num" style="color:var(--accent-cold)">${fmtNum(r.temp_min, 1)}</td>
@@ -8428,14 +8547,14 @@
     tbody.innerHTML = list.map((r) => {
       const pct = Math.min(100, Math.max(12, Math.round((Math.abs(r.value || 0) / maxVal) * 100)));
       let rankBadge = `<span class="rank-badge rank-badge-default">#${r.rank}</span>`;
-      if (r.rank === 1) rankBadge = `<span class="rank-badge rank-badge-gold" title="Medalla de oro / Récord histórico">#1 🥇</span>`;
-      else if (r.rank === 2) rankBadge = `<span class="rank-badge rank-badge-silver" title="Medalla de plata">#2 🥈</span>`;
-      else if (r.rank === 3) rankBadge = `<span class="rank-badge rank-badge-bronze" title="Medalla de bronce">#3 🥉</span>`;
+      if (r.rank === 1) rankBadge = `<span class="rank-badge rank-badge-gold" title="Récord histórico">#1</span>`;
+      else if (r.rank === 2) rankBadge = `<span class="rank-badge rank-badge-silver" title="Segundo registro histórico">#2</span>`;
+      else if (r.rank === 3) rankBadge = `<span class="rank-badge rank-badge-bronze" title="Tercer registro histórico">#3</span>`;
 
       return `
         <tr>
           <td class="mono" style="white-space:nowrap">${rankBadge}</td>
-          <td><a href="#explorador/${r.date}/${r.date}" title="Consultar las observaciones de este día en el Explorador"><strong>${fmtDateES(r.date)}</strong></a></td>
+          <td><a href="#dia/${r.date}" title="Abrir ficha diaria completa del ${r.date}"><strong>${fmtDateES(r.date)}</strong></a></td>
           <td class="mono"><a href="#almanaque/${r.year}">${r.year}</a></td>
           <td class="num val-cell-bar">
             <div class="data-bar-wrap">
@@ -8659,6 +8778,272 @@
   }
 
   /* ------------------------------------------------------------------------
+   * AÑO HIDROLÓGICO (1 oct – 30 sep) Y VALORES DE REFERENCIA COMPLEMENTARIOS
+   * ------------------------------------------------------------------------ */
+  function computeHydrologicalYears(almanacs) {
+    const availYears = getAvailableYears();
+    const buckets = new Map();
+    let maxObservedDate = '';
+
+    availYears.forEach((y) => {
+      const ds = almanacs[y]?.daily_series;
+      if (!ds || !ds.dates) return;
+      for (let i = 0; i < ds.dates.length; i += 1) {
+        const dStr = ds.dates[i];
+        if (!dStr) continue;
+        if (dStr > maxObservedDate) maxObservedDate = dStr;
+        const yr = Number(dStr.slice(0, 4));
+        const mo = Number(dStr.slice(5, 7));
+        const rain = ds.rain_daily ? ds.rain_daily[i] : null;
+        const eto = ds.eto ? ds.eto[i] : null;
+        if (rain === null || rain === undefined) continue;
+
+        const startYr = mo >= 10 ? yr : yr - 1;
+        const endYr = startYr + 1;
+        const key = `${startYr}-${endYr}`;
+        if (!buckets.has(key)) {
+          buckets.set(key, {
+            key,
+            label: `${startYr}–${endYr}`,
+            startYr,
+            endYr,
+            startDate: dStr,
+            endDate: dStr,
+            validDays: 0,
+            rainTotal: 0,
+            rainDays02: 0,
+            rainDays10: 0,
+            etoSum: 0,
+            etoCount: 0,
+            maxDailyRain: null,
+            maxDailyDate: null,
+          });
+        }
+        const b = buckets.get(key);
+        if (dStr < b.startDate) b.startDate = dStr;
+        if (dStr > b.endDate) b.endDate = dStr;
+        b.validDays += 1;
+        b.rainTotal += Number(rain);
+        if (Number(rain) >= 0.2) b.rainDays02 += 1;
+        if (Number(rain) >= 10.0) b.rainDays10 += 1;
+        if (eto !== null && eto !== undefined) {
+          b.etoSum += Number(eto);
+          b.etoCount += 1;
+        }
+        if (b.maxDailyRain === null || Number(rain) > b.maxDailyRain) {
+          b.maxDailyRain = Number(rain);
+          b.maxDailyDate = dStr;
+        }
+      }
+    });
+
+    const minAvail = availYears.length ? availYears[0] : 2022;
+    const years = Array.from(buckets.values())
+      .filter((b) => b.startYr >= minAvail) // Excluye 2021–2022 sin oct–dic 2021
+      .sort((a, b) => a.startYr - b.startYr)
+      .map((b) => {
+        const expectedEnd = `${b.endYr}-09-30`;
+        const isCurrent = maxObservedDate < expectedEnd;
+        const isComplete = !isCurrent && b.validDays >= 300;
+        const rainTotal = Number(b.rainTotal.toFixed(1));
+        const etoTotal = b.etoCount > 0 ? Number(b.etoSum.toFixed(1)) : null;
+        const waterBalance = etoTotal !== null ? Number((rainTotal - etoTotal).toFixed(1)) : null;
+        return {
+          ...b,
+          rainTotal,
+          etoTotal,
+          waterBalance,
+          isCurrent,
+          isComplete,
+        };
+      });
+
+    const completed = years.filter((y) => y.isComplete);
+    const meanRain = completed.length
+      ? Number((completed.reduce((acc, y) => acc + y.rainTotal, 0) / completed.length).toFixed(1))
+      : null;
+
+    return {
+      years,
+      completedCount: completed.length,
+      meanRain,
+      currentHydro: years.find((y) => y.isCurrent) || null,
+    };
+  }
+
+  function computeReferenceClimateSupplementary(almanacs) {
+    const consolidatedYears = getAvailableYears().filter((y) => almanacs[y] && !almanacs[y].is_provisional);
+    const months = [];
+    const avg = (arr) => (arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null);
+
+    for (let mNum = 1; mNum <= 12; mNum += 1) {
+      const tmaxVals = [];
+      const tminVals = [];
+      const humVals = [];
+      const presVals = [];
+      const windVals = [];
+      const solarVals = [];
+      let gustMax = null;
+      let gustDate = null;
+      let gustYear = null;
+      let validYearsCount = 0;
+
+      consolidatedYears.forEach((y) => {
+        const mObj = (almanacs[y]?.monthly || []).find((m) => m.month === mNum);
+        if (!mObj || !mObj.calendar_days || (mObj.valid_days / mObj.calendar_days) < 0.8) return;
+        validYearsCount += 1;
+        if (mObj.temp_max_mean !== null && mObj.temp_max_mean !== undefined) tmaxVals.push(Number(mObj.temp_max_mean));
+        if (mObj.temp_min_mean !== null && mObj.temp_min_mean !== undefined) tminVals.push(Number(mObj.temp_min_mean));
+        if (mObj.humidity_mean !== null && mObj.humidity_mean !== undefined) humVals.push(Number(mObj.humidity_mean));
+        if (mObj.pressure_mean !== null && mObj.pressure_mean !== undefined) presVals.push(Number(mObj.pressure_mean));
+        if (mObj.wind_speed_mean !== null && mObj.wind_speed_mean !== undefined) windVals.push(Number(mObj.wind_speed_mean));
+        if (mObj.solar_max !== null && mObj.solar_max !== undefined) solarVals.push(Number(mObj.solar_max));
+        if (mObj.wind_gust_max !== null && mObj.wind_gust_max !== undefined) {
+          const g = Number(mObj.wind_gust_max);
+          if (gustMax === null || g > gustMax) {
+            gustMax = g;
+            gustDate = mObj.wind_gust_date || null;
+            gustYear = y;
+          }
+        }
+      });
+
+      months.push({
+        month: mNum,
+        name: MONTH_NAMES_ES[mNum - 1],
+        yearsCount: validYearsCount,
+        tempMaxMean: avg(tmaxVals),
+        tempMinMean: avg(tminVals),
+        humidityMean: avg(humVals),
+        pressureMean: avg(presVals),
+        windSpeedMean: avg(windVals),
+        windGustMax: gustMax,
+        windGustDate: gustDate,
+        windGustYear: gustYear,
+        solarMaxMean: avg(solarVals),
+      });
+    }
+
+    const annGust = months.reduce((best, m) => (
+      m.windGustMax !== null && (best === null || m.windGustMax > best.windGustMax) ? m : best
+    ), null);
+
+    return {
+      months,
+      annual: {
+        tempMaxMean: avg(months.map((m) => m.tempMaxMean).filter((v) => v !== null)),
+        tempMinMean: avg(months.map((m) => m.tempMinMean).filter((v) => v !== null)),
+        humidityMean: avg(months.map((m) => m.humidityMean).filter((v) => v !== null)),
+        pressureMean: avg(months.map((m) => m.pressureMean).filter((v) => v !== null)),
+        windSpeedMean: avg(months.map((m) => m.windSpeedMean).filter((v) => v !== null)),
+        windGustMax: annGust ? annGust.windGustMax : null,
+        windGustDate: annGust ? annGust.windGustDate : null,
+        windGustYear: annGust ? annGust.windGustYear : null,
+        solarMaxMean: avg(months.map((m) => m.solarMaxMean).filter((v) => v !== null)),
+      },
+    };
+  }
+
+  function renderHydrologicalYearChart(hydroData) {
+    const canvas = document.getElementById('chart-comp-hydro-year');
+    if (!canvas || typeof Chart === 'undefined' || !hydroData || !hydroData.years.length) return;
+    const pal = getChartPalette();
+    const labels = hydroData.years.map((y) => (y.isCurrent ? `${y.label} (en curso)` : y.label));
+    const values = hydroData.years.map((y) => y.rainTotal);
+    const bgColors = hydroData.years.map((y) => (y.isCurrent ? 'rgba(13, 148, 136, 0.55)' : 'rgba(29, 78, 216, 0.78)'));
+    const datasets = [
+      {
+        type: 'bar',
+        label: 'Lluvia acumulada (mm)',
+        data: values,
+        backgroundColor: bgColors,
+        borderColor: hydroData.years.map((y) => (y.isCurrent ? '#0d9488' : '#1d4ed8')),
+        borderWidth: 1,
+        borderRadius: 3,
+      },
+    ];
+    if (hydroData.meanRain !== null) {
+      datasets.push({
+        type: 'line',
+        label: `Media completos (${fmtNum(hydroData.meanRain, 1)} mm)`,
+        data: labels.map(() => hydroData.meanRain),
+        borderColor: '#b91c1c',
+        borderDash: [6, 4],
+        borderWidth: 2,
+        pointRadius: 0,
+        fill: false,
+      });
+    }
+    registerChart('chart-comp-hydro-year', {
+      type: 'bar',
+      data: { labels, datasets },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { labels: { color: pal.text } },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => `${ctx.dataset.label}: ${fmtNum(ctx.parsed.y, 1)} mm`,
+            },
+          },
+        },
+        scales: {
+          x: { ticks: { color: pal.text }, grid: { display: false } },
+          y: {
+            beginAtZero: true,
+            title: { display: true, text: 'Precipitación (mm)', color: pal.text },
+            ticks: { color: pal.text },
+            grid: { color: pal.grid },
+          },
+        },
+      },
+    }, 'Precipitación acumulada por año hidrológico');
+  }
+
+  function exportHydrologicalYearsToExcel(hydroData) {
+    if (!hydroData || !hydroData.years) return;
+    const rows = [
+      ['Año hidrológico', 'Estado', 'Inicio', 'Fin', 'Días obs.', 'Lluvia total (mm)', 'Días >= 0,2 mm', 'Días >= 10 mm', 'ET0 (mm)', 'Balance P - ET0 (mm)', 'Máxima 24 h (mm)', 'Fecha máxima'],
+      ...hydroData.years.map((hy) => [
+        hy.label,
+        hy.isCurrent ? 'En curso' : (hy.isComplete ? 'Completo' : 'Parcial'),
+        hy.startDate,
+        hy.endDate,
+        hy.validDays,
+        hy.rainTotal,
+        hy.rainDays02,
+        hy.rainDays10,
+        hy.etoTotal,
+        hy.waterBalance,
+        hy.maxDailyRain,
+        hy.maxDailyDate || '',
+      ]),
+    ];
+    exportWorkbookToXLSX({ 'Anos_Hidrologicos': rows }, 'meteoriotuerto_anos_hidrologicos.xlsx');
+  }
+
+  function exportReferenceSupplementaryToExcel(refSuppData) {
+    if (!refSuppData || !refSuppData.months) return;
+    const rows = [
+      ['Mes', 'Años válidos', 'T. máx. media (°C)', 'T. mín. media (°C)', 'Humedad media (%)', 'Presión media (hPa)', 'Viento medio (km/h)', 'Racha máx. abs. (km/h)', 'Fecha racha', 'Solar máx. media (W/m²)'],
+      ...refSuppData.months.map((m) => [
+        m.name,
+        m.yearsCount,
+        m.tempMaxMean !== null ? Number(m.tempMaxMean.toFixed(1)) : null,
+        m.tempMinMean !== null ? Number(m.tempMinMean.toFixed(1)) : null,
+        m.humidityMean !== null ? Number(m.humidityMean.toFixed(1)) : null,
+        m.pressureMean !== null ? Number(m.pressureMean.toFixed(1)) : null,
+        m.windSpeedMean !== null ? Number(m.windSpeedMean.toFixed(1)) : null,
+        m.windGustMax !== null ? Number(m.windGustMax.toFixed(1)) : null,
+        m.windGustDate || '',
+        m.solarMaxMean !== null ? Number(m.solarMaxMean.toFixed(0)) : null,
+      ]),
+    ];
+    exportWorkbookToXLSX({ 'Referencia_2022_2025': rows }, 'meteoriotuerto_valores_referencia_2022_2025.xlsx');
+  }
+
+  /* ------------------------------------------------------------------------
    * VISTA 5: COMPARATIVAS ENTRE AÑOS
    * ------------------------------------------------------------------------ */
   async function renderComparativas() {
@@ -8683,37 +9068,45 @@
       return vals.length ? Math.min(...vals.map(Number)) : null;
     };
 
-    // Cómputo del calendario fenológico multianual
-    const compYears = [2022, 2023, 2024, 2025, 2026];
-    const phenoByYear = {};
-    compYears.forEach((y) => {
-      phenoByYear[y] = computePhenologicalCalendar(almanacs[y]?.daily_series);
-    });
+    // Cómputo del Año Hidrológico (1 de octubre – 30 de septiembre) y Valores de referencia complementarios (2022–2025)
+    const hydroData = computeHydrologicalYears(almanacs);
+    const refSuppData = computeReferenceClimateSupplementary(almanacs);
 
-    const phenoCompRowsHtml = PHENOLOGY_EVENTS.map((ev) => {
-      const cellsHtml = compYears.map((y) => {
-        const val = phenoByYear[y]?.[ev.key];
-        if (val) {
-          return `<td><span class="pheno-badge-date">${fmtDateES(val, false)}</span></td>`;
-        }
-        if (y === 2026) {
-          return `<td><span class="pheno-badge-pending">Pendiente</span></td>`;
-        }
-        return `<td><span class="pheno-badge-pending">—</span></td>`;
-      }).join('');
-
+    const hydroRowsHtml = hydroData.years.map((hy) => {
+      const anomRain = (hy.isComplete && hydroData.meanRain !== null) ? (hy.rainTotal - hydroData.meanRain) : null;
+      const anomPct = (anomRain !== null && hydroData.meanRain > 0) ? ((anomRain / hydroData.meanRain) * 100) : null;
+      const statusBadge = hy.isCurrent
+        ? '<span class="badge badge-provisional">En curso</span>'
+        : (!hy.isComplete ? '<span class="badge">Parcial</span>' : '<span class="badge badge-complete">Completo</span>');
       return `
         <tr>
-          <td>
-            <strong>${ev.icon} ${escapeHtml(ev.name)}</strong>
-            <span style="display:block; font-size:0.75rem; color:var(--txt-muted)">${escapeHtml(ev.subtitle)}</span>
-          </td>
-          <td style="font-size:0.82rem; color:var(--txt-secondary)">${escapeHtml(ev.criteria)}</td>
-          ${cellsHtml}
-          <td style="font-weight:700; color:var(--txt-primary)">${escapeHtml(ev.typicalDate)}</td>
+          <td class="mono"><strong>${hy.label}</strong> ${statusBadge}</td>
+          <td class="mono" style="font-size:0.82rem;color:var(--txt-secondary)">${hy.startDate} → ${hy.endDate}</td>
+          <td class="num">${hy.validDays} d</td>
+          <td class="num" style="color:var(--accent-rain)"><strong>${fmtNum(hy.rainTotal, 1)} mm</strong></td>
+          <td class="num">${anomPct !== null ? fmtSignNum(anomPct, 1, '%') : '—'}</td>
+          <td class="num">${hy.rainDays02} d</td>
+          <td class="num">${hy.rainDays10} d</td>
+          <td class="num">${hy.etoTotal !== null ? `${fmtNum(hy.etoTotal, 1)} mm` : '—'}</td>
+          <td class="num" style="color:${(hy.waterBalance ?? 0) >= 0 ? '#059669' : '#dc2626'}"><strong>${hy.waterBalance !== null ? fmtSignNum(hy.waterBalance, 1, 'mm') : '—'}</strong></td>
+          <td class="num">${hy.maxDailyRain !== null ? `<a href="#dia/${hy.maxDailyDate}" title="Abrir ficha del ${hy.maxDailyDate}">${fmtNum(hy.maxDailyRain, 1)} mm</a> <small class="mono">(${hy.maxDailyDate})</small>` : '—'}</td>
         </tr>
       `;
     }).join('');
+
+    const refSuppRowsHtml = refSuppData.months.map((m) => `
+      <tr>
+        <td><strong>${m.name}</strong></td>
+        <td class="num">${m.yearsCount}</td>
+        <td class="num">${fmtNum(m.tempMaxMean, 1)} °C</td>
+        <td class="num">${fmtNum(m.tempMinMean, 1)} °C</td>
+        <td class="num">${fmtNum(m.humidityMean, 1)} %</td>
+        <td class="num">${fmtNum(m.pressureMean, 1)} hPa</td>
+        <td class="num">${fmtNum(m.windSpeedMean, 1)} km/h</td>
+        <td class="num">${m.windGustMax !== null ? (m.windGustDate ? `<a href="#dia/${m.windGustDate}" title="Abrir ficha del ${m.windGustDate}"><strong>${fmtNum(m.windGustMax, 1)} km/h</strong></a> <small>(${m.windGustYear})</small>` : `<strong>${fmtNum(m.windGustMax, 1)} km/h</strong>`) : '—'}</td>
+        <td class="num">${m.solarMaxMean !== null ? `${fmtNum(m.solarMaxMean, 0)} W/m²` : '—'}</td>
+      </tr>
+    `).join('');
 
     const tableRowsHtml = rows.map((r) => `
       <tr>
@@ -8980,7 +9373,7 @@
       <section class="section-block seasonal-section" id="seasonal-comparison-section" aria-labelledby="seasonal-heading">
         <div class="section-header">
           <div>
-            <h3 id="seasonal-heading" class="section-title">🍂 Climatología estacional comparada (Trimestres canónicos DJF, MAM, JJA, SON)</h3>
+            <h3 id="seasonal-heading" class="section-title">${getMeteoIcon('calendar-otd', { className: 'meteo-icon-sm' })} Climatología estacional comparada (Trimestres canónicos DJF, MAM, JJA, SON)</h3>
             <p class="section-subtitle">
               Evolución interanual de los 4 trimestres climáticos canónicos de la Organización Meteorológica Mundial (OMM): Invierno (DJF), Primavera (MAM), Verano (JJA) y Otoño (SON)
             </p>
@@ -9301,32 +9694,32 @@
               <div class="q-record-item">
                 <span class="q-rec-title">Máxima absoluta</span>
                 <span class="q-rec-val" style="color:var(--accent-heat)">${fmtNum(q5Rec.temp_max_abs?.value ?? 42.1, 1)} °C</span>
-                <span class="q-rec-date">${fmtDateES(q5Rec.temp_max_abs?.date || '2024-08-11', false)} (Calor extremo)</span>
+                <span class="q-rec-date"><a href="#dia/${q5Rec.temp_max_abs?.date || '2024-08-11'}">${fmtDateES(q5Rec.temp_max_abs?.date || '2024-08-11', false)}</a> (Calor extremo)</span>
               </div>
               <div class="q-record-item">
                 <span class="q-rec-title">Mínima absoluta</span>
                 <span class="q-rec-val" style="color:var(--accent-cold)">${fmtNum(q5Rec.temp_min_abs?.value ?? -3.1, 1)} °C</span>
-                <span class="q-rec-date">${fmtDateES(q5Rec.temp_min_abs?.date || '2024-01-20', false)} (Inversión térmica)</span>
+                <span class="q-rec-date"><a href="#dia/${q5Rec.temp_min_abs?.date || '2024-01-20'}">${fmtDateES(q5Rec.temp_min_abs?.date || '2024-01-20', false)}</a> (Inversión térmica)</span>
               </div>
               <div class="q-record-item">
                 <span class="q-rec-title">Precipitación 24 h</span>
                 <span class="q-rec-val" style="color:var(--accent-rain)">${fmtNum(q5Rec.rain_max_daily?.value ?? 125.9, 1)} mm</span>
-                <span class="q-rec-date">${fmtDateES(q5Rec.rain_max_daily?.date || '2023-01-16', false)} (Borrasca Fien)</span>
+                <span class="q-rec-date"><a href="#dia/${q5Rec.rain_max_daily?.date || '2023-01-16'}">${fmtDateES(q5Rec.rain_max_daily?.date || '2023-01-16', false)}</a> (Borrasca Fien)</span>
               </div>
               <div class="q-record-item">
                 <span class="q-rec-title">Racha máxima</span>
                 <span class="q-rec-val" style="color:var(--txt-primary)">${fmtNum(q5Rec.wind_gust_max?.value ?? 97.2, 1)} km/h</span>
-                <span class="q-rec-date">${fmtDateES(q5Rec.wind_gust_max?.date || '2024-02-08', false)} (Vendaval Karlotta)</span>
+                <span class="q-rec-date"><a href="#dia/${q5Rec.wind_gust_max?.date || '2024-02-08'}">${fmtDateES(q5Rec.wind_gust_max?.date || '2024-02-08', false)}</a> (Vendaval Karlotta)</span>
               </div>
               <div class="q-record-item">
                 <span class="q-rec-title">Oscilación térmica 24 h</span>
                 <span class="q-rec-val" style="color:var(--accent-heat)">${fmtNum(q5Rec.max_daily_amplitude?.value ?? 25.2, 1)} °C</span>
-                <span class="q-rec-date">${fmtDateES(q5Rec.max_daily_amplitude?.date || '2026-07-06', false)} (Amplitud récord)</span>
+                <span class="q-rec-date"><a href="#dia/${q5Rec.max_daily_amplitude?.date || '2026-07-06'}">${fmtDateES(q5Rec.max_daily_amplitude?.date || '2026-07-06', false)}</a> (Amplitud récord)</span>
               </div>
               <div class="q-record-item">
                 <span class="q-rec-title">Intensidad máx. lluvia</span>
                 <span class="q-rec-val" style="color:var(--accent-rain)">${fmtNum(q5Rec.rain_rate_max?.value ?? 145.2, 1)} mm/h</span>
-                <span class="q-rec-date">${fmtDateES(q5Rec.rain_rate_max?.date || '2025-06-10', false)} (Convectiva)</span>
+                <span class="q-rec-date"><a href="#dia/${q5Rec.rain_rate_max?.date || '2025-06-10'}">${fmtDateES(q5Rec.rain_rate_max?.date || '2025-06-10', false)}</a> (Convectiva)</span>
               </div>
             </div>
           </div>
@@ -9385,43 +9778,117 @@
         </p>
       </section>
 
-      <!-- Calendario histórico agroclimático y fenológico de Riotuerto -->
-      <section class="section-block" aria-labelledby="sec-phenology-title">
+      <!-- Año hidrológico (1 de octubre – 30 de septiembre) -->
+      <section class="section-block" id="sec-hydrological-year" aria-labelledby="sec-hydro-title">
         <div class="section-header">
           <div>
-            <div class="editorial-kicker">FENOLOGÍA Y RITMOS DEL VALLE · SERIE HISTÓRICA 2022–2026</div>
-            <h3 id="sec-phenology-title" class="section-title">Calendario histórico de labores cotidianas y agroclimatología</h3>
+            <div class="editorial-kicker">CICLO PLUVIOMÉTRICO CANÓNICO · 1 DE OCTUBRE – 30 DE SEPTIEMBRE</div>
+            <h3 id="sec-hydro-title" class="section-title">${getMeteoIcon('rain-gauge', { className: 'meteo-icon-sm' })} Balance por año hidrológico (2022–2027)</h3>
             <p class="section-subtitle">
-              Comparativa interanual de fechas exactas en que se alcanzaron los umbrales biofísicos para calderas, huertas, siegas, robots cortacésped y setas
+              Contabilidad pluviométrica e hídrica según el año hidrológico estándar en España (de octubre a septiembre), complementaria al año natural
             </p>
           </div>
           <div>
-            <button type="button" id="btn-export-phenology-xlsx" class="btn btn-excel">
-              ${getMeteoIcon('download', { className: 'meteo-icon-sm' })} Exportar calendario agroclimático (.xlsx)
+            <button type="button" id="btn-export-hydro-xlsx" class="btn btn-excel">
+              ${getMeteoIcon('download', { className: 'meteo-icon-sm' })} Exportar años hidrológicos (.xlsx)
+            </button>
+          </div>
+        </div>
+
+        <div class="chart-card" style="margin-bottom:20px">
+          <div class="chart-header">
+            <div>
+              <h4 class="chart-title">Precipitación acumulada por año hidrológico (mm)</h4>
+              <span class="chart-subtitle">Media de ejercicios hidrológicos completos (${hydroData.completedCount} años): ${hydroData.meanRain !== null ? `${fmtNum(hydroData.meanRain, 1)} mm` : '—'}</span>
+            </div>
+            <div class="chart-actions">
+              ${renderChartExportBtn('chart-comp-hydro-year', 'Lluvia por año hidrológico en Riotuerto')}
+            </div>
+          </div>
+          <div class="chart-canvas-wrap chart-canvas-sm">
+            <canvas id="chart-comp-hydro-year" role="img" aria-label="Gráfico de precipitación acumulada por año hidrológico" aria-describedby="chart-comp-hydro-year-a11y-desc"></canvas>
+          </div>
+          ${renderChartPlateFooter('chart-comp-hydro-year')}
+        </div>
+
+        <div class="table-responsive">
+          <table class="data-table">
+            <caption class="table-caption">Balance pluviométrico e hídrico por año hidrológico (1 de octubre – 30 de septiembre)</caption>
+            <thead>
+              <tr>
+                <th scope="col">Año hidrológico</th>
+                <th scope="col">Periodo observado</th>
+                <th scope="col" class="num">Días obs.</th>
+                <th scope="col" class="num">Lluvia total</th>
+                <th scope="col" class="num">Desv. vs media</th>
+                <th scope="col" class="num">Días ≥0,2 mm</th>
+                <th scope="col" class="num">Días ≥10 mm</th>
+                <th scope="col" class="num">ET₀ total</th>
+                <th scope="col" class="num">Balance (P − ET₀)</th>
+                <th scope="col" class="num">Máxima 24 h</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${hydroRowsHtml}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Valores climatológicos de referencia complementarios (2022–2025) -->
+      <section class="section-block" id="sec-ref-climate-supp" aria-labelledby="sec-ref-supp-title">
+        <div class="section-header">
+          <div>
+            <div class="editorial-kicker">VALORES CLIMATOLÓGICOS DE REFERENCIA · SERIE CONSOLIDADA 2022–2025</div>
+            <h3 id="sec-ref-supp-title" class="section-title">${getMeteoIcon('barometer', { className: 'meteo-icon-sm' })} Cuadro mensual de referencia: humedad, presión, viento e irradiancia</h3>
+            <p class="section-subtitle">
+              Referencia provisional mensual de los años consolidados (2022–2025, meses con cobertura ≥ 80 %), complementaria a la tabla termo-pluviométrica del quinquenio
+            </p>
+          </div>
+          <div>
+            <button type="button" id="btn-export-ref-supp-xlsx" class="btn btn-excel">
+              ${getMeteoIcon('download', { className: 'meteo-icon-sm' })} Exportar cuadro de referencia (.xlsx)
             </button>
           </div>
         </div>
 
         <div class="table-responsive">
           <table class="data-table">
-            <caption class="table-caption">Calendario histórico de labores cotidianas y agroclimatología por año (2022–2026)</caption>
+            <caption class="table-caption">Valores climatológicos mensuales de referencia (2022–2025): temperaturas medias extremas, humedad, presión, viento e irradiancia</caption>
             <thead>
               <tr>
-                <th scope="col">Labor o actividad cotidiana</th>
-                <th scope="col">Criterio agroclimático</th>
-                <th scope="col">2022</th>
-                <th scope="col">2023</th>
-                <th scope="col">2024</th>
-                <th scope="col">2025</th>
-                <th scope="col">2026 (Avance)</th>
-                <th scope="col">Fecha media habitual</th>
+                <th scope="col">Mes</th>
+                <th scope="col" class="num">Años vál.</th>
+                <th scope="col" class="num">T. máx. media</th>
+                <th scope="col" class="num">T. mín. media</th>
+                <th scope="col" class="num">Humedad media</th>
+                <th scope="col" class="num">Presión media</th>
+                <th scope="col" class="num">Viento medio</th>
+                <th scope="col" class="num">Racha máx. abs.</th>
+                <th scope="col" class="num">Solar máx. media</th>
               </tr>
             </thead>
             <tbody>
-              ${phenoCompRowsHtml}
+              ${refSuppRowsHtml}
             </tbody>
+            <tfoot>
+              <tr>
+                <td><strong>MEDIA / EXTREMO ANUAL</strong></td>
+                <td class="num">2022–2025</td>
+                <td class="num"><strong>${fmtNum(refSuppData.annual.tempMaxMean, 1)} °C</strong></td>
+                <td class="num"><strong>${fmtNum(refSuppData.annual.tempMinMean, 1)} °C</strong></td>
+                <td class="num"><strong>${fmtNum(refSuppData.annual.humidityMean, 1)} %</strong></td>
+                <td class="num"><strong>${fmtNum(refSuppData.annual.pressureMean, 1)} hPa</strong></td>
+                <td class="num"><strong>${fmtNum(refSuppData.annual.windSpeedMean, 1)} km/h</strong></td>
+                <td class="num">${refSuppData.annual.windGustMax !== null ? (refSuppData.annual.windGustDate ? `<a href="#dia/${refSuppData.annual.windGustDate}"><strong>${fmtNum(refSuppData.annual.windGustMax, 1)} km/h</strong></a> <small>(${refSuppData.annual.windGustYear})</small>` : `<strong>${fmtNum(refSuppData.annual.windGustMax, 1)} km/h</strong>`) : '—'}</td>
+                <td class="num"><strong>${refSuppData.annual.solarMaxMean !== null ? `${fmtNum(refSuppData.annual.solarMaxMean, 0)} W/m²` : '—'}</strong></td>
+              </tr>
+            </tfoot>
           </table>
         </div>
+        <p style="font-size:0.84rem; color:var(--txt-secondary); margin:12px 0 0 0; line-height:1.5">
+          <strong>Nota:</strong> El calendario fenológico y agroclimático multianual (calderas, siegas, huerta y setas) se consulta de forma unificada en <a href="#cotidiano">Riotuerto cotidiano</a>.
+        </p>
       </section>
 
       <!-- Viñeta de remate tipográfico (EVO-047) -->
@@ -9439,8 +9906,12 @@
       exportComparisonsSynopticToExcel(comp);
     });
 
-    document.getElementById('btn-export-phenology-xlsx')?.addEventListener('click', () => {
-      exportPhenologyCalendarToExcel(almanacs);
+    document.getElementById('btn-export-hydro-xlsx')?.addEventListener('click', () => {
+      exportHydrologicalYearsToExcel(hydroData);
+    });
+
+    document.getElementById('btn-export-ref-supp-xlsx')?.addEventListener('click', () => {
+      exportReferenceSupplementaryToExcel(refSuppData);
     });
 
     document.getElementById('btn-export-seasonal-xlsx')?.addEventListener('click', () => {
@@ -9457,6 +9928,7 @@
 
     renderHeadToHeadComparator(comp);
     renderComparisonCharts(comp);
+    renderHydrologicalYearChart(hydroData);
     initSeasonalComparison(comp);
   }
 
@@ -9750,7 +10222,7 @@
     h2hContainer.innerHTML = `
       <div class="section-header">
         <div>
-          <h3 id="h2h-heading" class="section-title">⚔️ Comparador cara a cara (Periodo A frente a Periodo B)</h3>
+          <h3 id="h2h-heading" class="section-title">Comparador cara a cara (Periodo A frente a Periodo B)</h3>
           <p class="section-subtitle">
             Seleccione dos años completos o dos meses específicos para calcular sus diferencias exactas (Δ = B − A) y superponer sus curvas
           </p>
@@ -11678,7 +12150,7 @@
       <section class="section-block" aria-labelledby="sec-opendata-sig">
         <div class="section-header">
           <div>
-            <h3 id="sec-opendata-sig" class="section-title">🗺️ Interoperabilidad SIG (GeoJSON), esquema técnico y datos abiertos</h3>
+            <h3 id="sec-opendata-sig" class="section-title">Interoperabilidad SIG (GeoJSON), esquema técnico y datos abiertos</h3>
             <p class="section-subtitle">
               Recursos estandarizados para Sistemas de Información Geográfica (QGIS, ArcGIS) y análisis científico en Python o R
             </p>
@@ -11742,7 +12214,7 @@
         <div class="section-header">
           <div>
             <div class="editorial-kicker">MONITORIZACIÓN Y RESILIENCIA DEL ARCHIVO DIGITAL (EVO-039)</div>
-            <h3 id="sec-pipeline-health" class="section-title">⚡ Sensor de frescura y telemetría de sincronización en la nube</h3>
+            <h3 id="sec-pipeline-health" class="section-title">Sensor de frescura y telemetría de sincronización en la nube</h3>
             <p class="section-subtitle">
               Diagnóstico de salud del flujo de consolidación automática en GitHub Actions y política de ventanas horarias
             </p>
@@ -11795,7 +12267,7 @@
             </ol>
             <div style="margin-top:12px">
               <a href="https://github.com/egofer/meteoriotuerto-web/actions" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="font-size:0.85rem">
-                ⚡ Ver telemetría en GitHub Actions ↗
+                Ver telemetría en GitHub Actions ↗
               </a>
             </div>
           </div>
@@ -12763,7 +13235,7 @@
             <div class="phenology-box">
               <div class="phenology-header">
                 <h4 style="margin: 0 0 4px 0; font-size: 1.15rem; font-family: var(--font-serif); color: var(--txt-primary);">
-                  📅 Calendario fenológico y agroclimático de Riotuerto (${alm.year})
+                  Calendario fenológico y agroclimático de Riotuerto (${alm.year})
                 </h4>
                 <p style="margin: 0; font-size: 0.85rem; color: var(--txt-muted);">
                   Fechas exactas del año en que se alcanzaron los umbrales bioclimáticos para calderas, siegas, robots cortacésped, huerta y setas frente a la media habitual
@@ -12802,7 +13274,7 @@
             </div>
             <div>
               <button type="button" id="btn-export-phenology-cotidiano-xlsx" class="btn btn-excel">
-                📊 Descargar calendario agroclimático (.xlsx)
+                ${getMeteoIcon('download', { className: 'meteo-icon-sm' })} Descargar calendario agroclimático (.xlsx)
               </button>
             </div>
           </div>
@@ -12843,7 +13315,7 @@
             </div>
             <div class="btn-group">
               <button type="button" class="btn btn-primary btn-excel" id="btn-export-festivals-xlsx">
-                📥 Descargar monografía de festividades (.xlsx)
+                ${getMeteoIcon('download', { className: 'meteo-icon-sm' })} Descargar monografía de festividades (.xlsx)
               </button>
             </div>
           </div>
@@ -13048,6 +13520,14 @@
       });
     }
 
+    // Ficha diaria enlazable: #dia/AAAA-MM-DD -> #explorador/AAAA-MM-DD/AAAA-MM-DD
+    if (route === 'dia') {
+      route = 'explorador';
+      if (param && /^\d{4}-\d{2}-\d{2}$/.test(param)) {
+        subparam = param;
+      }
+    }
+
     // Compatibilidad y redirección para #fiestas -> #cotidiano/fiestas
     if (route === 'fiestas') {
       route = 'cotidiano';
@@ -13081,7 +13561,7 @@
    * ------------------------------------------------------------------------ */
   function updateDocumentMetadata(route, param, subparam, idx) {
     let title = 'MeteoRiotuerto — Anuario climatológico de Riotuerto';
-    let desc = 'Archivo histórico, anuario estadístico y notario del clima del municipio de Riotuerto (Barrio de Arriba, Cantabria, 115 m s. n. m.). Observaciones, almanaques anuales, récords, comparativas y metodología.';
+    let desc = 'Archivo histórico, anuario estadístico y notario del clima del municipio de Riotuerto (Barrio de Arriba, Cantabria, 115 m s. n. m.). Observaciones, anuarios meteorológicos, récords, comparativas y metodología.';
     let url = 'https://egofer.github.io/meteoriotuerto-web/';
     let imageRel = 'assets/img/og/og-portada.jpg';
     let imageAlt = 'MeteoRiotuerto — Notario del clima y archivo meteorológico de Barrio de Arriba (Cantabria)';
@@ -13105,7 +13585,7 @@
         : STATE.selectedYear || 2025;
       url = `https://egofer.github.io/meteoriotuerto-web/#almanaque/${targetYear}`;
       imageRel = `assets/img/og/og-almanaque-${targetYear}.jpg`;
-      imageAlt = `Almanaque meteorológico de Riotuerto ${targetYear} — Barrio de Arriba (Cantabria)`;
+      imageAlt = `Anuario meteorológico de Riotuerto ${targetYear} — Barrio de Arriba (Cantabria)`;
       const headline = YEAR_EDITORIAL_HEADLINES[targetYear] || `Anuario climatológico de ${targetYear}`;
 
       if (subparam) {
@@ -13179,9 +13659,15 @@
         }
       }
     } else if (route === 'explorador') {
-      title = 'Explorador interactivo de series meteorológicas de Riotuerto | MeteoRiotuerto';
-      desc = 'Herramienta científica de consulta, filtrado y descarga de series diarias de temperatura, lluvia, viento y presión (2022–2026).';
-      url = 'https://egofer.github.io/meteoriotuerto-web/#explorador';
+      if (param && /^\d{4}-\d{2}-\d{2}$/.test(param) && (!subparam || subparam === param)) {
+        title = `Ficha diaria: ${fmtDateES(param)} | MeteoRiotuerto`;
+        desc = `Observaciones meteorológicas completas del ${fmtDateES(param)} en Barrio de Arriba (Riotuerto, Cantabria) y comparativa interanual.`;
+        url = `https://egofer.github.io/meteoriotuerto-web/#dia/${param}`;
+      } else {
+        title = 'Explorador interactivo de series meteorológicas de Riotuerto | MeteoRiotuerto';
+        desc = 'Herramienta científica de consulta, filtrado y descarga de series diarias de temperatura, lluvia, viento y presión (2022–2026).';
+        url = 'https://egofer.github.io/meteoriotuerto-web/#explorador';
+      }
       imageRel = 'assets/img/og/og-explorador.jpg';
       imageAlt = 'Explorador de series meteorológicas y multianuales de Riotuerto';
     } else if (route === 'comparativas') {
@@ -13349,10 +13835,16 @@
           }
         }
       } else if (route === 'explorador') {
-        // EVO-031: Preconfigurar explorador desde deep links
+        // EVO-031: Preconfigurar explorador desde deep links (#dia/AAAA-MM-DD o #explorador/...)
+        let openedSingleDay = false;
         if (param && param.match(/^\d{4}-\d{2}-\d{2}$/)) {
           STATE.explorer.dateFrom = param;
           STATE.explorer.dateTo = (subparam && subparam.match(/^\d{4}-\d{2}-\d{2}$/)) ? subparam : param;
+          STATE.explorer.yearFilter = 'all';
+          STATE.explorer.monthFilter = 'all';
+          STATE.explorer.condition = 'all';
+          STATE.explorer.page = 1;
+          openedSingleDay = (STATE.explorer.dateFrom === STATE.explorer.dateTo);
           if (extraparam && EXPLORER_VARIABLES[extraparam]) {
             STATE.explorer.variable = extraparam;
           }
@@ -13367,6 +13859,9 @@
           STATE.explorer.variable = queryParams.var;
         }
         await renderExplorador();
+        if (openedSingleDay) {
+          scrollToTarget = document.getElementById('explorer-single-day-card');
+        }
       } else if (route === 'records') {
         await renderRecords();
         // EVO-031 & EVO-048: Deep link a episodio, ranking, crónicas o extremos

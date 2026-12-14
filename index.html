@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MeteoRiotuerto — Anuario climatológico de Riotuerto</title>
-  <meta name="description" content="Archivo histórico, anuario estadístico y notario del clima del municipio de Riotuerto (Barrio de Arriba, Cantabria, 115 m s. n. m.). Observaciones, almanaques anuales, récords, comparativas y metodología.">
+  <meta name="description" content="Archivo histórico, anuario estadístico y notario del clima del municipio de Riotuerto (Barrio de Arriba, Cantabria, 115 m s. n. m.). Observaciones, anuarios meteorológicos, récords, comparativas y metodología.">
   <meta name="author" content="MeteoRiotuerto · Emilio Gómez Fernández">
   <link rel="canonical" href="https://egofer.github.io/meteoriotuerto-web/">
 
@@ -13,7 +13,7 @@
   <meta property="og:locale" content="es_ES">
   <meta property="og:site_name" content="MeteoRiotuerto">
   <meta property="og:title" content="MeteoRiotuerto — Anuario climatológico de Riotuerto">
-  <meta property="og:description" content="Archivo histórico, anuario estadístico y notario del clima del municipio de Riotuerto (Barrio de Arriba, Cantabria, 115 m s. n. m.). Observaciones, almanaques anuales, récords, comparativas y metodología.">
+  <meta property="og:description" content="Archivo histórico, anuario estadístico y notario del clima del municipio de Riotuerto (Barrio de Arriba, Cantabria, 115 m s. n. m.). Observaciones, anuarios meteorológicos, récords, comparativas y metodología.">
   <meta property="og:url" content="https://egofer.github.io/meteoriotuerto-web/">
   <meta property="og:image" content="https://egofer.github.io/meteoriotuerto-web/assets/img/og/og-portada.jpg">
   <meta property="og:image:secure_url" content="https://egofer.github.io/meteoriotuerto-web/assets/img/og/og-portada.jpg">
@@ -152,7 +152,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- Hoja de estilos principal -->
-  <link rel="stylesheet" href="./src/css/styles.css?v=1.2.17">
+  <link rel="stylesheet" href="./src/css/styles.css?v=1.2.18">
 
   <!-- Aplicar tema guardado o preferencia del sistema operativo antes del pintado para evitar parpadeo (MEJ-011) -->
   <script>
@@ -190,7 +190,7 @@
           <span id="offline-badge-text">Modo sin conexión</span>
         </div>
         <button type="button" id="btn-pwa-install" class="btn-pwa-install" hidden aria-label="Instalar MeteoRiotuerto como aplicación">
-          📱 Instalar app
+          Instalar app
         </button>
         <a href="#portada" class="live-ext-link" id="top-live-weather-link" data-scroll-to="sec-live-weather" title="Consultar tiempo actual en directo de la estación en Barrio de Arriba">
           <span class="pulse-dot" aria-hidden="true"></span>
@@ -250,7 +250,7 @@
         </div>
       </div>
 
-      <nav class="site-nav" aria-label="Navegación principal del almanaque">
+      <nav class="site-nav" aria-label="Navegación principal del anuario">
         <ul class="nav-list" id="main-nav">
           <li>
             <a href="#portada" data-route="portada" class="nav-link active" title="Portada (Alt + 1)">Portada</a>
@@ -280,10 +280,10 @@
               <span class="dropdown-caret" aria-hidden="true">▾</span>
             </a>
             <ul class="nav-dropdown-menu" aria-labelledby="nav-analisis">
-              <li><a href="#explorador" data-route-sub="explorador" class="nav-dropdown-link">🔍 <strong>Explorador histórico</strong><small>Filtros de series diarias y descarga CSV/JSON</small></a></li>
-              <li><a href="#comparativas" data-route-sub="comparativas" class="nav-dropdown-link">⚖️ <strong>Comparativas entre años</strong><small>Duelos cara a cara, balance hídrico y anomalías</small></a></li>
-              <li><a href="#metodologia" data-route-sub="metodologia" class="nav-dropdown-link">📐 <strong>Metodología y calidad</strong><small>Emplazamiento, instrumental, mapa e interoperabilidad</small></a></li>
-              <li><a href="#glosario" data-route-sub="glosario" class="nav-dropdown-link">📖 <strong>Glosario meteorológico</strong><small>36 conceptos y definiciones del valle</small></a></li>
+              <li><a href="#explorador" data-route-sub="explorador" class="nav-dropdown-link"><strong>Explorador histórico</strong><small>Filtros de series diarias y descarga CSV/JSON</small></a></li>
+              <li><a href="#comparativas" data-route-sub="comparativas" class="nav-dropdown-link"><strong>Comparativas entre años</strong><small>Duelos cara a cara, año hidrológico y referencia</small></a></li>
+              <li><a href="#metodologia" data-route-sub="metodologia" class="nav-dropdown-link"><strong>Metodología y calidad</strong><small>Emplazamiento, instrumental, mapa e interoperabilidad</small></a></li>
+              <li><a href="#glosario" data-route-sub="glosario" class="nav-dropdown-link"><strong>Glosario meteorológico</strong><small>36 conceptos y definiciones del valle</small></a></li>
             </ul>
           </li>
           <li class="mobile-only-nav-item">
@@ -376,7 +376,6 @@
           <li><a href="#comparativas">Comparativas entre años</a></li>
           <li><a href="#metodologia">Metodología y control de calidad</a></li>
           <li><a href="#glosario">Glosario meteorológico</a></li>
-          <li><a href="#fiestas">El tiempo en las fiestas de Riotuerto</a></li>
         </ul>
       </div>
       <div class="footer-col">
@@ -390,14 +389,14 @@
           <li><a href="./data/station.geojson" target="_blank" rel="noopener">Ficha cartográfica SIG (GeoJSON)</a></li>
           <li><a href="./data/schema.json" target="_blank" rel="noopener">Diccionario y esquema (JSON Schema)</a></li>
           <li><a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener noreferrer">Licencia: Creative Commons CC BY 4.0 ↗</a></li>
-          <li><span class="pwa-status-text">📱 PWA instalable con navegación sin conexión</span></li>
+          <li><span class="pwa-status-text">PWA instalable con navegación sin conexión</span></li>
         </ul>
       </div>
     </div>
     <div class="container footer-bottom">
       <span>Datos compartidos bajo licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener noreferrer">CC BY 4.0 (Atribución)</a> con fines divulgativos, educativos y científicos citando la fuente <strong>MeteoRiotuerto</strong>.</span>
       <span id="footer-build-stamp" class="mono"></span>
-      <a href="https://github.com/egofer/meteoriotuerto-web/actions" target="_blank" rel="noopener noreferrer" class="footer-actions-link" title="Consultar telemetría y estado de sincronización en GitHub Actions (EVO-039)">⚡ Telemetría Actions ↗</a>
+      <a href="https://github.com/egofer/meteoriotuerto-web/actions" target="_blank" rel="noopener noreferrer" class="footer-actions-link" title="Consultar telemetría y estado de sincronización en GitHub Actions (EVO-039)">Telemetría Actions ↗</a>
     </div>
   </footer>
 
@@ -415,7 +414,7 @@
         <p id="modal-term-short" class="term-modal-short"></p>
         <div id="modal-term-body" class="term-modal-body"></div>
         <div class="term-modal-riotuerto">
-          <div class="riotuerto-tag">🌱 En el microclima de Riotuerto:</div>
+          <div class="riotuerto-tag">En el microclima de Riotuerto:</div>
           <p id="modal-term-riotuerto" class="riotuerto-desc"></p>
         </div>
         <div class="term-modal-footer" id="modal-term-footer" hidden>
@@ -429,6 +428,6 @@
   <!-- Chart.js (v4.4.4 CDN con fallback y carga diferida controlada) -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
   <!-- Lógica principal de la aplicación (SheetJS se carga dinámicamente bajo demanda vía ensureXLSXLoaded, MEJ-003) -->
-  <script src="./src/js/app.js?v=1.2.17" defer></script>
+  <script src="./src/js/app.js?v=1.2.18" defer></script>
 </body>
 </html>

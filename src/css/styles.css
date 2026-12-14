@@ -8852,3 +8852,39 @@ html[data-theme="dark"] .rank-badge-bronze {
   font-size: 0.72rem;
   color: var(--txt-secondary);
 }
+
+.explorer-day-nav-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.explorer-same-day-wrap {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--border-color);
+}
+
+.explorer-same-day-title {
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  margin: 0 0 10px;
+  color: var(--txt-primary);
+}
+
+.explorer-same-day-table tr.same-day-current {
+  background: var(--bg-elevated);
+  font-weight: 600;
+}
+
+@media print {
+  .explorer-day-nav-group,
+  .almanac-tabs-nav {
+    display: none !important;
+  }
+  .explorer-single-day-card {
+    break-inside: avoid;
+    border-color: #999;
+  }
+}
