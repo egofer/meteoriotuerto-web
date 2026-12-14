@@ -786,9 +786,12 @@
     const dir = Number(live.wind_direction_deg);
     const uvi = Number(live.uv_index) || 0;
 
-    if (rainRate >= 10.0) return `${getMeteoIcon('rain-heavy')} <strong>Lluvia torrencial o muy fuerte:</strong> precipitación de alta intensidad en Barrio de Arriba.`;
-    if (rainRate > 0.5) return `${getMeteoIcon('rain-light')} <strong>Lluvia activa:</strong> precipitación en curso en el fondo del valle del Covadal.`;
-    if (rainTotal >= 15.0 && rainRate === 0) return `${getMeteoIcon('rain-light')} <strong>Jornada lluviosa:</strong> acumulación pluviométrica significativa registrada a lo largo del día.`;
+    if (rainRate > 60.0) return `${getMeteoIcon('rain-heavy')} <strong>Lluvia torrencial (&gt; 60 mm/h):</strong> precipitación extrema en curso en Barrio de Arriba.`;
+    if (rainRate > 30.0) return `${getMeteoIcon('rain-heavy')} <strong>Lluvia muy fuerte (30–60 mm/h):</strong> aguacero intenso en el fondo del valle del Covadal.`;
+    if (rainRate > 15.0) return `${getMeteoIcon('rain-heavy')} <strong>Lluvia fuerte (15–30 mm/h):</strong> precipitación intensa en Barrio de Arriba.`;
+    if (rainRate >= 2.0) return `${getMeteoIcon('rain-light')} <strong>Lluvia moderada (2–15 mm/h):</strong> precipitación continua en el valle del Covadal.`;
+    if (rainRate > 0) return `${getMeteoIcon('droplet')} <strong>Lluvia débil / orvallo (&lt; 2 mm/h):</strong> llovizna o precipitación ligera en curso.`;
+    if (rainTotal >= 10.0 && rainRate === 0) return `${getMeteoIcon('rain-light')} <strong>Jornada lluviosa abundante:</strong> acumulado igual o superior a 10 mm registrado a lo largo del día.`;
 
     if (dir >= 135 && dir <= 225 && (gust >= 30 || (t >= 18 && hum <= 65))) {
       return `${getMeteoIcon('wind-foehn')} <strong>Dinámica de Viento Sur (Efecto Foehn):</strong> flujo descendente de la cordillera con aire seco, racheado y calentamiento adiabático en Riotuerto.`;
@@ -2891,13 +2894,17 @@
       let badgeIconName = 'sun-cloud';
       let badgeLabel = 'Seco y templado';
       let badgeClass = 'otd-badge-mild';
-      if (rain >= 20) {
+      if (rain >= 30) {
+        badgeIconName = 'rain-heavy';
+        badgeLabel = 'Lluvia muy fuerte';
+        badgeClass = 'otd-badge-heavy-rain';
+      } else if (rain >= 10) {
         badgeIconName = 'rain-heavy';
         badgeLabel = 'Lluvia abundante';
         badgeClass = 'otd-badge-heavy-rain';
       } else if (rain >= 2) {
         badgeIconName = 'rain-light';
-        badgeLabel = 'Día lluvioso';
+        badgeLabel = 'Lluvia moderada';
         badgeClass = 'otd-badge-rain';
       } else if (rain >= 0.2) {
         badgeIconName = 'droplet';
@@ -12154,11 +12161,17 @@
 
     let badgeText = '⛅ Seco y agradable';
     let badgeClass = 'fest-badge-dry';
-    if (rain >= 10.0) {
+    if (rain >= 30.0) {
+      badgeText = '🌧️ Lluvia muy fuerte';
+      badgeClass = 'fest-badge-rain';
+    } else if (rain >= 10.0) {
       badgeText = '🌧️ Lluvia abundante';
       badgeClass = 'fest-badge-rain';
+    } else if (rain >= 2.0) {
+      badgeText = '🌦️ Lluvia moderada';
+      badgeClass = 'fest-badge-rain';
     } else if (rain >= 0.2) {
-      badgeText = '🌦️ Lluvia débil / orvallo';
+      badgeText = '🌦️ Lluvia débil';
       badgeClass = 'fest-badge-rain';
     } else if (tmax >= 35.0) {
       badgeText = '🔥 Calor extremo / Surada';
