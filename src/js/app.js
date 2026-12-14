@@ -790,7 +790,8 @@
     if (rainRate > 30.0) return `${getMeteoIcon('rain-heavy')} <strong>Lluvia muy fuerte (30–60 mm/h):</strong> aguacero intenso en el fondo del valle del Covadal.`;
     if (rainRate > 15.0) return `${getMeteoIcon('rain-heavy')} <strong>Lluvia fuerte (15–30 mm/h):</strong> precipitación intensa en Barrio de Arriba.`;
     if (rainRate >= 2.0) return `${getMeteoIcon('rain-light')} <strong>Lluvia moderada (2–15 mm/h):</strong> precipitación continua en el valle del Covadal.`;
-    if (rainRate > 0) return `${getMeteoIcon('droplet')} <strong>Lluvia débil / orvallo (&lt; 2 mm/h):</strong> llovizna o precipitación ligera en curso.`;
+    if (rainRate > 0.5) return `${getMeteoIcon('rain-light')} <strong>Lluvia débil (&lt; 2 mm/h):</strong> precipitación ligera en curso en Barrio de Arriba.`;
+    if (rainRate >= 0.1) return `${getMeteoIcon('droplet')} <strong>Orvallo (0,1–0,5 mm/h):</strong> llovizna muy fina en curso en el valle del Covadal.`;
     if (rainTotal >= 10.0 && rainRate === 0) return `${getMeteoIcon('rain-light')} <strong>Jornada lluviosa abundante:</strong> acumulado igual o superior a 10 mm registrado a lo largo del día.`;
 
     if (dir >= 135 && dir <= 225 && (gust >= 30 || (t >= 18 && hum <= 65))) {
