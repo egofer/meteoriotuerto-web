@@ -2895,7 +2895,11 @@
       let badgeIconName = 'sun-cloud';
       let badgeLabel = 'Seco y templado';
       let badgeClass = 'otd-badge-mild';
-      if (rain >= 30) {
+      if (rain >= 60) {
+        badgeIconName = 'rain-heavy';
+        badgeLabel = 'Lluvia torrencial';
+        badgeClass = 'otd-badge-heavy-rain';
+      } else if (rain >= 30) {
         badgeIconName = 'rain-heavy';
         badgeLabel = 'Lluvia muy fuerte';
         badgeClass = 'otd-badge-heavy-rain';
@@ -2907,9 +2911,13 @@
         badgeIconName = 'rain-light';
         badgeLabel = 'Lluvia moderada';
         badgeClass = 'otd-badge-rain';
-      } else if (rain >= 0.2) {
+      } else if (rain > 0.5) {
         badgeIconName = 'droplet';
         badgeLabel = 'Lluvia débil';
+        badgeClass = 'otd-badge-light-rain';
+      } else if (rain >= 0.2) {
+        badgeIconName = 'droplet';
+        badgeLabel = 'Orvallo';
         badgeClass = 'otd-badge-light-rain';
       } else if (tmax >= 28) {
         badgeIconName = 'wind-foehn';
@@ -12162,7 +12170,10 @@
 
     let badgeText = '⛅ Seco y agradable';
     let badgeClass = 'fest-badge-dry';
-    if (rain >= 30.0) {
+    if (rain >= 60.0) {
+      badgeText = '⛈️ Lluvia torrencial';
+      badgeClass = 'fest-badge-rain';
+    } else if (rain >= 30.0) {
       badgeText = '🌧️ Lluvia muy fuerte';
       badgeClass = 'fest-badge-rain';
     } else if (rain >= 10.0) {
@@ -12171,8 +12182,11 @@
     } else if (rain >= 2.0) {
       badgeText = '🌦️ Lluvia moderada';
       badgeClass = 'fest-badge-rain';
-    } else if (rain >= 0.2) {
+    } else if (rain > 0.5) {
       badgeText = '🌦️ Lluvia débil';
+      badgeClass = 'fest-badge-rain';
+    } else if (rain >= 0.2) {
+      badgeText = '💧 Orvallo';
       badgeClass = 'fest-badge-rain';
     } else if (tmax >= 35.0) {
       badgeText = '🔥 Calor extremo / Surada';
