@@ -7410,7 +7410,7 @@
         kpiBox.innerHTML = `
           <div class="kpi-card accent-forest">
             <div class="kpi-label">Jornadas observadas</div>
-            <div class="kpi-value">${fmtNum(validRows.length, 0)} <span class="kpi-unit">días</span></div>
+            <div class="kpi-value">${fmtNum(validRows.length, 0)} <span class="kpi-unit">${validRows.length === 1 ? 'día' : 'días'}</span></div>
             <div class="kpi-meta">Periodo: ${fmtDateES(STATE.explorer.dateFrom, false)} a ${fmtDateES(STATE.explorer.dateTo, false)}</div>
           </div>
           <div class="kpi-card accent-rain">
@@ -7433,7 +7433,7 @@
         kpiBox.innerHTML = `
           <div class="kpi-card accent-forest">
             <div class="kpi-label">Jornadas en la selección</div>
-            <div class="kpi-value">${fmtNum(validRows.length, 0)} <span class="kpi-unit">días</span></div>
+            <div class="kpi-value">${fmtNum(validRows.length, 0)} <span class="kpi-unit">${validRows.length === 1 ? 'día' : 'días'}</span></div>
             <div class="kpi-meta">Periodo: ${fmtDateES(STATE.explorer.dateFrom, false)} a ${fmtDateES(STATE.explorer.dateTo, false)}</div>
           </div>
           <div class="kpi-card accent-rain">
@@ -7794,7 +7794,7 @@
         const idx = ds ? ds.dates.indexOf(r.date) : -1;
         const getV = (key) => (ds && idx >= 0 && ds[key] ? ds[key][idx] : null);
         const wdir = getV('wind_dir');
-        const dirStr = (wdir !== null && wdir !== undefined) ? `${fmtNum(wdir, 0)}° (${degToCardinal(wdir)})` : '—';
+        const dirStr = (wdir !== null && wdir !== undefined) ? `${fmtNum(wdir, 0)}° (${degToSector16(wdir)})` : '—';
         const humMin = getV('humidity_min');
         const humMax = getV('humidity_max');
         const presMin = getV('pressure_rel_min');
