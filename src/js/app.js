@@ -2923,10 +2923,6 @@
         badgeIconName = 'droplet';
         badgeLabel = 'Lluvia débil';
         badgeClass = 'otd-badge-light-rain';
-      } else if (rain >= 0.2) {
-        badgeIconName = 'droplet';
-        badgeLabel = 'Orvallo';
-        badgeClass = 'otd-badge-light-rain';
       } else if (tmax >= 28) {
         badgeIconName = 'wind-foehn';
         badgeLabel = 'Muy cálido / Surada';
@@ -12738,9 +12734,6 @@
       badgeClass = 'fest-badge-rain';
     } else if (rain > 0.5) {
       badgeText = '🌦️ Lluvia débil';
-      badgeClass = 'fest-badge-rain';
-    } else if (rain >= 0.2) {
-      badgeText = '💧 Orvallo';
       badgeClass = 'fest-badge-rain';
     } else if (tmax >= 35.0) {
       badgeText = '🔥 Calor extremo / Surada';
