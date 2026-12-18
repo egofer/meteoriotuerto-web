@@ -1723,7 +1723,7 @@
               <div class="almanac-stat-item">
                 <span>Techo eólico</span>
                 <strong>${fmtNum(y.wind_gust_max_kmh, 1)} km/h</strong>
-                <small>${fmtDateLinkES(y.wind_gust_max_date, false)}</small>
+                <small>${fmtDateES(y.wind_gust_max_date, false)}</small>
               </div>
               <div class="almanac-stat-item">
                 <span>Surada (Foehn)</span>
