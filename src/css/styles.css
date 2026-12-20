@@ -7192,6 +7192,31 @@ html[data-theme="dark"] .offline-badge.online-restored {
   color: var(--txt-primary);
 }
 
+.live-fallback-notice {
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border: 1px solid #d4a373;
+  border-left: 3px solid #9c5221;
+  background: #fdf6ee;
+  color: #5c3114;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.live-fallback-notice strong {
+  color: #3f200b;
+}
+
+.live-fallback-notice code {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.78rem;
+  padding: 0 3px;
+  background: rgba(156, 82, 33, 0.08);
+}
+
 /* ==========================================================================
    MEJ-010: Accesibilidad - Soporte para preferencia prefers-reduced-motion
    Desactiva animaciones, pulsaciones continuas y desplazamientos suaves

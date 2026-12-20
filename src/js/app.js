@@ -303,6 +303,7 @@
     'sprout': '<svg class="{CLASS}" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 20h10M12 20v-8M12 12c0-4 3-6 7-6-1 4-3 6-7 6zM12 15c0-3-2-5-5-5 1 3 2 5 5 5z"/></svg>',
     'download': '<svg class="{CLASS}" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>',
     'search': '<svg class="{CLASS}" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>',
+    'alert': '<svg class="{CLASS}" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0zM12 9v4M12 17h.01"/></svg>',
   };
 
   function getMeteoIcon(name, options = {}) {
@@ -2449,7 +2450,7 @@
     const isLive = live.source_type === 'live_api';
     const badgeText = isLive
       ? `Tiempo real · Weather Underground (${live.station_id || 'IRIOTU1'})`
-      : 'Última observación · Estación Barrio de Arriba';
+      : 'Sin señal en directo · Último dato consolidado';
     const badgeClass = isLive ? 'live-badge' : 'live-badge badge-offline';
     const liveTime = live.time || (live.timestamp_str ? (live.timestamp_str.includes(' ') ? live.timestamp_str.split(' ')[1].substring(0, 5) : live.timestamp_str) : '—');
     const liveDate = live.date || (live.timestamp_str ? (live.timestamp_str.includes(' ') ? live.timestamp_str.split(' ')[0] : '') : '');
@@ -2546,6 +2547,15 @@
           </a>
         </div>
       </div>
+
+      ${!isLive ? `
+      <div class="live-fallback-notice" role="alert">
+        <span aria-hidden="true">${getMeteoIcon('alert', { className: 'meteo-icon-sm' })}</span>
+        <div>
+          <strong>Incidencia en el enlace en directo:</strong>
+          Weather Underground (<code>${escapeHtml(live.station_id || 'IRIOTU1')}</code>) no está devolviendo observaciones recientes en este momento. Se muestra la última lectura consolidada del archivo (${fmtDateES(liveDate, false)} · ${escapeHtml(liveTime)} h).
+        </div>
+      </div>` : ''}
 
       ${synopticPillHtml ? `<div class="live-synoptic-pill" role="status">${synopticPillHtml}</div>` : ''}
 
