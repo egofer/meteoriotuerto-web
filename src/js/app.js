@@ -2528,7 +2528,9 @@
             <span>${badgeText}</span>
           </span>
           <h3 id="live-weather-heading" class="live-weather-title">Tiempo actual en Barrio de Arriba</h3>
-          <span class="live-weather-time">Observación del <strong>${fmtDateES(liveDate, false)}</strong> a las <strong>${escapeHtml(liveTime)} h</strong>${relTime ? ` <em class="live-rel-time">(${relTime})</em>` : ''}</span>
+          ${isLive
+            ? `<span class="live-weather-time">Observación del <strong>${fmtDateES(liveDate, false)}</strong> a las <strong>${escapeHtml(liveTime)} h</strong>${relTime ? ` <em class="live-rel-time">(${relTime})</em>` : ''}</span>`
+            : `<span class="live-weather-time">Sin observaciones recientes en directo</span>`}
           ${solarHtml}
           ${lunarHtml}
         </div>
@@ -2553,10 +2555,9 @@
         <span aria-hidden="true">${getMeteoIcon('alert', { className: 'meteo-icon-sm' })}</span>
         <div>
           <strong>Incidencia en el enlace en directo:</strong>
-          Weather Underground (<code>${escapeHtml(live.station_id || 'IRIOTU1')}</code>) no está devolviendo observaciones recientes en este momento. Se muestra la última lectura consolidada del archivo (${fmtDateES(liveDate, false)} · ${escapeHtml(liveTime)} h).
+          Weather Underground (<code>${escapeHtml(live.station_id || 'IRIOTU1')}</code>) no está devolviendo observaciones recientes en este momento. Para evitar confusiones, no se muestran lecturas actuales.${liveDate ? ` Puede consultar la última jornada consolidada en el archivo: <a href="#dia/${escapeHtml(liveDate)}" class="date-link">${fmtDateES(liveDate, false)}</a>.` : ''}
         </div>
-      </div>` : ''}
-
+      </div>` : `
       ${synopticPillHtml ? `<div class="live-synoptic-pill" role="status">${synopticPillHtml}</div>` : ''}
 
       <div class="live-kpi-grid" aria-label="Condiciones meteorológicas actuales">
@@ -2632,7 +2633,7 @@
         </div>
       </div>
 
-      ${contrastHtml}
+      ${contrastHtml}`}
     `;
 
     // Conectar evento de actualización inmediata
