@@ -3,7 +3,7 @@
 Publicación digital, archivo histórico y notario del clima local de **Barrio de Arriba, municipio de Riotuerto (Cantabria, España · 115 m s. n. m.)**, elaborada a partir de los registros instrumentales de la estación meteorológica automática **MeteoRiotuerto**.
 
 - **Web en producción:** [https://egofer.github.io/meteoriotuerto-web/](https://egofer.github.io/meteoriotuerto-web/)
-- **Última actualización documental:** `2026-12-18`
+- **Última actualización documental:** `2026-12-20`
 
 ---
 
@@ -20,10 +20,10 @@ Publicación digital, archivo histórico y notario del clima local de **Barrio d
 
 ## Objetivos iniciales y alcance alcanzado
 
-- **Estado actual:** Proyecto finalizado en su alcance planificado (`EVO-001` a `EVO-049`, `MEJ-001` a `MEJ-012`, actuaciones de auditoría `ACT-01` a `ACT-10` e incidencias `INC-001` a `INC-033` cerradas) y en **operación continua** mediante sincronización diaria automatizada en GitHub Actions.
+- **Estado actual:** Proyecto finalizado en su alcance planificado (`EVO-001` a `EVO-049`, `MEJ-001` a `MEJ-012`, actuaciones de auditoría `ACT-01` a `ACT-10` e incidencias `INC-001` a `INC-035` cerradas) y en **operación continua** mediante sincronización diaria automatizada en GitHub Actions (con respaldo bidireccional consola `33161` ↔ gateway `GW1200` `276597`).
 - **Principales resultados obtenidos:**
-  - *Pipeline* reproducible en Python (`scripts/`) con depuración no destructiva, validación física y generación atómica de 12 archivos JSON/GeoJSON minificados en `data/` (`1.778` días observados consolidados hasta `2026-12-16`).
-  - Aplicación web estática (SPA + PWA *offline* `v1.2.18`) con portada editorial compacta (incluyendo fase lunar y efemérides solares en tiempo actual), anuarios meteorológicos (2022–2026) con sumario numerado por capítulos y hoja mensual imprimible en A4 (`1` línea por día), cápsulas intradiarias de eclipses solares (2025 y 2026), comparativa *Year-to-Date* y ficha resumen «Anuario en una lámina» (1 página A4 / PNG), sección de acontecimientos y récords, cuaderno agroclimático y de festividades (`#cotidiano`), comparativas multianuales con año hidrológico (`1 oct – 30 sep`), valores de referencia (`2022–2025`) y normales OMM (`#comparativas`), ficha diaria enlazable (`#dia/AAAA-MM-DD`) integrada en el explorador (`#explorador`), metodología (`#metodologia`) y glosario (`#glosario`).
+  - *Pipeline* reproducible en Python (`scripts/`) con depuración no destructiva, validación física y generación atómica de 12 archivos JSON/GeoJSON minificados en `data/` (`1.782` días observados consolidados hasta `2026-12-20`).
+  - Aplicación web estática (SPA + PWA *offline* `v1.2.18`) con portada editorial compacta (incluyendo fase lunar, efemérides solares y aviso de incidencia con ocultación de lecturas obsoletas si el enlace en directo `IRIOTU1` no emite), anuarios meteorológicos (2022–2026) con sumario numerado por capítulos y hoja mensual imprimible en A4 (`1` línea por día), cápsulas intradiarias de eclipses solares (2025 y 2026), comparativa *Year-to-Date* y ficha resumen «Anuario en una lámina» (1 página A4 / PNG), sección de acontecimientos y récords, cuaderno agroclimático y de festividades (`#cotidiano`), comparativas multianuales con año hidrológico (`1 oct – 30 sep`), valores de referencia (`2022–2025`) y normales OMM (`#comparativas`), ficha diaria enlazable (`#dia/AAAA-MM-DD`) integrada en el explorador (`#explorador`), metodología (`#metodologia`) y glosario (`#glosario`).
   - Exportación nativa a Excel (`.xlsx`), exportación de gráficos y láminas anuales a PNG con membrete CC BY 4.0, accesibilidad WCAG 2.2 AA y suite de 98 pruebas automatizadas (`tests/test_data_pipeline.py` y `tests/test_golden_regression.py` sobre *Golden Dataset* v1.0.0).
 
 ---
@@ -55,7 +55,7 @@ meteoriotuerto-web/
 - **Documentación interna de contexto (exclusiva del espacio de trabajo local, excluida en `.gitignore`):**
   - `PROJECT_CONTEXT.md`: contexto técnico, arquitectura, flujo de trabajo, incidencias resueltas y limitaciones.
   - `PROJECT_STATUS.md`: estado operativo real, tareas externas pendientes e instrucciones para retomar el mantenimiento.
-  - `DECISIONS.md`: registro consolidado de decisiones técnicas y arquitectónicas (`ADR-001` a `ADR-074`).
+  - `DECISIONS.md`: registro consolidado de decisiones técnicas y arquitectónicas (`ADR-001` a `ADR-076`).
   - `FILE_INDEX.md`: inventario documental y clasificación de archivos del proyecto.
   - `REPRODUCTION.md`: entorno, versiones, comandos exactos, validación y recuperación ante errores.
 
