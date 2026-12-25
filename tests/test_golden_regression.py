@@ -388,11 +388,38 @@ class TestPublishedDataAgainstGolden(unittest.TestCase):
 
         q_actual = self.comparisons["quinquennium_2022_2026"]
         q_ref = self.full["quinquennium_2022_2026"]
-        for k, v in q_ref["annual_summary"].items():
-            self.assertEqual(q_actual["annual_summary"][k], v, k)
+        dec26_valid = self.almanacs[2026]["monthly"][11]["valid_days"]
+        dec26_included = dec26_valid >= 25  # >= 80 % de 31 días (WMO-No. 1203)
+
+        # Meses 1..11 ya están cerrados en 2022–2026: comparación exacta contra Golden Dataset
         for ma, me in zip(q_actual["monthly_normals"], q_ref["monthly_normals"]):
-            for k in ("valid_years", "temp_mean", "rain_total_mm", "eto_mm", "water_balance_mm"):
-                self.assertEqual(ma[k], me[k], f"Month {ma['month']}.{k}")
+            if ma["month"] == 12 and dec26_included:
+                self.assertEqual(ma["valid_years"], [2022, 2023, 2024, 2025, 2026])
+                self.assertAlmostEqual(ma["temp_mean"], me["temp_mean"], delta=2.0)
+                self.assertGreater(ma["rain_total_mm"], 0.0)
+                self.assertAlmostEqual(
+                    ma["water_balance_mm"],
+                    round(ma["rain_total_mm"] - ma["eto_mm"], 1),
+                    delta=0.2,
+                )
+            else:
+                for k in ("valid_years", "temp_mean", "rain_total_mm", "eto_mm", "water_balance_mm"):
+                    self.assertEqual(ma[k], me[k], f"Month {ma['month']}.{k}")
+
+        # Cuando dic-2026 aún es provisional pero supera >= 80 % OMM, annual_summary evoluciona
+        # diariamente hasta el cierre definitivo tras 2026-12-31.
+        if not dec26_included:
+            for k, v in q_ref["annual_summary"].items():
+                self.assertEqual(q_actual["annual_summary"][k], v, k)
+        else:
+            ann = q_actual["annual_summary"]
+            self.assertAlmostEqual(ann["temp_mean"], q_ref["annual_summary"]["temp_mean"], delta=0.5)
+            self.assertGreater(ann["rain_total_mm"], 1500.0)
+            self.assertAlmostEqual(
+                ann["water_balance_mm"],
+                round(ann["rain_total_mm"] - ann["eto_total_mm"], 1),
+                delta=0.5,
+            )
 
     def test_index_live_schema_geojson_glossary_coherence(self) -> None:
         self.assertEqual(self.index["series_overview"]["total_observed_days"], self.records["total_observed_days"])

@@ -2027,10 +2027,17 @@ class TestMeteorologicalCalculations(unittest.TestCase):
         self.assertIn("WMO-No. 1203", q5["standard_reference"])
 
         # 1. 12 meses (criterio OMM >= 80% de completitud mensual en todos los años)
+        # Mayo, septiembre y octubre tienen lagunas históricas en 2023/2024 (4 años).
+        # Diciembre 2026 pasa de 4 a 5 años al alcanzar >= 25/31 días válidos (80,6 % >= 80 %).
+        alm26_path = ROOT_DIR / "data" / "almanac_2026.json"
+        alm26_data = json.loads(alm26_path.read_text(encoding="utf-8"))
+        dec26_valid = alm26_data["monthly"][11]["valid_days"]
+        dec26_complete = dec26_valid >= 25  # 25 / 31 = 80.6% >= 80% (WMO-No. 1203)
+
         months = q5["monthly_normals"]
         self.assertEqual(len(months), 12)
         for m in months:
-            if m["month"] in (5, 9, 10, 12):
+            if m["month"] in (5, 9, 10) or (m["month"] == 12 and not dec26_complete):
                 self.assertEqual(m["sample_years_count"], 4)
                 self.assertFalse(m["is_fully_consolidated"])
             else:
