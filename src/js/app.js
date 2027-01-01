@@ -6860,7 +6860,7 @@
   }
 
   function exportPhenologyCalendarToExcel(allAlmanacs) {
-    const years = [2022, 2023, 2024, 2025, 2026];
+    const years = getAvailableYears();
     const phenoByYear = {};
     years.forEach((y) => {
       phenoByYear[y] = computePhenologicalCalendar(allAlmanacs[y]?.daily_series);
@@ -6870,11 +6870,7 @@
       'Labor o actividad cotidiana',
       'Criterio agroclimático',
       'Fecha media habitual',
-      '2022',
-      '2023',
-      '2024',
-      '2025',
-      '2026 (Avance)'
+      ...years.map((y) => (isProvisionalYear(y) ? `${y} (Avance)` : String(y)))
     ];
     const rows = [headers];
 
@@ -6886,7 +6882,7 @@
       ];
       years.forEach((y) => {
         const val = phenoByYear[y]?.[ev.key];
-        r.push(val ? fmtDateES(val, false) : (y === 2026 ? 'Pendiente' : '—'));
+        r.push(val ? fmtDateES(val, false) : (isProvisionalYear(y) ? 'Pendiente' : '—'));
       });
       rows.push(r);
     });
@@ -7531,7 +7527,7 @@
       const subEl = document.getElementById('explorer-chart-sub');
 
       if (STATE.explorer.chartMode === 'multiannual') {
-        const availableYears = [2022, 2023, 2024, 2025, 2026];
+        const availableYears = getAvailableYears();
         if (titleEl) titleEl.textContent = `Comparativa multianual: ${vMeta.label} (${vMeta.unit})`;
         if (subEl) subEl.textContent = `Superposición interanual (2022–2026) sobre el ciclo anual · Haga clic en la leyenda para activar/desactivar años`;
 
@@ -9239,7 +9235,7 @@
         <div class="editorial-masthead-kicker">
           ${getMeteoIcon('fleuron')} METEORIOTUERTO · ANÁLISIS CLIMATOLÓGICO MULTIANUAL Y NORMALES DEL PRIMER QUINQUENIO (2022–2026)
         </div>
-        <h2 id="comparativas-heading" class="editorial-masthead-title editorial-title">Comparativas entre años (2022–2026)</h2>
+        <h2 id="comparativas-heading" class="editorial-masthead-title editorial-title">Comparativas entre años (2022–${Math.max(...getAvailableYears())})</h2>
         <p class="editorial-masthead-meta editorial-lead">
           Análisis comparativo del régimen térmico, pluviométrico y de extremos entre los años documentados por
           MeteoRiotuerto. Permite contrastar las anomalías respecto al promedio de la serie completa disponible
@@ -9270,7 +9266,7 @@
         </div>
         <label style="display:flex;align-items:center;gap:8px;font-size:0.88rem;font-weight:600;cursor:pointer">
           <input type="checkbox" id="chk-include-2026" ${STATE.include2026InComparisons ? 'checked' : ''}>
-          <span>Incluir el año en curso 2026 (provisional) en los gráficos</span>
+          <span>Incluir el año en curso ${(STATE.cache.index?.series_overview?.provisional_years || [2027]).join(', ')} (provisional) en los gráficos</span>
         </label>
       </div>
 
@@ -10115,13 +10111,13 @@
     if (!h2hContainer) return;
 
     const { mode, yearA, monthA, yearB, monthB } = STATE.headToHead;
-    const years = [2022, 2023, 2024, 2025, 2026];
+    const years = getAvailableYears();
     const profA = extractH2HProfile(mode, yearA, monthA, comp);
     const profB = extractH2HProfile(mode, yearB, monthB, comp);
     if (!profA || !profB) return;
 
-    const yearOptionsA = years.map((y) => `<option value="${y}" ${y === Number(yearA) ? 'selected' : ''}>${y}${y === 2026 ? ' (prov.)' : ''}</option>`).join('');
-    const yearOptionsB = years.map((y) => `<option value="${y}" ${y === Number(yearB) ? 'selected' : ''}>${y}${y === 2026 ? ' (prov.)' : ''}</option>`).join('');
+    const yearOptionsA = years.map((y) => `<option value="${y}" ${y === Number(yearA) ? 'selected' : ''}>${y}${isProvisionalYear(y) ? ' (prov.)' : ''}</option>`).join('');
+    const yearOptionsB = years.map((y) => `<option value="${y}" ${y === Number(yearB) ? 'selected' : ''}>${y}${isProvisionalYear(y) ? ' (prov.)' : ''}</option>`).join('');
     const monthOptionsA = MONTH_NAMES_ES.map((name, idx) => `<option value="${idx + 1}" ${idx + 1 === Number(monthA) ? 'selected' : ''}>${name}</option>`).join('');
     const monthOptionsB = MONTH_NAMES_ES.map((name, idx) => `<option value="${idx + 1}" ${idx + 1 === Number(monthB) ? 'selected' : ''}>${name}</option>`).join('');
 
@@ -10534,6 +10530,7 @@
       '2024': '#0d9488',
       '2025': '#9333ea',
       '2026': '#059669',
+      '2027': '#d97706',
     };
 
     // 0. Curva espagueti de precipitación acumulada (EVO-001)
@@ -10542,14 +10539,15 @@
       const cumDatasets = [];
 
       // Años consolidados
-      ['2022', '2023', '2024', '2025'].forEach((y) => {
+      const allYearsStr = getAvailableYears().map(String);
+      allYearsStr.filter((y) => !isProvisionalYear(y) && cum.years[y]).forEach((y) => {
         const row = comp.yearly_table.find((r) => String(r.year) === y);
         const totalStr = row ? `${fmtNum(row.rain_total_mm, 1)} mm` : '';
         cumDatasets.push({
           label: `Año ${y} (${totalStr})`,
           data: cum.years[y],
-          borderColor: yearColors[y],
-          backgroundColor: yearColors[y],
+          borderColor: yearColors[y] || '#475569',
+          backgroundColor: yearColors[y] || '#475569',
           borderWidth: y === '2023' ? 2.8 : 2,
           pointRadius: 0,
           pointHoverRadius: 5,
@@ -10557,28 +10555,30 @@
         });
       });
 
-      // Año 2026 (provisional) si está habilitado
-      if (STATE.include2026InComparisons && cum.years['2026']) {
-        const y26Arr = cum.years['2026'];
-        let lastI = -1;
-        for (let i = y26Arr.length - 1; i >= 0; i -= 1) {
-          if (y26Arr[i] !== null && y26Arr[i] !== undefined) {
-            lastI = i;
-            break;
+      // Años provisionales si está habilitado
+      if (STATE.include2026InComparisons) {
+        allYearsStr.filter((y) => isProvisionalYear(y) && cum.years[y]).forEach((y) => {
+          const yArr = cum.years[y];
+          let lastI = -1;
+          for (let i = yArr.length - 1; i >= 0; i -= 1) {
+            if (yArr[i] !== null && yArr[i] !== undefined) {
+              lastI = i;
+              break;
+            }
           }
-        }
-        const y26Label = lastI >= 0
-          ? `Año 2026 (${fmtNum(y26Arr[lastI], 1)} mm al ${cum.labels?.[lastI] || 'última fecha'} · prov.)`
-          : 'Año 2026 (prov.)';
-        cumDatasets.push({
-          label: y26Label,
-          data: y26Arr,
-          borderColor: yearColors['2026'],
-          backgroundColor: yearColors['2026'],
-          borderWidth: 3.5,
-          pointRadius: 0,
-          pointHoverRadius: 7,
-          tension: 0.1,
+          const yLabel = lastI >= 0
+            ? `Año ${y} (${fmtNum(yArr[lastI], 1)} mm al ${cum.labels?.[lastI] || 'última fecha'} · prov.)`
+            : `Año ${y} (prov.)`;
+          cumDatasets.push({
+            label: yLabel,
+            data: yArr,
+            borderColor: yearColors[y] || '#d97706',
+            backgroundColor: yearColors[y] || '#d97706',
+            borderWidth: 3.5,
+            pointRadius: 0,
+            pointHoverRadius: 7,
+            tension: 0.1,
+          });
         });
       }
 
@@ -10704,9 +10704,9 @@
 
     // 3. Lluvia mensual comparada
     const rainDatasets = yearsToPlot.map((y) => ({
-      label: y === '2026' ? '2026 (prov.)' : y,
+      label: isProvisionalYear(y) ? `${y} (prov.)` : y,
       data: mat.rain_total[y],
-      backgroundColor: yearColors[y],
+      backgroundColor: yearColors[y] || '#475569',
       borderRadius: 3,
     }));
     rainDatasets.push({
@@ -10741,10 +10741,10 @@
 
     // 4. Temperatura media mensual comparada
     const tempDatasets = yearsToPlot.map((y) => ({
-      label: y === '2026' ? '2026 (prov.)' : y,
+      label: isProvisionalYear(y) ? `${y} (prov.)` : y,
       data: mat.temp_mean[y],
-      borderColor: yearColors[y],
-      backgroundColor: yearColors[y],
+      borderColor: yearColors[y] || '#475569',
+      backgroundColor: yearColors[y] || '#475569',
       borderWidth: 2,
       pointRadius: 3,
       tension: 0.25,
@@ -12775,7 +12775,7 @@
   }
 
   function computeFestivalStats(fest, almanacs) {
-    const years = [2022, 2023, 2024, 2025, 2026];
+    const years = getAvailableYears();
     const records = years.map((y) => getFestivalYearRecord(fest, y, almanacs)).filter((r) => r.hasData);
     if (records.length === 0) return null;
 
@@ -12912,7 +12912,7 @@
       targetFestId = param;
     } else if (param === 'labores') {
       activeTab = 'labores';
-      if (subparam && [2022, 2023, 2024, 2025, 2026].includes(Number(subparam))) {
+      if (subparam && getAvailableYears().includes(Number(subparam))) {
         STATE.cotidianoYear = Number(subparam);
       }
     }
@@ -12920,7 +12920,7 @@
     STATE.cotidianoTab = activeTab;
     STATE.festivalSelectedId = targetFestId;
 
-    const years = [2022, 2023, 2024, 2025, 2026];
+    const years = getAvailableYears();
     const selYear = STATE.cotidianoYear && years.includes(Number(STATE.cotidianoYear))
       ? Number(STATE.cotidianoYear)
       : (STATE.selectedYear && years.includes(Number(STATE.selectedYear)) ? Number(STATE.selectedYear) : 2025);
@@ -13307,16 +13307,12 @@
 
           <div class="table-responsive">
             <table class="data-table">
-              <caption class="table-caption">Comparativa interanual de fechas de labores cotidianas y agroclimatología (2022–2026)</caption>
+              <caption class="table-caption">Comparativa interanual de fechas de labores cotidianas y agroclimatología (2022–${Math.max(...years)})</caption>
               <thead>
                 <tr>
                   <th scope="col">Labor o actividad cotidiana</th>
                   <th scope="col">Criterio agroclimático</th>
-                  <th scope="col">2022</th>
-                  <th scope="col">2023</th>
-                  <th scope="col">2024</th>
-                  <th scope="col">2025</th>
-                  <th scope="col">2026 (Avance)</th>
+                  ${years.map((y) => `<th scope="col">${y}${isProvisionalYear(y) ? ' (Avance)' : ''}</th>`).join('')}
                   <th scope="col">Fecha media habitual</th>
                 </tr>
               </thead>
