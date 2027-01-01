@@ -1349,9 +1349,9 @@ class TestMeteorologicalCalculations(unittest.TestCase):
 
         # 4. Comprobar versión de caché en sw.js e index.html
         sw_js = (ROOT_DIR / "sw.js").read_text(encoding="utf-8")
-        self.assertIn("v1.2.18", sw_js, "Falta cache v1.2.18 en sw.js")
+        self.assertIn("v1.2.19", sw_js, "Falta cache v1.2.19 en sw.js")
         index_html = (ROOT_DIR / "index.html").read_text(encoding="utf-8")
-        self.assertIn("v=1.2.18", index_html, "Falta v=1.2.18 en index.html")
+        self.assertIn("v=1.2.19", index_html, "Falta v=1.2.19 en index.html")
 
     def test_weather_underground_realtime_integration(self):
         """
@@ -1475,11 +1475,11 @@ class TestMeteorologicalCalculations(unittest.TestCase):
         self.assertNotIn("function renderHomeCharts", app_js, "renderHomeCharts() debe haber sido purgada de app.js")
         self.assertNotIn("renderHomeCharts(", app_js, "No debe haber llamadas residuales a renderHomeCharts()")
 
-        # 4. Comprobar sincronización de caché v1.2.18
+        # 4. Comprobar sincronización de caché v1.2.19
         sw_txt = (ROOT_DIR / "sw.js").read_text(encoding="utf-8")
         index_txt = (ROOT_DIR / "index.html").read_text(encoding="utf-8")
-        self.assertIn("v1.2.18", sw_txt)
-        self.assertIn("app.js?v=1.2.18", index_txt)
+        self.assertIn("v1.2.19", sw_txt)
+        self.assertIn("app.js?v=1.2.19", index_txt)
 
     def test_mej_003_sheetjs_deferred_loading(self):
         """
@@ -1488,14 +1488,14 @@ class TestMeteorologicalCalculations(unittest.TestCase):
         2. sw.js precachea ./src/js/vendor/xlsx.mini.min.js para soporte offline inmediato.
         3. ensureXLSXLoaded() en app.js inyecta dinámicamente el script con fallback a CDN.
         4. exportWorkbookToXLSX() gestiona el cursor 'wait' y desbloquea en bloque finally.
-        5. Versión de caché v1.2.18 sincronizada en sw.js e index.html.
+        5. Versión de caché v1.2.19 sincronizada en sw.js e index.html.
         """
         html_text = (ROOT_DIR / "index.html").read_text(encoding="utf-8")
         self.assertNotIn("xlsx.mini.min.js", html_text, "index.html no debe cargar SheetJS de forma bloqueante en el arranque")
 
         sw_txt = (ROOT_DIR / "sw.js").read_text(encoding="utf-8")
         self.assertIn("./src/js/vendor/xlsx.mini.min.js", sw_txt, "sw.js debe precachear SheetJS para modo offline")
-        self.assertIn("v1.2.18", sw_txt)
+        self.assertIn("v1.2.19", sw_txt)
 
         app_js = (ROOT_DIR / "src" / "js" / "app.js").read_text(encoding="utf-8")
         self.assertIn("async function ensureXLSXLoaded()", app_js)
@@ -1589,12 +1589,12 @@ class TestMeteorologicalCalculations(unittest.TestCase):
         self.assertIn("route === 'metodologia'", fn_body)
         self.assertIn("route === 'glosario'", fn_body)
 
-        # 4. Sincronización de versión de caché v1.2.18
+        # 4. Sincronización de versión de caché v1.2.19
         sw_txt = (ROOT_DIR / "sw.js").read_text(encoding="utf-8")
         index_txt = (ROOT_DIR / "index.html").read_text(encoding="utf-8")
-        self.assertIn("v1.2.18", sw_txt)
-        self.assertIn("app.js?v=1.2.18", index_txt)
-        self.assertIn("styles.css?v=1.2.18", index_txt)
+        self.assertIn("v1.2.19", sw_txt)
+        self.assertIn("app.js?v=1.2.19", index_txt)
+        self.assertIn("styles.css?v=1.2.19", index_txt)
 
     def test_mej_012_schema_org_json_ld_metadata(self):
         """
@@ -1636,7 +1636,7 @@ class TestMeteorologicalCalculations(unittest.TestCase):
 
         # Comprobar Dataset
         dataset = graph["Dataset"]
-        self.assertIn("2022–2026", dataset["name"])
+        self.assertIn("2022–2027", dataset["name"])
         self.assertEqual(dataset["creator"]["name"], "Emilio Gómez Fernández")
         self.assertEqual(dataset["publisher"]["name"], "MeteoRiotuerto")
         self.assertIn("https://creativecommons.org/licenses/by/4.0/", dataset["license"])
@@ -1674,12 +1674,12 @@ class TestMeteorologicalCalculations(unittest.TestCase):
         self.assertIn("config.options.animation = false;", app_js)
         self.assertIn("behavior: getScrollBehavior()", app_js)
 
-        # Comprobar versión de caché v1.2.18
+        # Comprobar versión de caché v1.2.19
         sw_txt = (ROOT_DIR / "sw.js").read_text(encoding="utf-8")
         index_txt = (ROOT_DIR / "index.html").read_text(encoding="utf-8")
-        self.assertIn("v1.2.18", sw_txt)
-        self.assertIn("app.js?v=1.2.18", index_txt)
-        self.assertIn("styles.css?v=1.2.18", index_txt)
+        self.assertIn("v1.2.19", sw_txt)
+        self.assertIn("app.js?v=1.2.19", index_txt)
+        self.assertIn("styles.css?v=1.2.19", index_txt)
 
     def test_mej_009_accessible_tables_caption_and_scope(self):
         """
@@ -1687,7 +1687,7 @@ class TestMeteorologicalCalculations(unittest.TestCase):
         1. Las 19 tablas dinámicas en app.js disponen de su correspondiente etiqueta <caption> descriptiva.
         2. Todas las cabeceras <th> cuentan explícitamente con atributo scope='col' o scope='row' (0 <th> huérfanos).
         3. En styles.css se incluye la regla de estilo para caption (.data-table caption, .table-caption).
-        4. Sincronización de versión de caché v1.2.18 en sw.js e index.html.
+        4. Sincronización de versión de caché v1.2.19 en sw.js e index.html.
         """
         import re
 
@@ -1711,12 +1711,12 @@ class TestMeteorologicalCalculations(unittest.TestCase):
         self.assertIn(".data-table caption", css_text)
         self.assertIn("caption-side: top;", css_text)
 
-        # 4. Comprobar sincronización de versión de caché v1.2.18
+        # 4. Comprobar sincronización de versión de caché v1.2.19
         sw_txt = (ROOT_DIR / "sw.js").read_text(encoding="utf-8")
         index_txt = (ROOT_DIR / "index.html").read_text(encoding="utf-8")
-        self.assertIn("v1.2.18", sw_txt)
-        self.assertIn("app.js?v=1.2.18", index_txt)
-        self.assertIn("styles.css?v=1.2.18", index_txt)
+        self.assertIn("v1.2.19", sw_txt)
+        self.assertIn("app.js?v=1.2.19", index_txt)
+        self.assertIn("styles.css?v=1.2.19", index_txt)
 
     def test_mej_006_minified_json_production_output(self):
         """
@@ -1760,11 +1760,11 @@ class TestMeteorologicalCalculations(unittest.TestCase):
         self.assertIn("(prefers-color-scheme: dark)", app_js)
         self.assertIn("mediaDark.addEventListener('change'", app_js)
 
-        # Comprobar versión de caché v1.2.18
+        # Comprobar versión de caché v1.2.19
         sw_txt = (ROOT_DIR / "sw.js").read_text(encoding="utf-8")
-        self.assertIn("v1.2.18", sw_txt)
-        self.assertIn("app.js?v=1.2.18", html_text)
-        self.assertIn("styles.css?v=1.2.18", html_text)
+        self.assertIn("v1.2.19", sw_txt)
+        self.assertIn("app.js?v=1.2.19", html_text)
+        self.assertIn("styles.css?v=1.2.19", html_text)
 
     def test_mej_008_orphan_image_folder_purged(self):
         """
@@ -1787,7 +1787,7 @@ class TestMeteorologicalCalculations(unittest.TestCase):
         3. styles.css contiene las reglas para .btn-chart-export, .chart-header-actions y estados hover/dark.
         4. El membrete oficial contiene marca METEORIOTUERTO, Barrio de Arriba, Riotuerto y licencia CC BY 4.0.
         5. Exposición en window.renderChartExportBtn y window.exportChartWithLetterhead.
-        6. Sincronización de versión de caché v1.2.18 en sw.js e index.html.
+        6. Sincronización de versión de caché v1.2.19 en sw.js e index.html.
         """
         app_js = (ROOT_DIR / "src" / "js" / "app.js").read_text(encoding="utf-8")
         self.assertIn("function renderChartExportBtn(", app_js)
@@ -1816,12 +1816,12 @@ class TestMeteorologicalCalculations(unittest.TestCase):
         self.assertIn(".chart-header-actions", css_text)
         self.assertIn(".chart-export-svg", css_text)
 
-        # Sincronización de caché v1.2.18
+        # Sincronización de caché v1.2.19
         sw_txt = (ROOT_DIR / "sw.js").read_text(encoding="utf-8")
         index_txt = (ROOT_DIR / "index.html").read_text(encoding="utf-8")
-        self.assertIn("v1.2.18", sw_txt)
-        self.assertIn("app.js?v=1.2.18", index_txt)
-        self.assertIn("styles.css?v=1.2.18", index_txt)
+        self.assertIn("v1.2.19", sw_txt)
+        self.assertIn("app.js?v=1.2.19", index_txt)
+        self.assertIn("styles.css?v=1.2.19", index_txt)
 
     def test_evo_036_explorer_multiannual_and_dual_overlay(self):
         """
@@ -1832,7 +1832,7 @@ class TestMeteorologicalCalculations(unittest.TestCase):
         4. refreshExplorerResults() soporta renderizado multianual (2022-2026 superpuestos en eje anual 1-ene/31-dic).
         5. refreshExplorerResults() soporta modo dual con doble escala Y (ejes 'y' y 'y1', grid desacoplado).
         6. exportExplorerSelectionToExcel() genera la hoja 'Matriz_Multianual' con alineación de días y años.
-        7. Sincronización de caché v1.2.18 en sw.js e index.html.
+        7. Sincronización de caché v1.2.19 en sw.js e index.html.
         """
         app_js = (ROOT_DIR / "src" / "js" / "app.js").read_text(encoding="utf-8")
 
@@ -1858,12 +1858,12 @@ class TestMeteorologicalCalculations(unittest.TestCase):
         # 4. Soporte de exportación a Excel en modo multianual
         self.assertIn("sheets['Matriz_Multianual'] = multiRows", app_js)
 
-        # 5. Sincronización de versión de caché v1.2.18
+        # 5. Sincronización de versión de caché v1.2.19
         sw_txt = (ROOT_DIR / "sw.js").read_text(encoding="utf-8")
         index_txt = (ROOT_DIR / "index.html").read_text(encoding="utf-8")
-        self.assertIn("v1.2.18", sw_txt)
-        self.assertIn("app.js?v=1.2.18", index_txt)
-        self.assertIn("styles.css?v=1.2.18", index_txt)
+        self.assertIn("v1.2.19", sw_txt)
+        self.assertIn("app.js?v=1.2.19", index_txt)
+        self.assertIn("styles.css?v=1.2.19", index_txt)
 
     def test_evo_039_data_freshness_sensor_and_action_resilience(self):
         """
@@ -1874,7 +1874,7 @@ class TestMeteorologicalCalculations(unittest.TestCase):
         4. index.html contiene el contenedor reactivo #header-freshness-pill y el enlace de telemetría footer-actions-link.
         5. app.js define computeDataFreshness(), actualiza la pastilla en cabecera y la expone en window.computeDataFreshness.
         6. styles.css incluye las clases .freshness-status-pill, .freshness-dot, .freshness-fresh, .freshness-delayed, .freshness-stale.
-        7. Sincronización de versión de caché v1.2.18 en sw.js e index.html.
+        7. Sincronización de versión de caché v1.2.19 en sw.js e index.html.
         """
         # 1. Script check_freshness.py
         check_script = ROOT_DIR / "scripts" / "check_freshness.py"
@@ -1924,11 +1924,11 @@ class TestMeteorologicalCalculations(unittest.TestCase):
         self.assertIn(".freshness-stale", css_txt)
         self.assertIn(".footer-actions-link", css_txt)
 
-        # 7. Sincronización de caché v1.2.18
+        # 7. Sincronización de caché v1.2.19
         sw_txt = (ROOT_DIR / "sw.js").read_text(encoding="utf-8")
-        self.assertIn("v1.2.18", sw_txt)
-        self.assertIn("app.js?v=1.2.18", html_txt)
-        self.assertIn("styles.css?v=1.2.18", html_txt)
+        self.assertIn("v1.2.19", sw_txt)
+        self.assertIn("app.js?v=1.2.19", html_txt)
+        self.assertIn("styles.css?v=1.2.19", html_txt)
 
     def test_evo_037_dynamic_social_cards_and_sharing(self):
         """
@@ -1939,7 +1939,7 @@ class TestMeteorologicalCalculations(unittest.TestCase):
         4. app.js actualiza dinámicamente og:image, og:image:alt, twitter:image y twitter:image:alt en updateDocumentMetadata().
         5. app.js añade escuchador a #btn-share-page invocando navigator.share o portapapeles.
         6. styles.css contiene la regla para .btn-share-page.
-        7. Sincronización de caché v1.2.18 en sw.js e index.html.
+        7. Sincronización de caché v1.2.19 en sw.js e index.html.
         """
         og_dir = ROOT_DIR / "assets" / "img" / "og"
         self.assertTrue(og_dir.exists(), "Debe existir assets/img/og/")
@@ -2001,10 +2001,10 @@ class TestMeteorologicalCalculations(unittest.TestCase):
         css_txt = (ROOT_DIR / "src" / "css" / "styles.css").read_text(encoding="utf-8")
         self.assertIn(".btn-share-page", css_txt)
 
-        # 6. Sincronización de caché v1.2.18
-        self.assertIn("v1.2.18", sw_txt)
-        self.assertIn("app.js?v=1.2.18", html_txt)
-        self.assertIn("styles.css?v=1.2.18", html_txt)
+        # 6. Sincronización de caché v1.2.19
+        self.assertIn("v1.2.19", sw_txt)
+        self.assertIn("app.js?v=1.2.19", html_txt)
+        self.assertIn("styles.css?v=1.2.19", html_txt)
 
     def test_evo_040_quinquennium_normals_and_consolidation(self):
         """
@@ -2016,7 +2016,7 @@ class TestMeteorologicalCalculations(unittest.TestCase):
         5. Componente interactivo y tabla en src/js/app.js con botón exportador exportQuinquenniumToExcel.
         6. Banner de quinquenio en renderAlmanaque para 2026.
         7. Estilos CSS para el bloque .quinquennium-hero-card y .q-kpi-card en styles.css.
-        8. Sincronización de caché v1.2.18 en sw.js e index.html.
+        8. Sincronización de caché v1.2.19 en sw.js e index.html.
         """
         comp_path = ROOT_DIR / "data" / "comparisons.json"
         comp_data = json.loads(comp_path.read_text(encoding="utf-8"))
@@ -2067,12 +2067,12 @@ class TestMeteorologicalCalculations(unittest.TestCase):
         self.assertIn(".quinquennium-hero-card", css_txt)
         self.assertIn(".q-kpi-card", css_txt)
 
-        # 5. Sincronización de caché v1.2.18
+        # 5. Sincronización de caché v1.2.19
         sw_txt = (ROOT_DIR / "sw.js").read_text(encoding="utf-8")
         html_txt = (ROOT_DIR / "index.html").read_text(encoding="utf-8")
-        self.assertIn("v1.2.18", sw_txt)
-        self.assertIn("app.js?v=1.2.18", html_txt)
-        self.assertIn("styles.css?v=1.2.18", html_txt)
+        self.assertIn("v1.2.19", sw_txt)
+        self.assertIn("app.js?v=1.2.19", html_txt)
+        self.assertIn("styles.css?v=1.2.19", html_txt)
 
     def test_evo_038_universal_accessibility_chart_tables_and_aria(self):
         """
@@ -2081,7 +2081,7 @@ class TestMeteorologicalCalculations(unittest.TestCase):
         2. Existencia en app.js de la función generadora de tablas accesibles renderChartAccessibleTable() y su invocación en createChart().
         3. Exposición en window de renderChartAccessibleTable y getChartTitleForCanvas.
         4. Reglas de estilo para .chart-a11y-details, .chart-a11y-summary, .chart-a11y-content, .chart-a11y-intro y .chart-a11y-table en styles.css.
-        5. Versión de caché v1.2.18 sincronizada en sw.js e index.html.
+        5. Versión de caché v1.2.19 sincronizada en sw.js e index.html.
         """
         import re
 
@@ -2142,23 +2142,23 @@ class TestMeteorologicalCalculations(unittest.TestCase):
         self.assertIn(".chart-a11y-table", css_txt)
         self.assertIn('html[data-theme="dark"] .chart-a11y-details', css_txt)
 
-        # 4. Sincronización de caché v1.2.18
-        self.assertIn("v1.2.18", sw_txt)
-        self.assertIn("app.js?v=1.2.18", index_txt)
-        self.assertIn("styles.css?v=1.2.18", index_txt)
+        # 4. Sincronización de caché v1.2.19
+        self.assertIn("v1.2.19", sw_txt)
+        self.assertIn("app.js?v=1.2.19", index_txt)
+        self.assertIn("styles.css?v=1.2.19", index_txt)
 
     def test_evo_041_frontispiece_and_landscape_anchor(self):
         """
         EVO-041: Verifica el frontispicio editorial de portada y anclaje paisajístico del Valle del Covadal:
         1. Existencia y optimización de las imágenes documentales en assets/img/ (valle-covadal-barrio-de-arriba.webp y .jpg).
-        2. Inclusión de ambos activos en PRECACHE_ASSETS de sw.js bajo la versión de caché v1.2.18.
+        2. Inclusión de ambos activos en PRECACHE_ASSETS de sw.js bajo la versión de caché v1.2.19.
         3. Estructura del frontispicio en src/js/app.js (frontispiece-hero, frontispiece-plate, picture con WebP/JPG,
            drop-cap, frontispiece-season-badge y pie de foto documental).
         4. Reglas de estilo completas en src/css/styles.css (.frontispiece-hero, .frontispiece-plate, .plate-tag,
            .plate-caption, adaptación responsive <=960px y tema oscuro data-theme="dark").
         5. Preservación estricta de selectores y accesos de EVO-026 (.hero-geo-pill, .hero-actions, .hero-btn,
            .hero-btn-live, data-scroll-to).
-        6. Sincronización de caché v1.2.18 en sw.js e index.html.
+        6. Sincronización de caché v1.2.19 en sw.js e index.html.
         """
         # 1. Archivos fotográficos
         img_webp = ROOT_DIR / "assets" / "img" / "valle-covadal-barrio-de-arriba.webp"
@@ -2247,12 +2247,12 @@ class TestMeteorologicalCalculations(unittest.TestCase):
         self.assertIn(".live-kpi-card-header .live-kpi-unit", css_txt)
         self.assertIn(".daily-gazette-grid .live-kpi-grid", css_txt)
 
-        # 4. Cache buster v1.2.18
+        # 4. Cache buster v1.2.19
         sw_txt = (ROOT_DIR / "sw.js").read_text(encoding="utf-8")
         index_txt = (ROOT_DIR / "index.html").read_text(encoding="utf-8")
-        self.assertIn("meteoriotuerto-cache-v1.2.18", sw_txt)
-        self.assertIn("app.js?v=1.2.18", index_txt)
-        self.assertIn("styles.css?v=1.2.18", index_txt)
+        self.assertIn("meteoriotuerto-cache-v1.2.19", sw_txt)
+        self.assertIn("app.js?v=1.2.19", index_txt)
+        self.assertIn("styles.css?v=1.2.19", index_txt)
 
     def test_evo_043_chronicle_journalism_episodes_showcase(self):
         """EVO-043: Tratamiento de crónica periodística para Grandes Acontecimientos Meteorológicos."""
@@ -2677,7 +2677,7 @@ const vm = require('vm');
 const appSrc = fs.readFileSync('src/js/app.js', 'utf8');
 const idx = JSON.parse(fs.readFileSync('data/index.json', 'utf8'));
 const alms = {};
-for (const y of [2022, 2023, 2024, 2025, 2026]) {
+for (const y of [2022, 2023, 2024, 2025, 2026, 2027]) {
   alms[y] = JSON.parse(fs.readFileSync(`data/almanac_${y}.json`, 'utf8'));
 }
 // Extraer el cuerpo de la IIFE e inyectar un hook de prueba antes del cierre final
@@ -2718,8 +2718,8 @@ vm.runInNewContext(inner, sandbox);
 const H = sandbox.__TEST_HOOKS__;
 H.STATE.cache.index = idx;
 H.STATE.cache.almanacs = alms;
-const ytdHtml = H.renderYearToDateComparisonHtml(alms[2026], alms);
-if (!ytdHtml.includes('sec-ytd-comparison')) throw new Error('Fallo en renderYearToDateComparisonHtml(2026)');
+const ytdHtml = H.renderYearToDateComparisonHtml(alms[2027], alms);
+if (!ytdHtml.includes('sec-ytd-comparison')) throw new Error('Fallo en renderYearToDateComparisonHtml(2027)');
 for (const y of [2025, 2026]) {
   const bsHtml = H.renderAlmanacBroadsheetHtml(alms[y], idx);
   if (!bsHtml.includes('sec-almanac-broadsheet')) throw new Error('Fallo en renderAlmanacBroadsheetHtml(' + y + ')');

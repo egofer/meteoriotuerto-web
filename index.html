@@ -73,7 +73,7 @@
       {
         "@type": "Dataset",
         "@id": "https://egofer.github.io/meteoriotuerto-web/#dataset",
-        "name": "Serie meteorológica y climatológica histórica de Riotuerto (2022–2026)",
+        "name": "Serie meteorológica y climatológica histórica de Riotuerto (2022–2027)",
         "description": "Observaciones meteorológicas continuas, resúmenes estadísticos diarios y mensuales de temperatura, precipitación, viento (suradas y efecto Foehn), humedad y presión en Barrio de Arriba (Riotuerto, Cantabria).",
         "url": "https://egofer.github.io/meteoriotuerto-web/",
         "license": "https://creativecommons.org/licenses/by/4.0/",
@@ -152,7 +152,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <!-- Hoja de estilos principal -->
-  <link rel="stylesheet" href="./src/css/styles.css?v=1.2.18">
+  <link rel="stylesheet" href="./src/css/styles.css?v=1.2.19">
 
   <!-- Aplicar tema guardado o preferencia del sistema operativo antes del pintado para evitar parpadeo (MEJ-011) -->
   <script>
@@ -226,7 +226,7 @@
         </a>
         <div class="header-edition-box" id="header-edition-box">
           <div class="edition-label">REGISTRO CONSOLIDADO</div>
-          <div class="edition-value mono" id="header-period-range">2022 — 2026</div>
+          <div class="edition-value mono" id="header-period-range">2022 — 2027</div>
           <div class="edition-sub" id="header-total-days">Estación operativa desde nov. 2020</div>
           <div class="freshness-status-pill freshness-fresh" id="header-freshness-pill" role="status" aria-live="polite" title="Sensor de frescura de datos (EVO-039)">
             <span class="freshness-dot" aria-hidden="true">●</span>
@@ -256,12 +256,13 @@
             <a href="#portada" data-route="portada" class="nav-link active" title="Portada (Alt + 1)">Portada</a>
           </li>
           <li class="nav-item-dropdown">
-            <a href="#almanaque/2025" data-route="almanaque" class="nav-link nav-dropdown-trigger" id="nav-almanaques" aria-haspopup="true" aria-expanded="false" title="Anuarios meteorológicos (Alt + 2)">
+            <a href="#almanaque/2026" data-route="almanaque" class="nav-link nav-dropdown-trigger" id="nav-almanaques" aria-haspopup="true" aria-expanded="false" title="Anuarios meteorológicos (Alt + 2)">
               <span>Anuarios</span>
               <span class="dropdown-caret" aria-hidden="true">▾</span>
             </a>
             <ul class="nav-dropdown-menu" aria-labelledby="nav-almanaques">
-              <li><a href="#almanaque/2026" class="nav-dropdown-link"><span class="badge-provisional-sm">2026</span> Avance en curso (provisional)</a></li>
+              <li><a href="#almanaque/2027" class="nav-dropdown-link"><span class="badge-provisional-sm">2027</span> Avance en curso (provisional)</a></li>
+              <li><a href="#almanaque/2026" class="nav-dropdown-link"><strong>2026</strong> Anuario consolidado</a></li>
               <li><a href="#almanaque/2025" class="nav-dropdown-link"><strong>2025</strong> Anuario consolidado</a></li>
               <li><a href="#almanaque/2024" class="nav-dropdown-link"><strong>2024</strong> Anuario consolidado</a></li>
               <li><a href="#almanaque/2023" class="nav-dropdown-link"><strong>2023</strong> Anuario consolidado</a></li>
@@ -369,7 +370,7 @@
         <h3 class="footer-subtitle">Pilares del archivo</h3>
         <ul class="footer-links">
           <li><a href="#portada">Portada editorial y efemérides</a></li>
-          <li><a href="#almanaque/2025">Anuarios (2022–2026)</a></li>
+          <li><a href="#almanaque/2026">Anuarios (2022–2027)</a></li>
           <li><a href="#records">Acontecimientos y récords históricos</a></li>
           <li><a href="#cotidiano">Riotuerto cotidiano (labores y festividades)</a></li>
           <li><a href="#explorador">Explorador de series históricas</a></li>
@@ -428,6 +429,6 @@
   <!-- Chart.js (v4.4.4 CDN con fallback y carga diferida controlada) -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
   <!-- Lógica principal de la aplicación (SheetJS se carga dinámicamente bajo demanda vía ensureXLSXLoaded, MEJ-003) -->
-  <script src="./src/js/app.js?v=1.2.18" defer></script>
+  <script src="./src/js/app.js?v=1.2.19" defer></script>
 </body>
 </html>

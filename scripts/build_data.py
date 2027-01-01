@@ -65,9 +65,9 @@ STATION_META = {
         "mounting": "Mástil de 3 metros sin obstáculos circundantes",
         "sampling_interval_min": 30,
         "series_start": "2020-11-29",
-        "consolidated_years": [2022, 2023, 2024, 2025, 2026],
-        "complete_years": [2022, 2023, 2024, 2025],
-        "provisional_years": [2026],
+        "consolidated_years": [2022, 2023, 2024, 2025, 2026, 2027],
+        "complete_years": [2022, 2023, 2024, 2025, 2026],
+        "provisional_years": [2027],
     },
     "links": {
         "data_repo": "https://github.com/egofer/meteoriotuerto/",
@@ -120,6 +120,7 @@ EXPECTED_YEAR_FILES = {
     2024: {"daily": "2024/data/riotuerto_2024_diario.csv", "30min": "2024/data/riotuerto_2024_30min.csv"},
     2025: {"daily": "2025/data/riotuerto_2025_daily.csv", "30min": "2025/data/riotuerto_2025_30min.csv"},
     2026: {"daily": "2026/data/riotuerto_2026_daily.csv", "30min": "2026/data/riotuerto_2026_30min.csv"},
+    2027: {"daily": "2027/data/riotuerto_2027_daily.csv", "30min": "2027/data/riotuerto_2027_30min.csv"},
 }
 
 # Textos editoriales y crónicas sinópticas verificadas por año
@@ -271,10 +272,46 @@ EDITORIAL_CHRONICLES: Dict[int, Dict[str, Any]] = {
         ),
     },
     2026: {
+        "character": "Cálido y lluvioso",
+        "headline": "Año cálido, muy lluvioso en marzo y otoño, y eclipse solar total en agosto",
+        "synoptic_summary": (
+            "Ejercicio completo de 365 días que cerró el primer quinquenio instrumental (2022–2026) con una temperatura "
+            "media anual de 15,0 °C (+0,47 °C sobre la referencia 2022–2025) y una precipitación total de 1.937,4 mm "
+            "repartida en 202 jornadas de lluvia. Destacaron el temporal lluvioso de marzo (302,0 mm), el episodio "
+            "cálido de junio (41,3 °C el día 24), el eclipse solar total del 12 de agosto y las lluvias intensas "
+            "de octubre (83,8 mm el día 7) y diciembre."
+        ),
+        "thermal_notes": (
+            "La mínima anual se registró el 4 de enero (-1,4 °C, junto a -1,2 °C el 1 de enero, únicas 2 heladas del año). "
+            "El verano y el tramo final de primavera sumaron 31 días ≥30 °C, 11 jornadas ≥35 °C y 4 noches tropicales, "
+            "con techo anual de 41,3 °C el 24 de junio."
+        ),
+        "rain_notes": (
+            "Marzo resultó el mes más lluvioso del año con 302,0 mm, seguido de un tramo otoñal e invernal muy activo "
+            "que incluyó el máximo diario anual el 7 de octubre (83,8 mm) y un diciembre muy húmedo. Agosto fue el "
+            "mes más seco del ejercicio con 56,3 mm."
+        ),
+        "wind_notes": (
+            "Se contabilizaron 45 jornadas con rachas ≥40 km/h y 21 días con episodio de surada (efecto Foehn). "
+            "La racha máxima anual alcanzó 73,4 km/h el 21 de enero."
+        ),
+        "episodes": [
+            {"date": "2026-01-04", "type": "frio", "title": "Mínima absoluta anual de invierno", "value": "-1,4 °C", "description": "Temperatura mínima del ejercicio en una secuencia fría de inicio de año (precedida por -1,2 °C el 1 de enero)."},
+            {"date": "2026-01-21", "type": "viento", "title": "Temporal atlántico de enero", "value": "73,4 km/h", "description": "Racha máxima anual registrada durante el paso de un frente atlántico activo."},
+            {"date": "2026-06-24", "type": "calor", "title": "Pico cálido de junio", "value": "41,3 °C", "description": "Temperatura máxima anual y única jornada por encima de 40 °C en 2026."},
+            {"date": "2026-08-12", "type": "eclipse", "title": "Eclipse solar total de agosto", "value": "Totalidad 20:27 h CEST", "description": "Descenso completo de la irradiancia solar hasta 0 W/m² y enfriamiento vespertino durante la totalidad en Cantabria."},
+            {"date": "2026-10-07", "type": "lluvia", "title": "Episodio de lluvias intensas de octubre", "value": "83,8 mm", "description": "Máximo pluviométrico diario de 2026 en una jornada de precipitaciones persistentes."},
+        ],
+        "data_note": (
+            "Cobertura íntegra de 365/365 días válidos (100,0 %). A partir del 16 de diciembre de 2026 la serie "
+            "continúa sin huecos a través del gateway Ecowitt GW1200 como receptor primario con respaldo automático."
+        ),
+    },
+    2027: {
         "character": "Provisional (año en curso)",
         "headline": "Avance provisional del año en curso",
         "synoptic_summary": (
-            "AVISO DE PROVISIONALIDAD: Los datos de 2026 corresponden al periodo observado desde el 1 de enero hasta "
+            "AVISO DE PROVISIONALIDAD: Los datos de 2027 corresponden al periodo observado desde el 1 de enero hasta "
             "el último cierre consolidado del año en curso."
         ),
         "thermal_notes": "Resumen térmico provisional calculado dinámicamente tras el último cierre consolidado.",
@@ -283,7 +320,7 @@ EDITORIAL_CHRONICLES: Dict[int, Dict[str, Any]] = {
         "episodes": [],
         "data_note": (
             "Año en curso con actualización diaria automatizada. No debe compararse directamente "
-            "en términos absolutos anuales con los años cerrados (2022–2025) hasta finalizar diciembre."
+            "en términos absolutos anuales con los años cerrados (2022–2026) hasta finalizar diciembre."
         ),
     },
 }
@@ -2096,20 +2133,27 @@ def compute_seasonal_climatology(
                     ].copy()
                     months_label = f"Dic {y-1} – Feb {y}"
                     expected_days = 91 if calendar.isleap(y) else 90
-                    is_prov = False
-                    notes = None
+                    max_date_y = str(df_all[df_all["year"] == y]["date"].max())
+                    if y in provisional_years and max_date_y < f"{y}-02-28":
+                        is_prov = True
+                        notes = "Trimestre invernal en curso."
+                    else:
+                        is_prov = False
+                        notes = None
             elif s_id == "spring":
                 sub = df_all[(df_all["year"] == y) & (df_all["month"].isin([3, 4, 5]))].copy()
                 months_label = f"Mar – May {y}"
                 expected_days = 92
-                is_prov = False
-                notes = None
+                max_date_y = str(df_all[df_all["year"] == y]["date"].max())
+                is_prov = bool(y in provisional_years and max_date_y < f"{y}-05-31")
+                notes = "Trimestre primaveral en curso." if is_prov else None
             elif s_id == "summer":
                 sub = df_all[(df_all["year"] == y) & (df_all["month"].isin([6, 7, 8]))].copy()
                 months_label = f"Jun – Ago {y}"
                 expected_days = 92
-                is_prov = False
-                notes = None
+                max_date_y = str(df_all[df_all["year"] == y]["date"].max())
+                is_prov = bool(y in provisional_years and max_date_y < f"{y}-08-31")
+                notes = "Trimestre estival en curso." if is_prov else None
             elif s_id == "autumn":
                 sub = df_all[(df_all["year"] == y) & (df_all["month"].isin([9, 10, 11]))].copy()
                 months_label = f"Sep – Nov {y}"
@@ -2883,9 +2927,10 @@ def build_records_and_comparisons(
 
     complete_years = STATION_META["hardware"]["complete_years"]
     provisional_years = STATION_META["hardware"]["provisional_years"]
+    baseline_ref_years = [2022, 2023, 2024, 2025]
 
     # EVO-019 (EVO-C): Climatología estacional canónica (DJF, MAM, JJA, SON)
-    seasonal_payload = compute_seasonal_climatology(df_all, complete_years, provisional_years)
+    seasonal_payload = compute_seasonal_climatology(df_all, baseline_ref_years, provisional_years)
     for y, alm in almanacs.items():
         alm["seasons"] = [r for r in seasonal_payload["table"] if r["year"] == y]
 
@@ -3123,7 +3168,7 @@ def build_records_and_comparisons(
     # -------------------------------------------------------------------------
     # Comparativas interanuales y anomalías respecto a la media 2022–2025
     # -------------------------------------------------------------------------
-    complete_years = STATION_META["hardware"]["complete_years"]
+    complete_years = [2022, 2023, 2024, 2025]
     ref_temp_mean = round(
         float(np.mean([almanacs[y]["stats"]["temperature"]["mean"] for y in complete_years])), 2
     )
@@ -3370,8 +3415,9 @@ def build_records_and_comparisons(
         "max_daily_amplitude": {"value": widest_amp[0]["value"], "date": widest_amp[0]["date"], "label": "Mayor oscilación térmica en 24 h"},
         "rain_rate_max": {"value": max_rr.get("value"), "date": max_rr.get("date"), "label": "Máxima intensidad de lluvia instantánea"},
     }
+    quinquennium_years = [y for y in sorted(almanacs.keys()) if 2022 <= y <= 2026]
     quinquennium_payload = compute_quinquennium_normals(
-        almanacs, sorted(almanacs.keys()), records_lustrum_data=records_lustrum_data
+        almanacs, quinquennium_years, records_lustrum_data=records_lustrum_data
     )
 
     comparisons_payload = {

@@ -33,6 +33,7 @@ REQUIRED_FILES = [
     "almanac_2024.json",
     "almanac_2025.json",
     "almanac_2026.json",
+    "almanac_2027.json",
 ]
 
 # Valores de referencia verificados empíricamente sobre los CSVs oficiales
@@ -41,7 +42,8 @@ REFERENCE_CHECKS = {
     2023: {"temp_mean": 14.4, "temp_max_abs": 40.4, "temp_min_abs": -1.7, "rain_total": 2140.4, "gust_max": 73.4},
     2024: {"temp_mean": 14.3, "temp_max_abs": 42.1, "temp_min_abs": -3.1, "rain_total": 2047.9, "gust_max": 97.2},
     2025: {"temp_mean": 14.7, "temp_max_abs": 40.2, "temp_min_abs": -2.2, "rain_total": 1706.9, "gust_max": 86.4},
-    2026: {"temp_mean": 15.8, "temp_max_abs": 41.3, "temp_min_abs": -1.4, "rain_total": 1504.3, "gust_max": 73.4},
+    2026: {"temp_mean": 15.0, "temp_max_abs": 41.3, "temp_min_abs": -1.4, "rain_total": 1937.4, "gust_max": 73.4},
+    2027: {"temp_mean": 11.7, "temp_max_abs": 15.2, "temp_min_abs": 9.3, "rain_total": 0.0, "gust_max": 20.0},
 }
 
 
@@ -90,7 +92,7 @@ def validate_directory(data_dir: Path) -> List[str]:
         st_w = alm["stats"]["wind"]
 
         # Para años cerrados verificar coincidencia exacta; para año provisional en curso admitir evolución estacional coherente
-        if year != 2026:
+        if year != 2027:
             if st_t["mean"] != expected["temp_mean"]:
                 errors.append(f"[{year}] T. media {st_t['mean']} != {expected['temp_mean']}")
             if st_t["max_abs"] != expected["temp_max_abs"]:
@@ -102,16 +104,14 @@ def validate_directory(data_dir: Path) -> List[str]:
             if st_w["max_gust_kmh"] != expected["gust_max"]:
                 errors.append(f"[{year}] Racha máx {st_w['max_gust_kmh']} != {expected['gust_max']}")
         else:
-            if not (10.0 <= st_t["mean"] <= 20.0):
-                errors.append(f"[{year}] T. media provisional fuera de rango físico [10.0, 20.0]: {st_t['mean']}")
-            if st_t["max_abs"] < expected["temp_max_abs"]:
-                errors.append(f"[{year}] T. máx abs provisional {st_t['max_abs']} menor que referencia {expected['temp_max_abs']}")
-            if st_t["min_abs"] > expected["temp_min_abs"]:
-                errors.append(f"[{year}] T. mín abs provisional {st_t['min_abs']} mayor que referencia {expected['temp_min_abs']}")
-            if st_p["total_mm"] < expected["rain_total"]:
-                errors.append(f"[{year}] Lluvia total provisional {st_p['total_mm']} menor que referencia {expected['rain_total']}")
-            if st_w["max_gust_kmh"] < expected["gust_max"]:
-                errors.append(f"[{year}] Racha máx provisional {st_w['max_gust_kmh']} menor que referencia {expected['gust_max']}")
+            if not (-5.0 <= st_t["mean"] <= 25.0):
+                errors.append(f"[{year}] T. media provisional fuera de rango físico [-5.0, 25.0]: {st_t['mean']}")
+            if st_t["max_abs"] < st_t["min_abs"]:
+                errors.append(f"[{year}] T. máx abs provisional {st_t['max_abs']} < T. mín abs {st_t['min_abs']}")
+            if st_p["total_mm"] < 0.0:
+                errors.append(f"[{year}] Lluvia total provisional negativa: {st_p['total_mm']}")
+            if st_w["max_gust_kmh"] < 0.0:
+                errors.append(f"[{year}] Racha máx provisional negativa: {st_w['max_gust_kmh']}")
 
         # Invariantes físicos en la serie diaria
         ds = alm["daily_series"]
@@ -181,10 +181,16 @@ def validate_directory(data_dir: Path) -> List[str]:
         else:
             eto_tot = wb.get("eto_total_mm")
             wb_net = wb.get("water_balance_mm")
-            if eto_tot is None or not (600.0 <= eto_tot <= 1400.0):
-                errors.append(f"[{year}] ET0 total fuera de rango físico razonable (600–1400 mm): {eto_tot}")
-            if wb_net is None or wb_net < 300.0:
-                errors.append(f"[{year}] Balance hídrico neto anual inesperado en clima hiperhúmedo (<300 mm): {wb_net}")
+            if not alm.get("is_provisional"):
+                if eto_tot is None or not (600.0 <= eto_tot <= 1400.0):
+                    errors.append(f"[{year}] ET0 total fuera de rango físico razonable (600–1400 mm): {eto_tot}")
+                if wb_net is None or wb_net < 300.0:
+                    errors.append(f"[{year}] Balance hídrico neto anual inesperado en clima hiperhúmedo (<300 mm): {wb_net}")
+            else:
+                if eto_tot is None or not (0.0 <= eto_tot <= 1400.0):
+                    errors.append(f"[{year}] ET0 total provisional fuera de rango físico (0–1400 mm): {eto_tot}")
+                if wb_net is None:
+                    errors.append(f"[{year}] Balance hídrico neto provisional ausente.")
             if "deficit_days" not in wb or "surplus_days" not in wb:
                 errors.append(f"[{year}] Faltan deficit_days o surplus_days en water_balance")
 

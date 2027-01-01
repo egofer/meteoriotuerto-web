@@ -264,7 +264,7 @@ def build_all_og_cards(out_dir: Path) -> List[Path]:
     generate_section_card(
         title="METEORIOTUERTO",
         subtitle="Notario del clima y archivo meteorológico digital de Riotuerto",
-        badge="SERIE 2022–2026",
+        badge="SERIE 2022–2027",
         description="Conservación, análisis y memoria de la estación meteorológica en Barrio de Arriba (Cantabria).",
         highlights=[
             ("▸ Almanaques Anuales", "Crónicas climáticas, climogramas, rosa de los vientos 360° y balances hídricos anuales."),
@@ -275,8 +275,8 @@ def build_all_og_cards(out_dir: Path) -> List[Path]:
     )
     generated.append(p_portada)
 
-    # 2. Almanaques anuales individuales (2022 a 2026)
-    for year in [2022, 2023, 2024, 2025, 2026]:
+    # 2. Almanaques anuales individuales (2022 a 2027)
+    for year in [2022, 2023, 2024, 2025, 2026, 2027]:
         alm_file = DATA_DIR / f"almanac_{year}.json"
         alm_data: Dict[str, Any] = {}
         if alm_file.exists():

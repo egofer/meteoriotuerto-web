@@ -93,11 +93,11 @@
   };
 
   function getAvailableYears() {
-    return STATE.cache.index?.series_overview?.years_available || [2022, 2023, 2024, 2025, 2026];
+    return STATE.cache.index?.series_overview?.years_available || [2022, 2023, 2024, 2025, 2026, 2027];
   }
 
   function isProvisionalYear(year) {
-    const prov = STATE.cache.index?.series_overview?.provisional_years || [2026];
+    const prov = STATE.cache.index?.series_overview?.provisional_years || [2027];
     return prov.includes(Number(year));
   }
 
@@ -1661,19 +1661,20 @@
     const yearsSummary = [...idx.years_summary].sort((a, b) => b.year - a.year);
 
     // EVO-029 & EVO-044: Titulares sinópticos de autor y efemérides destacadas por tomo anual
-    const lastConsDate = overview.last_consolidated_date || '2026-11-21';
+    const lastConsDate = overview.last_consolidated_date || '2027-01-01';
     const lastConsMonthIdx = parseInt(lastConsDate.split('-')[1], 10) - 1;
-    const lastConsMonthName = (MONTH_NAMES_ES[lastConsMonthIdx] || 'Noviembre').toLowerCase();
-    const y2026Summary = yearsSummary.find((item) => item.year === 2026);
-    const y2026Days = y2026Summary?.valid_days ?? 325;
-    const y2026Rain = fmtNum(y2026Summary?.rain_total_mm ?? 1580.8, 1);
+    const lastConsMonthName = (MONTH_NAMES_ES[lastConsMonthIdx] || 'Enero').toLowerCase();
+    const y2027Summary = yearsSummary.find((item) => item.year === 2027);
+    const y2027Days = y2027Summary?.valid_days ?? 1;
+    const y2027Rain = fmtNum(y2027Summary?.rain_total_mm ?? 0.0, 1);
 
     const YEAR_EDITORIAL_HEADLINES = {
       2022: 'Año cálido y seco con estío prolongado y marcadas suradas otoñales',
       2023: 'Grandes contrastes: el temporal Fien (509,8 mm en enero) y acusada sequía estival',
       2024: 'Récord absoluto de calor (42,1 °C) y temporales atlánticos de viento sur',
       2025: 'Pluviosidad abundante y gran regularidad estacional en el valle',
-      2026: `Avance provisional del año en curso (registro consolidado hasta ${lastConsMonthName})`,
+      2026: 'Año cálido, muy lluvioso en marzo y otoño, y eclipse solar total en agosto',
+      2027: `Avance provisional del año en curso (registro consolidado hasta ${lastConsMonthName})`,
     };
 
     const YEAR_EDITORIAL_HIGHLIGHTS = {
@@ -1681,7 +1682,8 @@
       2023: 'Temporal Fien: 125,9 mm en 24 h y enero récord (509,8 mm) · Máxima de 40,4 °C en agosto',
       2024: 'Récord histórico de 42,1 °C (11 ago.) · Vendaval Karlotta de 97,2 km/h · 2.047,9 mm anuales',
       2025: 'Descarga torrencial récord de 145,2 mm/h en junio · 1.706,9 mm anuales con 218 días de lluvia',
-      2026: `${y2026Days} días observados hasta ${lastConsMonthName} · Récord de amplitud de 25,2 °C (julio) · ${y2026Rain} mm acumulados`,
+      2026: '365/365 días · 1.937,4 mm anuales · Máx. 41,3 °C (24 jun.) · Eclipse solar total (12 ago.)',
+      2027: `${y2027Days} día${y2027Days === 1 ? '' : 's'} observado${y2027Days === 1 ? '' : 's'} hasta ${lastConsMonthName} · ${y2027Rain} mm acumulados`,
     };
 
     // EVO-044 / EVO-047: Utiliza el mapeo canónico YEAR_TOMES definido a nivel de módulo
@@ -1834,7 +1836,7 @@
             La gaceta del día: el tiempo hoy y en la memoria del archivo
           </h2>
           <p class="gazette-subtitle">
-            Cotejo simultáneo entre las condiciones meteorológicas vivas en Barrio de Arriba y el registro histórico documentado en esta misma fecha a lo largo de la serie instrumental (2022–2026).
+            Cotejo simultáneo entre las condiciones meteorológicas vivas en Barrio de Arriba y el registro histórico documentado en esta misma fecha a lo largo de la serie instrumental (2022–2027).
           </p>
         </div>
 
@@ -1860,7 +1862,7 @@
         <div class="kpi-card accent-forest">
           <div class="kpi-label">Cobertura consolidada</div>
           <div class="kpi-value">${fmtNum(overview.total_observed_days, 0)} <span class="kpi-unit">días</span></div>
-          <div class="kpi-meta">5 anuarios (2022–2025 completos + 2026 en curso)</div>
+          <div class="kpi-meta">6 anuarios (2022–2026 completos + 2027 en curso)</div>
         </div>
         <div class="kpi-card accent-rain">
           <div class="kpi-label">Precipitación media (2022–2025)</div>
@@ -1885,7 +1887,7 @@
       <section class="section-block almanac-library-section" aria-labelledby="sec-almanaques-title">
         <div class="section-header">
           <div>
-            <div class="editorial-kicker">BIBLIOTECA DOCUMENTAL DE METEORIOTUERTO · SERIE INSTRUMENTAL (2022–2026)</div>
+            <div class="editorial-kicker">BIBLIOTECA DOCUMENTAL DE METEORIOTUERTO · SERIE INSTRUMENTAL (2022–2027)</div>
             <h2 id="sec-almanaques-title" class="section-title">Biblioteca de anuarios meteorológicos</h2>
             <p class="section-subtitle">Cinco volúmenes de archivo: crónicas sinópticas, climogramas diarios, balances hídricos y registros continuos de Barrio de Arriba</p>
           </div>
@@ -1923,7 +1925,7 @@
         <details class="portada-drawer" id="drawer-records-portada">
           <summary class="portada-drawer-summary">
             <div>
-              <h2 id="sec-records-portada" class="section-title">Hitos y extremos registrados (2022–2026)</h2>
+              <h2 id="sec-records-portada" class="section-title">Hitos y extremos registrados (2022–2027)</h2>
               <p class="section-subtitle">Máx. ${fmtNum(rec.temp_max.value, 1)} °C · Mín. ${fmtNum(rec.temp_min.value, 1)} °C · Lluvia 24 h: ${fmtNum(rec.max_daily_rain.value, 1)} mm · Intensidad: ${fmtNum(rec.max_rain_rate.value, 1)} mm/h</p>
             </div>
             <span class="portada-drawer-toggle">Ver fichas</span>

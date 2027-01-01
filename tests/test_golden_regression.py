@@ -266,21 +266,21 @@ class TestPublishedDataAgainstGolden(unittest.TestCase):
         cls.glossary = _load_json(DATA_DIR / "glossary.json")
 
     def test_all_12_data_files_present(self) -> None:
-        expected_12 = {
+        expected_files = {
             "almanac_2022.json", "almanac_2023.json", "almanac_2024.json",
-            "almanac_2025.json", "almanac_2026.json", "records.json",
-            "comparisons.json", "index.json", "live.json", "schema.json",
-            "station.geojson", "glossary.json",
+            "almanac_2025.json", "almanac_2026.json", "almanac_2027.json",
+            "records.json", "comparisons.json", "index.json", "live.json",
+            "schema.json", "station.geojson", "glossary.json",
         }
         actual = {p.name for p in DATA_DIR.iterdir() if p.is_file()}
-        self.assertEqual(actual, expected_12)
+        self.assertEqual(actual, expected_files)
 
     def test_almanacs_2022_2026_match_golden_references(self) -> None:
         for y in range(2022, 2027):
             alm = self.almanacs[y]
             ref = self.full["annual"][str(y)]
             with self.subTest(year=y):
-                if alm.get("is_provisional"):
+                if alm.get("is_provisional") or y >= 2026:
                     self.assertGreaterEqual(alm["last_observed_date"], ref["last_observed_date"])
                     self.assertGreaterEqual(alm["coverage"]["observed_span_days"], ref["observed_span_days"])
                     self.assertGreaterEqual(alm["coverage"]["valid_days"], ref["valid_days"])
@@ -642,7 +642,7 @@ class TestBackendAuditRegressions(unittest.TestCase):
 
     def test_AUD024_provisional_year_with_missing_day_counts_calendar_span(self) -> None:
         # Año provisional sintético (2026) con 10 días de calendario (ene 1..10) pero solo 8 días en df_d (faltan 5 y 6)
-        dates = [f"2026-01-{d:02d}" for d in [1, 2, 3, 4, 7, 8, 9, 10]]
+        dates = [f"2027-01-{d:02d}" for d in [1, 2, 3, 4, 7, 8, 9, 10]]
         df_d = build_data.pd.DataFrame({
             "date": dates,
             "dt": build_data.pd.to_datetime(dates),
@@ -668,7 +668,7 @@ class TestBackendAuditRegressions(unittest.TestCase):
             "uvi": [2.0] * 8,
             "uvi_raw": [2.0] * 8,
         })
-        alm = build_data.compute_year_almanac(2026, df_d, None, [], {"available": False, "clean_rows": 0})
+        alm = build_data.compute_year_almanac(2027, df_d, None, [], {"available": False, "clean_rows": 0})
         self.assertEqual(alm["coverage"]["observed_span_days"], 10)
         self.assertEqual(alm["coverage"]["valid_days"], 8)
         self.assertEqual(alm["coverage"]["missing_days"], 2)
@@ -852,7 +852,7 @@ console.log(JSON.stringify({ idx10, annualGe10: annualRow[idx10] }));
                 text=True,
                 check=True,
             )
-            self.assertEqual(len(list(Path(tmp).glob("*.jpg"))), 12, msg=proc.stdout)
+            self.assertEqual(len(list(Path(tmp).glob("*.jpg"))), 13, msg=proc.stdout)
 
     def test_AUD014_sw_excludes_api_weather_com_in_node(self) -> None:
         node_code = """

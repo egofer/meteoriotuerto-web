@@ -4,7 +4,7 @@
  * Permite consultar almanaques, datos históricos y gráficos en el campo o zonas sin cobertura.
  */
 
-const CACHE_NAME = 'meteoriotuerto-cache-v1.2.18';
+const CACHE_NAME = 'meteoriotuerto-cache-v1.2.19';
 
 const PRECACHE_ASSETS = [
   './',
@@ -38,7 +38,8 @@ const PRECACHE_ASSETS = [
   './data/almanac_2023.json',
   './data/almanac_2024.json',
   './data/almanac_2025.json',
-  './data/almanac_2026.json'
+  './data/almanac_2026.json',
+  './data/almanac_2027.json'
 ];
 
 // Tarjetas Open Graph para rastreadores sociales (excluidas del precache bloqueante inicial para ahorrar 1,3 MB)
@@ -49,6 +50,7 @@ const SOCIAL_OG_ASSETS = [
   './assets/img/og/og-almanaque-2024.jpg',
   './assets/img/og/og-almanaque-2025.jpg',
   './assets/img/og/og-almanaque-2026.jpg',
+  './assets/img/og/og-almanaque-2027.jpg',
   './assets/img/og/og-records.jpg',
   './assets/img/og/og-comparativas.jpg',
   './assets/img/og/og-cotidiano.jpg',
